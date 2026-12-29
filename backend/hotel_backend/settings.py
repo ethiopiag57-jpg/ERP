@@ -155,6 +155,15 @@ CORS_ALLOWED_ORIGINS = [
     'http://192.168.161.94:5173',
     'http://192.168.1.38:5173',
     'http://192.168.137.225:5173',   # current network IP
+    'https://erp-pi-nine-99.vercel.app',
+]
+CORS_ALLOWED_ORIGIN_REGEXES = [
+    r'^https://.*\.vercel\.app$',
+]
+CSRF_TRUSTED_ORIGINS = [
+    'https://erp-pi-nine-99.vercel.app',
+    'https://*.vercel.app',
+    'https://*.onrender.com',
 ]
 
 # ── Email Configuration ────────────────────────────────────────────────────────
