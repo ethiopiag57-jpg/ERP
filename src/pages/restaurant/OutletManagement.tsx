@@ -8,7 +8,7 @@ import {
 } from 'react-icons/fa';
 
 const BASE = (import.meta.env.VITE_API_BASE_URL ?? '/api/v1');
-function authHdr() {
+function authHdr(): Record<string, string> {
   const t = localStorage.getItem('abh_access_token');
   return t ? { Authorization: `Bearer ${t}`, 'Content-Type': 'application/json' } : { 'Content-Type': 'application/json' };
 }

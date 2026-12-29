@@ -320,9 +320,12 @@ export interface ApiBooking {
   total_price:       string;
   adults:            number;
   kids:              number;
-  status:            'pending' | 'confirmed' | 'checked-in' | 'checked-out' | 'cancelled';
-  payment_status:    'unpaid' | 'paid' | 'credit' | 'refunded';
-  confirmation_code: string;
+  status:               'pending' | 'confirmed' | 'checked-in' | 'checked-out' | 'cancelled';
+  payment_status:       'unpaid' | 'paid' | 'credit' | 'refunded';
+  assigned_unit?:       number | null;
+  assigned_unit_number?: string | null;
+  folio_charges?:       string;
+  confirmation_code:    string;
   created_at:        string;
   updated_at:        string;
 }
@@ -962,13 +965,17 @@ export interface ApiOrder {
   table:          number | null;
   table_number:   number | null;
   table_info:     { id: number; number: number; seats: number } | null;
-  customer_name:  string;
-  status:         RestaurantOrderStatus;
-  payment_method: string;
-  notes:          string;
-  subtotal:       string;
-  tax:            string;
-  total:          string;
+  customer_name:   string;
+  guest_name?:     string;
+  room_number?:    string | null;
+  status:          RestaurantOrderStatus;
+  payment_method:  string;
+  payment_status?: string;
+  notes:           string;
+  subtotal:        string;
+  tax:             string;
+  total:           string;
+  total_amount?:   string | number;
   items:          ApiOrderItem[];
   created_at:     string;
   updated_at:     string;
@@ -1256,10 +1263,13 @@ export function deleteTable(id: number): Promise<void> {
 }
 
 // -- Orders --
-export function fetchRestaurantOrders(params: { status?: string; table?: number; date?: string } = {}): Promise<ApiOrder[]> {
+export function fetchRestaurantOrders(params: { status?: string; table?: number; date?: string; order_type?: string; page_size?: number } = {}): Promise<ApiOrder[]> {
   const qs = new URLSearchParams();
   Object.entries(params).forEach(([k, v]) => { if (v !== undefined) qs.set(k, String(v)); });
   return request<ApiOrder[]>(`/restaurant/orders/?${qs}`);
+}
+export function updateRestaurantOrder(id: number, data: Record<string, unknown>): Promise<ApiOrder> {
+  return request<ApiOrder>(`/restaurant/orders/${id}/`, { method: 'PATCH', body: JSON.stringify(data) });
 }
 export function updateOrder(id: number, data: { status?: RestaurantOrderStatus; payment_method?: string }): Promise<ApiOrder> {
   return request<ApiOrder>(`/restaurant/orders/${id}/`, { method: 'PATCH', body: JSON.stringify(data) });

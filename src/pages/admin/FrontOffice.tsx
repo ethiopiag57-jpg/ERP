@@ -668,7 +668,7 @@ function CheckInModal({ booking, onClose, onConfirm }: CheckInModalProps) {
           <span><span className="text-gray-400 mr-1">Code</span><strong className="font-mono text-gray-800">{booking.confirmationCode}</strong></span>
           <span><span className="text-gray-400 mr-1">Dates</span><strong className="text-gray-700">{booking.checkIn} → {booking.checkOut}</strong></span>
           <span><span className="text-gray-400 mr-1">Nights</span><strong className="text-gray-700">{booking.nights}</strong></span>
-          <span><span className="text-gray-400 mr-1">Total</span><strong className="text-accent">${total.toFixed(2)}</strong></span>
+          <span><span className="text-gray-400 mr-1">Total</span><strong className="text-accent">${(Number(booking.totalPrice) || 0).toFixed(2)}</strong></span>
         </div>
 
         {/* ── Scrollable body ── */}
@@ -1125,7 +1125,9 @@ function CheckOutModal({ booking, onClose, onConfirm }: CheckOutModalProps) {
         setFolioItems(folioResp.charges ?? []);
       }
       if (ordersResp) {
-        const list = ordersResp.results ?? (ordersResp as unknown as api.ApiOrder[]) ?? [];
+        const list: api.ApiOrder[] = Array.isArray(ordersResp)
+          ? ordersResp
+          : ((ordersResp as { results?: api.ApiOrder[] }).results ?? []);
         const roomNameLow = (booking.roomName || '').toLowerCase();
         const guestNameLow = (booking.guestName || '').toLowerCase();
         const matched = list.filter(o => {
@@ -1256,7 +1258,7 @@ function CheckOutModal({ booking, onClose, onConfirm }: CheckOutModalProps) {
           <span><span className="text-gray-400 mr-1">Code</span><strong className="font-mono text-gray-800">{booking.confirmationCode}</strong></span>
           <span><span className="text-gray-400 mr-1">Dates</span><strong className="text-gray-700">{booking.checkIn} → {booking.checkOut}</strong></span>
           <span><span className="text-gray-400 mr-1">Nights</span><strong className="text-gray-700">{booking.nights}</strong></span>
-          <span><span className="text-gray-400 mr-1">Total</span><strong className="text-accent">${total.toFixed(2)}</strong></span>
+          <span><span className="text-gray-400 mr-1">Total</span><strong className="text-accent">${(Number(booking.totalPrice) || 0).toFixed(2)}</strong></span>
         </div>
 
         {/* ── Scrollable body ── */}
