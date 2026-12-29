@@ -321,7 +321,7 @@ export interface ApiBooking {
   adults:            number;
   kids:              number;
   status:            'pending' | 'confirmed' | 'checked-in' | 'checked-out' | 'cancelled';
-  payment_status:    'unpaid' | 'paid' | 'refunded';
+  payment_status:    'unpaid' | 'paid' | 'credit' | 'refunded';
   confirmation_code: string;
   created_at:        string;
   updated_at:        string;
@@ -1025,7 +1025,7 @@ export interface ApiMenuSchedule {
   menu:         number;
   menu_name:    string;
   outlet:       number;
-  outlet_name:  string;
+  outlet_name:  string | null;
   start_time:   string;
   end_time:     string;
   days_of_week: string;
@@ -1068,7 +1068,7 @@ export interface ApiComboItem {
   menu_item:        number;
   item_name:        string;
   variant:          number | null;
-  variant_label:    string;
+  variant_label:    string | null;
   quantity:         number;
   is_substitutable: boolean;
 }
@@ -1090,7 +1090,7 @@ export interface ApiPriceRule {
   menu_item:    number;
   item_name:    string;
   outlet:       number | null;
-  outlet_name:  string;
+  outlet_name:  string | null;
   rule_type:    'outlet_override' | 'happy_hour';
   price:        string | null;
   discount_pct: number | null;
@@ -1127,7 +1127,7 @@ export interface ApiTableReservation {
   special_requests:  string;
   status:            'pending' | 'confirmed' | 'cancelled' | 'seated' | 'no_show';
   outlet:            number | null;
-  outlet_name:       string;
+  outlet_name:       string | null;
   created_at:        string;
   updated_at:        string;
 }
@@ -1409,7 +1409,7 @@ export interface ApiMenuSchedule {
   menu:         number;
   menu_name:    string;
   outlet:       number;
-  outlet_name:  string;
+  outlet_name:  string | null;
   start_time:   string;
   end_time:     string;
   days_of_week: string;
@@ -2545,7 +2545,7 @@ export function updateHRConfiguration(data: Partial<ApiHRConfiguration>): Promis
 
 // ── Recruitment API ────────────────────────────────────────────────────────────
 import type {
-  RecruitmentDashboard, Requisition, Vacancy, Application, Candidate,
+  RecruitmentDashboard, Requisition, Vacancy, Application,
   RejectionReason, ReferenceCheck, Assessment, PanelInterview,
   InterviewScorecard, Offer, ITOnboardingTicket,
 } from '../types/recruitment';
