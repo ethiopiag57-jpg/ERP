@@ -427,11 +427,7 @@ html, body { overflow-x: hidden; max-width: 100vw; }
   }
 }
 
-/* Ensure images never break out of their containers */
-img {
-  max-width: 100%;
-  height: auto;
-}
+/* Tailwind preflight already sets img { max-width: 100%; height: auto; } in @layer base so h-full utilities still work */
 
 /* Font size floor on small screens — never below 12px for readability */
 @media (max-width: 639px) {

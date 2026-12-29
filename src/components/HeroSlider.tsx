@@ -24,7 +24,7 @@ const HERO_PILLARS = [
 
 /**
  * Flagship editorial hero section with Cinema Video & Photo Slider modes,
- * responsive 12-column luxury layout, and floating glass concierge dock.
+ * non-overlapping flex layout, and floating glass concierge showcase.
  */
 export default function HeroSlider() {
   const navigate  = useNavigate();
@@ -101,11 +101,11 @@ export default function HeroSlider() {
   return (
     <section
       aria-label="Bloom Addis Hotel showcase"
-      className="relative min-h-[620px] lg:min-h-[700px] h-[86vh] max-h-[880px] overflow-hidden bg-[#0f0c09]"
+      className="relative flex flex-col justify-between min-h-[600px] lg:min-h-[680px] lg:h-[86vh] lg:max-h-[860px] overflow-hidden bg-[#0f0c09]"
     >
-      {/* ── Background Media Layer (Cinema Video OR Photo Carousel) ──────── */}
-      {heroMode === 'video' ? (
-        <div className="absolute inset-0 w-full h-full overflow-hidden">
+      {/* ── Background Media Layer (Pinned absolute behind everything) ──── */}
+      <div className="absolute inset-0 z-0 overflow-hidden">
+        {heroMode === 'video' ? (
           <video
             ref={videoRef}
             src={hotelVideo}
@@ -117,41 +117,41 @@ export default function HeroSlider() {
             preload="metadata"
             onPlay={() => setPlaying(true)}
             onPause={() => setPlaying(false)}
-            className="w-full h-full object-cover scale-[1.03] brightness-[0.82]"
+            className="w-full h-full object-cover scale-[1.03] brightness-[0.8]"
           />
-        </div>
-      ) : (
-        <Swiper
-          modules={[EffectFade, Autoplay]}
-          effect="fade"
-          fadeEffect={{ crossFade: true }}
-          loop
-          initialSlide={active}
-          autoplay={{ delay: SLIDE_DURATION, disableOnInteraction: false }}
-          speed={1100}
-          onSwiper={sw => { swiperRef.current = sw; }}
-          onSlideChange={handleSlideChange}
-          className="h-full w-full"
-        >
-          {sliderData.map(({ id, title, bg }, index) => (
-            <SwiperSlide key={id} className="relative h-full w-full overflow-hidden">
-              <img
-                src={bg}
-                alt={title}
-                loading={index === 0 ? 'eager' : 'lazy'}
-                decoding={index === 0 ? 'sync' : 'async'}
-                fetchPriority={index === 0 ? 'high' : 'low'}
-                className="w-full h-full object-cover scale-[1.04] brightness-[0.82] transition-transform duration-[6000ms] ease-out"
-              />
-            </SwiperSlide>
-          ))}
-        </Swiper>
-      )}
+        ) : (
+          <Swiper
+            modules={[EffectFade, Autoplay]}
+            effect="fade"
+            fadeEffect={{ crossFade: true }}
+            loop
+            initialSlide={active}
+            autoplay={{ delay: SLIDE_DURATION, disableOnInteraction: false }}
+            speed={1100}
+            onSwiper={sw => { swiperRef.current = sw; }}
+            onSlideChange={handleSlideChange}
+            className="!h-full !w-full"
+          >
+            {sliderData.map(({ id, title, bg }, index) => (
+              <SwiperSlide key={id} className="relative h-full w-full overflow-hidden">
+                <img
+                  src={bg}
+                  alt={title}
+                  loading={index === 0 ? 'eager' : 'lazy'}
+                  decoding={index === 0 ? 'sync' : 'async'}
+                  fetchPriority={index === 0 ? 'high' : 'low'}
+                  className="w-full h-full object-cover scale-[1.04] brightness-[0.8] transition-transform duration-[6000ms] ease-out"
+                />
+              </SwiperSlide>
+            ))}
+          </Swiper>
+        )}
+      </div>
 
       {/* ── Multi-layer Luxury Editorial Vignettes ──────────────────────── */}
       <div className="absolute inset-0 hero-overlay pointer-events-none z-10" />
       <div className="absolute inset-0 bg-gradient-to-r from-[#0c0906]/85 via-[#0c0906]/45 to-[#0c0906]/25 pointer-events-none z-10" />
-      <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/60 to-transparent pointer-events-none z-10" />
+      <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/65 to-transparent pointer-events-none z-10" />
 
       {/* ── Left edge progress bar (Slides mode) ────────────────────────── */}
       {heroMode === 'slides' && (
@@ -164,14 +164,14 @@ export default function HeroSlider() {
       )}
 
       {/* ── Main Foreground Content Grid ────────────────────────────────── */}
-      <div className="relative z-20 h-full w-full max-w-7xl mx-auto px-5 sm:px-8 lg:px-14 pt-20 sm:pt-24 pb-20 lg:pb-24 flex items-center">
+      <div className="relative z-20 flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 sm:pt-28 pb-6 flex items-center">
         <div className="w-full grid lg:grid-cols-12 gap-8 lg:gap-10 items-center">
 
           {/* Left Editorial Column (7 cols on desktop) */}
           <div className="lg:col-span-7 max-w-2xl">
             {/* Location + 4-Star Crest */}
             <div
-              className={`inline-flex flex-wrap items-center gap-2.5 bg-black/35 backdrop-blur-md border border-white/15 rounded-full px-3.5 py-1.5 mb-5 transition-all duration-700 ${
+              className={`inline-flex flex-wrap items-center gap-2.5 bg-black/40 backdrop-blur-md border border-white/15 rounded-full px-3.5 py-1.5 mb-5 transition-all duration-700 ${
                 heroMode === 'video' || animate ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'
               }`}
             >
@@ -187,7 +187,7 @@ export default function HeroSlider() {
 
             {/* Hero Display Title */}
             <h1
-              className={`font-primary text-3xl sm:text-5xl lg:text-[54px] xl:text-[60px] leading-[1.08] tracking-[0.3px] text-white mb-4 transition-all duration-700 ${
+              className={`font-primary text-3xl sm:text-5xl lg:text-[52px] xl:text-[58px] leading-[1.08] tracking-[0.3px] text-white mb-4 transition-all duration-700 ${
                 heroMode === 'video' || animate ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'
               }`}
               style={{ transitionDelay: '100ms' }}
@@ -215,7 +215,7 @@ export default function HeroSlider() {
               <button
                 type="button"
                 onClick={() => navigate('/rooms')}
-                className="group inline-flex items-center justify-center gap-2.5 bg-accent hover:bg-accent-hover text-white font-tertiary uppercase tracking-[2.5px] text-[11px] px-7 py-4 rounded-sm shadow-xl shadow-black/30 transition-all duration-300"
+                className="group inline-flex items-center justify-center gap-2.5 bg-accent hover:bg-accent-hover text-white font-tertiary uppercase tracking-[2.5px] text-[11px] px-7 py-4 rounded-full shadow-xl shadow-black/30 transition-all duration-300"
               >
                 <span>{activeSlide.btnNext}</span>
                 <FaArrowRight className="text-[10px] group-hover:translate-x-1 transition-transform" />
@@ -223,16 +223,16 @@ export default function HeroSlider() {
 
               <Link
                 to="/contact"
-                className="inline-flex items-center justify-center gap-2 bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/25 hover:border-accent/70 text-white font-tertiary uppercase tracking-[2.5px] text-[11px] px-6 py-4 rounded-sm transition-all duration-300"
+                className="inline-flex items-center justify-center gap-2 bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/25 hover:border-accent/70 text-white font-tertiary uppercase tracking-[2.5px] text-[11px] px-6 py-4 rounded-full transition-all duration-300"
               >
                 Contact Concierge
               </Link>
             </div>
 
             {/* Subtle Hospitality Pillars */}
-            <div className="hidden sm:flex flex-wrap items-center gap-5 pt-2 border-t border-white/10">
+            <div className="hidden sm:flex flex-wrap items-center gap-5 pt-3 border-t border-white/15">
               {HERO_PILLARS.map(({ icon: Icon, label }) => (
-                <div key={label} className="flex items-center gap-2 text-white/75 text-xs font-secondary">
+                <div key={label} className="flex items-center gap-2 text-white/80 text-xs font-secondary">
                   <Icon className="text-accent text-xs" />
                   <span>{label}</span>
                 </div>
@@ -242,7 +242,7 @@ export default function HeroSlider() {
 
           {/* Right Floating Architectural Glass Card (Desktop only) */}
           <div className="hidden lg:flex lg:col-span-5 justify-end">
-            <div className="w-full max-w-[360px] bg-[#0f0c09]/70 backdrop-blur-xl border border-white/15 rounded-2xl p-6 shadow-2xl text-white">
+            <div className="w-full max-w-[360px] bg-[#0f0c09]/75 backdrop-blur-xl border border-white/15 rounded-2xl p-6 shadow-2xl text-white">
               {/* Top row: live indicator & rating */}
               <div className="flex items-center justify-between pb-4 border-b border-white/10">
                 <div className="flex items-center gap-2">
@@ -258,7 +258,7 @@ export default function HeroSlider() {
 
               {/* Quick Scene Gallery Preview */}
               <div className="py-4">
-                <p className="font-tertiary uppercase tracking-[2px] text-[9px] text-white/50 mb-3">
+                <p className="font-tertiary uppercase tracking-[2px] text-[9px] text-white/55 mb-3">
                   Select Atmosphere
                 </p>
                 <div className="grid grid-cols-3 gap-2.5">
@@ -273,7 +273,7 @@ export default function HeroSlider() {
                         className={`group relative h-16 rounded-lg overflow-hidden border transition-all duration-300 ${
                           isSelected
                             ? 'border-accent ring-2 ring-accent/40 scale-[1.03]'
-                            : 'border-white/15 opacity-75 hover:opacity-100 hover:border-white/40'
+                            : 'border-white/15 opacity-80 hover:opacity-100 hover:border-white/40'
                         }`}
                       >
                         <img
@@ -298,7 +298,7 @@ export default function HeroSlider() {
                 >
                   <p className="font-primary text-lg text-accent leading-none">80</p>
                   <p className="font-tertiary uppercase tracking-[1.5px] text-[9px] text-white/70 mt-1">
-                    Suites & Rooms
+                    Suites &amp; Rooms
                   </p>
                 </Link>
                 <Link
@@ -317,9 +317,9 @@ export default function HeroSlider() {
         </div>
       </div>
 
-      {/* ── Bottom Control Dock (positioned cleanly above BookForm) ────── */}
-      <div className="absolute bottom-12 lg:bottom-14 inset-x-0 z-30">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-14 flex items-center justify-between gap-4">
+      {/* ── Bottom Control Dock (Normal flex row — never overlaps CTAs) ── */}
+      <div className="relative z-20 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-6 lg:pb-14">
+        <div className="flex flex-wrap items-center justify-between gap-3">
 
           {/* Bottom-left: Mode Status or Slide Dots */}
           <div className="flex items-center gap-3">
