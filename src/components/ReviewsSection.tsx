@@ -86,8 +86,8 @@ export default function ReviewsSection() {
             <>
               <button
                 onClick={prevReview}
-                className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 sm:-translate-x-12 
-                  w-12 h-12 rounded-full bg-white shadow-lg flex items-center justify-center
+                className="absolute left-2 sm:left-0 top-1/2 -translate-y-1/2 sm:-translate-x-12 
+                  w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white shadow-lg border border-[#ede8e0] flex items-center justify-center
                   text-accent hover:bg-accent hover:text-white transition-all z-10
                   disabled:opacity-30 disabled:cursor-not-allowed"
                 aria-label="Previous review"
@@ -97,8 +97,8 @@ export default function ReviewsSection() {
               
               <button
                 onClick={nextReview}
-                className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 sm:translate-x-12
-                  w-12 h-12 rounded-full bg-white shadow-lg flex items-center justify-center
+                className="absolute right-2 sm:right-0 top-1/2 -translate-y-1/2 sm:translate-x-12
+                  w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white shadow-lg border border-[#ede8e0] flex items-center justify-center
                   text-accent hover:bg-accent hover:text-white transition-all z-10
                   disabled:opacity-30 disabled:cursor-not-allowed"
                 aria-label="Next review"
@@ -109,7 +109,7 @@ export default function ReviewsSection() {
           )}
 
           {/* Review card */}
-          <div className="bg-white shadow-xl p-8 sm:p-12 relative">
+          <div className="bg-white rounded-2xl border border-[#ede8e0] shadow-xl p-6 sm:p-12 relative">
             {/* Quote icon */}
             <div className="absolute top-8 left-8 w-12 h-12 bg-accent/10 rounded-full flex items-center justify-center">
               <FaQuoteLeft className="text-accent text-xl" />

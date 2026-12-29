@@ -30,7 +30,7 @@ export default function Rooms() {
 
           {/* Main title with decorative underline */}
           <div className="relative inline-block">
-            <h2 className="font-primary text-[40px] sm:text-[50px] lg:text-[56px] text-gray-900 mb-1 relative z-10">
+            <h2 className="font-primary text-3xl sm:text-4xl lg:text-[52px] text-gray-900 mb-1 relative z-10">
               Rooms &amp; Suites
             </h2>
             <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-24 h-1 bg-accent/30" />

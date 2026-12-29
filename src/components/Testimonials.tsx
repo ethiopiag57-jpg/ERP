@@ -21,7 +21,7 @@ export default function Testimonials() {
 
         <div className="reveal text-center mb-16">
           <span className="section-label">Guest Reviews</span>
-          <h2 className="font-primary text-[45px]">What Our Guests Say</h2>
+          <h2 className="font-primary text-3xl sm:text-4xl lg:text-[45px]">What Our Guests Say</h2>
           <div className="title-divider" />
           <div className="flex items-center justify-center gap-3 -mt-4">
             <div className="flex gap-1">

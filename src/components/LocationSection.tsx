@@ -115,7 +115,7 @@ export default function LocationSection() {
         {/* Section header */}
         <div className="reveal text-center mb-14">
           <span className="section-label">Our Location</span>
-          <h2 className="font-primary text-[45px] leading-tight">
+          <h2 className="font-primary text-3xl sm:text-4xl lg:text-[45px] leading-tight">
             In the Heart of <span className="text-gold">Addis Ababa</span>
           </h2>
           <div className="title-divider" />
@@ -132,7 +132,7 @@ export default function LocationSection() {
           <div className="reveal-left">
 
             {/* ── Real Google Maps embed ── */}
-            <div className="relative rounded-2xl shadow-xl overflow-hidden border border-[#ede8e0]" style={{ height: 400 }}>
+            <div className="relative rounded-2xl shadow-xl overflow-hidden border border-[#ede8e0] h-[280px] sm:h-[380px] lg:h-[400px]">
               <iframe
                 title="Bloom Addis Hotel Location — Bole Road, Addis Ababa"
                 src={MAPS_EMBED_URL}
@@ -248,7 +248,7 @@ export default function LocationSection() {
             </div>
 
             {/* Bottom CTA */}
-            <div className="reveal mt-6 bg-primary rounded-2xl p-6 flex items-center justify-between gap-4">
+            <div className="reveal mt-6 bg-primary rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <p className="font-tertiary uppercase tracking-[4px] text-[10px] text-accent mb-1">Bloom Addis Hotel</p>
                 <p className="font-primary text-white text-lg leading-tight">Plan your journey</p>
@@ -258,7 +258,7 @@ export default function LocationSection() {
                 href={DIRECTIONS_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-2 bg-accent text-white font-tertiary uppercase tracking-[3px] text-xs px-6 py-3 rounded-full hover:bg-accent-hover transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center justify-center gap-2 bg-accent text-white font-tertiary uppercase tracking-[3px] text-xs px-6 py-3 rounded-full hover:bg-accent-hover transition-colors whitespace-nowrap shrink-0"
               >
                 Navigate <FaArrowRight className="text-[9px]" />
               </a>

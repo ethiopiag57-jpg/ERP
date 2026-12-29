@@ -39,7 +39,7 @@ function Stat({ icon: Icon, end, decimals, suffix, label }: typeof STATS[0]) {
   return (
     <div
       ref={ref}
-      className="group flex items-center gap-3 px-6 py-4 lg:py-5
+      className="group flex items-center gap-2.5 sm:gap-3 px-3.5 sm:px-6 py-4 lg:py-5
         relative after:absolute after:right-0 after:top-[20%] after:h-[60%]
         after:w-px after:bg-white/[0.07] last:after:hidden"
     >

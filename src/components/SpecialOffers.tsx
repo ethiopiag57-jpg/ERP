@@ -43,7 +43,7 @@ export default function SpecialOffers() {
         {/* Section heading */}
         <div className="reveal text-center mb-14">
           <span className="section-label">Limited Time</span>
-          <h2 className="font-primary text-[45px]">Special Offers</h2>
+          <h2 className="font-primary text-3xl sm:text-4xl lg:text-[45px]">Special Offers</h2>
           <div className="title-divider" />
           <p className="text-gray-500 max-w-2xl mx-auto -mt-4 text-sm">
             Exceptional value curated for every kind of traveller — from early planners to romantic getaways and extended business stays.

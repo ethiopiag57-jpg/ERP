@@ -24,7 +24,7 @@ export default function WhyChooseUs() {
 
           <div className="reveal-left">
             <span className="section-label">Why Bloom Addis</span>
-            <h2 className="font-primary text-[45px] leading-tight mb-6">
+            <h2 className="font-primary text-3xl sm:text-4xl lg:text-[45px] leading-tight mb-6">
               The Difference You Feel<br />
               <span className="text-gold">From the First Step</span>
             </h2>

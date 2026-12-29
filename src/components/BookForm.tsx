@@ -22,7 +22,7 @@ export default function BookForm() {
         bg-white
         lg:bg-[#0f0c09]/95 lg:backdrop-blur-xl
         border border-[#ede8e0] lg:border-accent/25
-        rounded-2xl overflow-hidden
+        rounded-2xl overflow-visible
         shadow-xl lg:shadow-2xl
       ">
 
@@ -52,7 +52,7 @@ export default function BookForm() {
               flex-none self-stretch
               bg-accent hover:bg-accent-hover active:scale-[0.97]
               text-white font-tertiary uppercase tracking-[3px] text-[11px]
-              transition-all duration-300
+              transition-all duration-300 rounded-r-2xl
               px-8 flex items-center justify-center
               min-w-[130px]
             "
@@ -78,7 +78,7 @@ export default function BookForm() {
             <button
               type="submit"
               className="
-                h-[44px]
+                h-[44px] rounded-br-2xl
                 bg-accent hover:bg-accent-hover active:scale-[0.97]
                 text-white font-tertiary uppercase tracking-[2px] text-[10px]
                 transition-all duration-300
@@ -158,8 +158,8 @@ function MobileCell({ children }: { children: React.ReactNode }) {
       [&_input]:px-3
       [&_input]:outline-none [&_input]:border-0 [&_input]:ring-0
       [&_.react-datepicker-wrapper]:px-0
-      [&_.dropdown-trigger]:px-3
-      [&_.dropdown-trigger]:text-sm
+      [&_.dropdown-trigger]:px-2.5
+      [&_.dropdown-trigger]:text-xs
       [&_.dropdown-trigger]:w-full
       [&_.dropdown-trigger]:h-full
       [&_.dropdown-trigger]:min-h-0

@@ -49,7 +49,7 @@ export default function Home() {
       <HeroSlider />
 
       {/* 2 — Floating booking dock */}
-      <div className="relative z-30 bg-[#0f0c09]">
+      <div className="relative z-30 bg-[#0f0c09] py-4 lg:py-0">
         <div className="lg:-mt-[34px]">
           <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <BookForm />

@@ -221,7 +221,7 @@ export default function HeroSlider() {
 
           {/* Monumental Display Headline */}
           <h1
-            className={`font-primary text-4xl sm:text-5xl lg:text-[64px] leading-[1.08] tracking-[-0.01em] text-white mb-5 drop-shadow-sm transition-all duration-700 ${
+            className={`font-primary text-[34px] sm:text-5xl lg:text-[64px] leading-[1.08] tracking-[-0.01em] text-white mb-5 drop-shadow-sm transition-all duration-700 ${
               showVideoLayer || animate ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'
             }`}
             style={{ transitionDelay: '90ms' }}
@@ -272,7 +272,7 @@ export default function HeroSlider() {
 
       {/* ── Sleek Bottom Bar (Sits cleanly above BookForm) ──────────────── */}
       <div className="relative z-20 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-6 lg:pb-14">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-center sm:justify-between gap-2.5 sm:gap-3">
 
           {/* Left: Numbered Scene Selectors + Video Ready Cue */}
           <div className="flex items-center gap-2">

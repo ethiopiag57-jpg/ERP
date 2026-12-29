@@ -304,13 +304,12 @@ export default function Gallery() {
 
         {/* ── Masonry grid ────────────────────────────────────────────────── */}
         <div
-          className="reveal grid grid-cols-2 lg:grid-cols-4 gap-2"
-          style={{ gridAutoRows: '180px' }}
+          className="reveal grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3 auto-rows-[140px] sm:auto-rows-[180px]"
         >
           {filtered.map(({ img, label, sub, span }, i) => (
             <div
               key={label + i}
-              className={`${span} relative overflow-hidden group cursor-pointer`}
+              className={`${span} relative rounded-xl overflow-hidden group cursor-pointer`}
               style={{
                 animation: `flipIn 0.65s cubic-bezier(0.22,1,0.36,1) ${i * 60}ms both`,
               }}
@@ -356,16 +355,12 @@ export default function Gallery() {
                 <FaExpand className="text-white text-[9px]" />
               </div>
 
-              {/* Bottom: label slides up */}
+              {/* Bottom: label always visible on touch mobile, slides cleanly on desktop */}
               <div
-                style={{
-                  transform:  hovIdx === i ? 'translateY(0)' : 'translateY(100%)',
-                  transition: 'transform 0.4s cubic-bezier(0.22,1,0.36,1)',
-                }}
-                className="absolute bottom-0 left-0 right-0 px-4 py-3"
+                className="absolute bottom-0 left-0 right-0 px-3 sm:px-4 py-2.5 sm:py-3 transition-transform duration-300 lg:translate-y-full lg:group-hover:translate-y-0"
               >
-                <p className="font-primary text-white text-sm leading-tight">{label}</p>
-                <p className="font-tertiary uppercase tracking-[2px] text-white/55 text-[9px] mt-0.5">{sub}</p>
+                <p className="font-primary text-white text-xs sm:text-sm leading-tight truncate">{label}</p>
+                <p className="font-tertiary uppercase tracking-[1.5px] sm:tracking-[2px] text-white/65 text-[8px] sm:text-[9px] mt-0.5 truncate">{sub}</p>
               </div>
 
               {/* Corner accent lines — top-left */}

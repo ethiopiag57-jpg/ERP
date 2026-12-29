@@ -23,7 +23,7 @@ export default function About() {
 
   return (
     <section ref={ref} className="py-14 sm:py-16 lg:py-24 bg-white overflow-hidden">
-      <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 xl:px-0">
+      <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid lg:grid-cols-12 gap-10 lg:gap-14 items-center">
 
           {/* ── Desktop Luxury Architectural Collage (5 cols) ── */}
@@ -101,8 +101,8 @@ export default function About() {
 
             {/* Location divider */}
             <div className="flex items-center gap-3 my-4">
-              <div className="h-px w-10 bg-accent/40" />
-              <span className="font-tertiary uppercase tracking-[4px] text-[10px] text-accent whitespace-nowrap">
+              <div className="h-px w-8 sm:w-10 bg-accent/40 shrink-0" />
+              <span className="font-tertiary uppercase tracking-[2px] sm:tracking-[4px] text-[10px] text-accent">
                 Bole Road · Addis Ababa · Ethiopia
               </span>
               <div className="h-px flex-1 bg-gray-100" />
@@ -148,17 +148,17 @@ export default function About() {
             </div>
 
             {/* CTA buttons */}
-            <div className="flex flex-col sm:flex-row gap-3">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3">
               <Link to="/rooms"
-                className="btn btn-primary btn-lg px-8 text-center">
+                className="inline-flex items-center justify-center rounded-full bg-accent hover:bg-accent-hover text-white font-tertiary uppercase tracking-[2.5px] text-[11px] px-7 py-4 shadow-md transition-colors">
                 Explore Rooms &amp; Suites
               </Link>
               <Link to="/meetings"
-                className="btn btn-outline btn-lg px-7 text-center text-accent border-accent hover:bg-accent hover:text-white">
+                className="inline-flex items-center justify-center rounded-full border-2 border-accent text-accent hover:bg-accent hover:text-white font-tertiary uppercase tracking-[2.5px] text-[11px] px-7 py-3.5 transition-colors">
                 Meetings &amp; Events
               </Link>
               <Link to="/contact"
-                className="btn btn-outline btn-lg px-7 text-center text-gray-600 border-gray-200 hover:border-accent hover:text-accent">
+                className="inline-flex items-center justify-center rounded-full border border-gray-200 text-gray-600 hover:border-accent hover:text-accent font-tertiary uppercase tracking-[2.5px] text-[11px] px-7 py-3.5 transition-colors">
                 Contact Us
               </Link>
             </div>
