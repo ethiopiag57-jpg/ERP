@@ -131,6 +131,11 @@ class AdminUserListView(generics.ListCreateAPIView):
     """
     permission_classes = [IsAdmin]  # Only admin can manage accounts
 
+    def get_permissions(self):
+        if self.request.method == 'GET' and self.request.query_params.get('role') == 'guest':
+            return [IsAdminStaff()]
+        return [IsAdmin()]
+
     def get_serializer_class(self):
         if self.request.method == 'POST':
             return AdminCreateSerializer
@@ -156,6 +161,11 @@ class AdminUserDetailView(generics.RetrieveUpdateDestroyAPIView):
     queryset           = User.objects.all()
     serializer_class   = UserSerializer
     permission_classes = [IsAdmin]  # Only admin can manage accounts
+
+    def get_permissions(self):
+        if self.request.method == 'GET' and self.request.query_params.get('role') == 'guest':
+            return [IsAdminStaff()]
+        return [IsAdmin()]
 
 
 # ── Admin: Create User from Employee ─────────────────────────────────────────
