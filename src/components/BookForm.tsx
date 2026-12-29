@@ -62,11 +62,11 @@ export default function BookForm() {
 
         </div>
 
-        {/* ── Mobile luxury dark-glass card ───────────────────────── */}
-        <div className="lg:hidden p-3.5 space-y-2.5">
+        {/* ── Mobile luxury dark-glass card (compact height) ──────── */}
+        <div className="lg:hidden p-2.5 space-y-2 bookform-compact">
 
           {/* Row 1 — Check In & Check Out */}
-          <div className="grid grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-2 gap-2">
             <MobileField icon={<BsCalendar2Check />} label="Check In">
               <CheckIn />
             </MobileField>
@@ -76,7 +76,7 @@ export default function BookForm() {
           </div>
 
           {/* Row 2 — Adults & Children */}
-          <div className="grid grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-2 gap-2">
             <MobileField icon={<BsPeopleFill />} label="Adults">
               <AdultsDropdown />
             </MobileField>
@@ -85,13 +85,13 @@ export default function BookForm() {
             </MobileField>
           </div>
 
-          {/* Row 3 — Full-width Gold CTA */}
+          {/* Row 3 — Compact Full-width Gold CTA */}
           <button
             type="submit"
             className="
-              w-full py-3.5 rounded-xl
+              w-full py-2.5 rounded-xl
               bg-accent hover:bg-accent-hover active:scale-[0.99]
-              text-white font-tertiary uppercase tracking-[3px] text-[11px] font-semibold
+              text-white font-tertiary uppercase tracking-[2.5px] text-[10px] font-semibold
               shadow-lg shadow-accent/20 transition-all duration-300
               flex items-center justify-center gap-2
             "
@@ -166,15 +166,15 @@ function MobileField({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col justify-center bg-white/[0.05] border border-white/10 rounded-xl px-3.5 py-2.5">
-      <div className="flex items-center gap-1.5 font-tertiary uppercase tracking-[2px] text-[8px] text-white/50 leading-none mb-1.5 [&>svg]:text-accent [&>svg]:text-[9px]">
+    <div className="flex flex-col justify-center bg-white/[0.05] border border-white/10 rounded-xl px-3 py-1.5">
+      <div className="flex items-center gap-1.5 font-tertiary uppercase tracking-[2px] text-[8px] text-white/50 leading-none mb-1 [&>svg]:text-accent [&>svg]:text-[9px]">
         {icon}
         <span>{label}</span>
       </div>
       <div className="
-        h-[26px] flex items-center overflow-visible
+        h-[22px] flex items-center overflow-visible
         [&_input]:bg-transparent
-        [&_input]:text-[13px] [&_input]:text-white [&_input]:font-medium
+        [&_input]:text-[12px] [&_input]:text-white [&_input]:font-medium
         [&_input]:placeholder:text-white/40
         [&_input]:font-tertiary
         [&_input]:w-full [&_input]:h-full
@@ -184,7 +184,7 @@ function MobileField({
         [&_.react-datepicker-wrapper]:px-0
         [&_.react-datepicker-wrapper]:w-full
         [&_.dropdown-trigger]:px-0
-        [&_.dropdown-trigger]:text-[13px]
+        [&_.dropdown-trigger]:text-[12px]
         [&_.dropdown-trigger]:text-white
         [&_.dropdown-trigger]:w-full
         [&_.dropdown-trigger]:h-full

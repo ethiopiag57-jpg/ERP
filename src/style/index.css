@@ -347,7 +347,7 @@
 
 /* 48px minimum touch targets (WCAG 2.5.5) on interactive elements */
 @media (pointer: coarse) {
-  .btn, button:not(.digital-menu-compact button):not(.hero-dock button), [role="button"] {
+  .btn, button:not(.digital-menu-compact button):not(.hero-dock button):not(.bookform-compact button), [role="button"]:not(.bookform-compact [role="button"]) {
     min-height: 44px;
   }
 }
