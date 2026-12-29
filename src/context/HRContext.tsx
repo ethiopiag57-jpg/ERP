@@ -1,4 +1,4 @@
-﻿/**
+/**
  * HRContext — manages all HR module state.
  * Calls real Django API; falls back to demo data when backend is unreachable.
  */
