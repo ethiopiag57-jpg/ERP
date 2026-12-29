@@ -16,21 +16,25 @@ import 'swiper/css/effect-fade';
 const SLIDE_DURATION = 5500;
 
 /**
- * Quiet-luxury editorial Hero section with Cinema Video & Photo Gallery modes.
- * Centered monumental typography lets 100% of the full-bleed background breathe
- * while keeping controls cleanly above BookForm on all viewport sizes.
+ * Quiet-luxury editorial Hero section.
+ * Shows the high-res Photo Slider immediately on initial load while preloading
+ * the ambient hero video in the background, then smoothly crossfades into Video
+ * playback once buffered (unless the visitor manually locks Photo mode).
  */
 export default function HeroSlider() {
-  const navigate  = useNavigate();
-  const swiperRef = useRef<SwiperType | null>(null);
-  const videoRef  = useRef<HTMLVideoElement | null>(null);
+  const navigate        = useNavigate();
+  const swiperRef       = useRef<SwiperType | null>(null);
+  const videoRef        = useRef<HTMLVideoElement | null>(null);
+  const manualPhotoRef  = useRef(false);
 
-  const [heroMode, setHeroMode] = useState<'video' | 'slides'>('video');
-  const [playing,  setPlaying]  = useState(true);
-  const [muted,    setMuted]    = useState(true);
-  const [active,   setActive]   = useState(0);
-  const [progress, setProgress] = useState(0);
-  const [animate,  setAnimate]  = useState(true);
+  // Start immediately with instant crisp Photos, then auto-transition once video finishes buffering
+  const [heroMode,   setHeroMode]   = useState<'video' | 'slides'>('slides');
+  const [videoReady, setVideoReady] = useState(false);
+  const [playing,    setPlaying]    = useState(false);
+  const [muted,      setMuted]      = useState(true);
+  const [active,     setActive]     = useState(0);
+  const [progress,   setProgress]   = useState(0);
+  const [animate,    setAnimate]    = useState(true);
 
   const rafRef  = useRef<number | null>(null);
   const startTs = useRef<number>(Date.now());
@@ -58,6 +62,25 @@ export default function HeroSlider() {
     };
   }, [resetProgress]);
 
+  // Play or pause background video whenever heroMode or videoReady changes
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    if (heroMode === 'video' && videoReady) {
+      v.play().then(() => setPlaying(true)).catch(() => {});
+    } else if (heroMode === 'slides') {
+      v.pause();
+      setPlaying(false);
+    }
+  }, [heroMode, videoReady]);
+
+  const handleVideoReady = () => {
+    setVideoReady(true);
+    if (!manualPhotoRef.current) {
+      setHeroMode('video');
+    }
+  };
+
   const handleSlideChange = (sw: SwiperType) => {
     setActive(sw.realIndex);
     setAnimate(false);
@@ -66,17 +89,27 @@ export default function HeroSlider() {
   };
 
   const selectSlide = (i: number) => {
+    manualPhotoRef.current = true;
     setHeroMode('slides');
     setActive(i);
     setTimeout(() => swiperRef.current?.slideToLoop(i), 30);
+  };
+
+  const choosePhotoMode = () => {
+    manualPhotoRef.current = true;
+    setHeroMode('slides');
+  };
+
+  const chooseVideoMode = () => {
+    manualPhotoRef.current = false;
+    setHeroMode('video');
   };
 
   const togglePlay = () => {
     const v = videoRef.current;
     if (!v) return;
     if (v.paused) {
-      v.play().catch(() => {});
-      setPlaying(true);
+      v.play().then(() => setPlaying(true)).catch(() => {});
     } else {
       v.pause();
       setPlaying(false);
@@ -91,55 +124,58 @@ export default function HeroSlider() {
   };
 
   const activeSlide = sliderData[active] ?? sliderData[0];
+  const showVideoLayer = heroMode === 'video' && videoReady;
 
   return (
     <section
       aria-label="Bloom Addis Hotel showcase"
       className="relative flex flex-col justify-between min-h-[600px] lg:min-h-[680px] lg:h-[86vh] lg:max-h-[860px] overflow-hidden bg-[#0f0c09]"
     >
-      {/* ── Background Media Layer (Pinned full-bleed) ───────────────────── */}
+      {/* ── Background Media Layer ───────────────────────────────────────── */}
       <div className="absolute inset-0 z-0 overflow-hidden">
-        {heroMode === 'video' ? (
-          <video
-            ref={videoRef}
-            src={hotelVideo}
-            poster={sliderData[0].bg}
-            autoPlay
-            loop
-            muted={muted}
-            playsInline
-            preload="metadata"
-            onPlay={() => setPlaying(true)}
-            onPause={() => setPlaying(false)}
-            className="w-full h-full object-cover scale-[1.02] brightness-[0.78]"
-          />
-        ) : (
-          <Swiper
-            modules={[EffectFade, Autoplay]}
-            effect="fade"
-            fadeEffect={{ crossFade: true }}
-            loop
-            initialSlide={active}
-            autoplay={{ delay: SLIDE_DURATION, disableOnInteraction: false }}
-            speed={1200}
-            onSwiper={sw => { swiperRef.current = sw; }}
-            onSlideChange={handleSlideChange}
-            className="!h-full !w-full"
-          >
-            {sliderData.map(({ id, title, bg }, index) => (
-              <SwiperSlide key={id} className="relative h-full w-full overflow-hidden">
-                <img
-                  src={bg}
-                  alt={title}
-                  loading={index === 0 ? 'eager' : 'lazy'}
-                  decoding={index === 0 ? 'sync' : 'async'}
-                  fetchPriority={index === 0 ? 'high' : 'low'}
-                  className="w-full h-full object-cover scale-[1.04] brightness-[0.78] transition-transform duration-[7000ms] ease-out"
-                />
-              </SwiperSlide>
-            ))}
-          </Swiper>
-        )}
+        {/* Layer A: Instant Photo Carousel (always ready on first paint & fallback while video loads) */}
+        <Swiper
+          modules={[EffectFade, Autoplay]}
+          effect="fade"
+          fadeEffect={{ crossFade: true }}
+          loop
+          initialSlide={active}
+          autoplay={{ delay: SLIDE_DURATION, disableOnInteraction: false }}
+          speed={1200}
+          onSwiper={sw => { swiperRef.current = sw; }}
+          onSlideChange={handleSlideChange}
+          className="!h-full !w-full"
+        >
+          {sliderData.map(({ id, title, bg }, index) => (
+            <SwiperSlide key={id} className="relative h-full w-full overflow-hidden">
+              <img
+                src={bg}
+                alt={title}
+                loading={index === 0 ? 'eager' : 'lazy'}
+                decoding={index === 0 ? 'sync' : 'async'}
+                fetchPriority={index === 0 ? 'high' : 'low'}
+                className="w-full h-full object-cover scale-[1.04] brightness-[0.78] transition-transform duration-[7000ms] ease-out"
+              />
+            </SwiperSlide>
+          ))}
+        </Swiper>
+
+        {/* Layer B: Preloaded Video (smoothly fades over photos once buffered and ready) */}
+        <video
+          ref={videoRef}
+          src={hotelVideo}
+          poster={sliderData[0].bg}
+          loop
+          muted={muted}
+          playsInline
+          preload="auto"
+          onCanPlayThrough={handleVideoReady}
+          onPlay={() => setPlaying(true)}
+          onPause={() => setPlaying(false)}
+          className={`absolute inset-0 w-full h-full object-cover scale-[1.02] brightness-[0.78] transition-opacity duration-1000 pointer-events-none ${
+            showVideoLayer ? 'opacity-100' : 'opacity-0'
+          }`}
+        />
       </div>
 
       {/* ── Balanced Atmospheric Vignettes ──────────────────────────────── */}
@@ -154,7 +190,7 @@ export default function HeroSlider() {
       <div className="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-[#0f0c09]/90 via-[#0f0c09]/40 to-transparent pointer-events-none z-10" />
 
       {/* ── Top edge progress hairline (Slides mode) ────────────────────── */}
-      {heroMode === 'slides' && (
+      {!showVideoLayer && (
         <div className="absolute left-0 top-0 right-0 z-30 h-[2px] bg-white/10 pointer-events-none">
           <div
             className="h-full bg-accent transition-none origin-left"
@@ -170,7 +206,7 @@ export default function HeroSlider() {
           {/* 4-Star & Location Crest */}
           <div
             className={`inline-flex items-center justify-center gap-3 mb-5 transition-all duration-700 ${
-              heroMode === 'video' || animate ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'
+              showVideoLayer || animate ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'
             }`}
           >
             <span className="hidden sm:block w-8 h-px bg-accent/60" />
@@ -186,7 +222,7 @@ export default function HeroSlider() {
           {/* Monumental Display Headline */}
           <h1
             className={`font-primary text-4xl sm:text-5xl lg:text-[64px] leading-[1.08] tracking-[-0.01em] text-white mb-5 drop-shadow-sm transition-all duration-700 ${
-              heroMode === 'video' || animate ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'
+              showVideoLayer || animate ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'
             }`}
             style={{ transitionDelay: '90ms' }}
           >
@@ -196,7 +232,7 @@ export default function HeroSlider() {
           {/* Concise Editorial Subtitle */}
           <p
             className={`font-secondary text-white/85 text-sm sm:text-base lg:text-[17px] leading-relaxed mb-8 max-w-2xl mx-auto transition-all duration-700 ${
-              heroMode === 'video' || animate ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'
+              showVideoLayer || animate ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'
             }`}
             style={{ transitionDelay: '160ms' }}
           >
@@ -206,7 +242,7 @@ export default function HeroSlider() {
           {/* Clean Dual CTA Row */}
           <div
             className={`flex flex-wrap items-center justify-center gap-3.5 transition-all duration-700 ${
-              heroMode === 'video' || animate ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'
+              showVideoLayer || animate ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'
             }`}
             style={{ transitionDelay: '230ms' }}
           >
@@ -238,45 +274,43 @@ export default function HeroSlider() {
       <div className="relative z-20 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-6 lg:pb-14">
         <div className="flex flex-wrap items-center justify-between gap-3">
 
-          {/* Left: Numbered Scene Selectors */}
-          <div className="flex items-center gap-1.5 bg-black/40 backdrop-blur-md border border-white/15 rounded-full p-1">
-            {sliderData.map((slide, idx) => {
-              const isSelected = heroMode === 'slides' && active === idx;
-              return (
-                <button
-                  key={slide.id}
-                  type="button"
-                  onClick={() => selectSlide(idx)}
-                  aria-label={`View scene ${idx + 1}: ${slide.title}`}
-                  className={`px-3 py-1.5 rounded-full font-tertiary text-[10px] tracking-[2px] transition-colors ${
-                    isSelected
-                      ? 'bg-accent text-white'
-                      : 'text-white/65 hover:text-white'
-                  }`}
-                >
-                  0{idx + 1}
-                </button>
-              );
-            })}
+          {/* Left: Numbered Scene Selectors + Video Ready Cue */}
+          <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 bg-black/40 backdrop-blur-md border border-white/15 rounded-full p-1">
+              {sliderData.map((slide, idx) => {
+                const isSelected = !showVideoLayer && active === idx;
+                return (
+                  <button
+                    key={slide.id}
+                    type="button"
+                    onClick={() => selectSlide(idx)}
+                    aria-label={`View scene ${idx + 1}: ${slide.title}`}
+                    className={`px-3 py-1.5 rounded-full font-tertiary text-[10px] tracking-[2px] transition-colors ${
+                      isSelected
+                        ? 'bg-accent text-white'
+                        : 'text-white/65 hover:text-white'
+                    }`}
+                  >
+                    0{idx + 1}
+                  </button>
+                );
+              })}
+            </div>
+
+            {!videoReady && (
+              <span className="hidden sm:inline-flex items-center gap-1.5 bg-black/40 backdrop-blur-md border border-white/10 rounded-full px-3 py-1.5 font-tertiary uppercase tracking-[2px] text-[9px] text-white/60">
+                <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
+                Preparing Video…
+              </span>
+            )}
           </div>
 
-          {/* Right: Film / Photos Switcher + Playback / Arrows */}
+          {/* Right: Photos / Video Switcher + Playback / Arrows */}
           <div className="flex items-center gap-2">
             <div className="flex items-center bg-black/45 backdrop-blur-md border border-white/15 rounded-full p-1">
               <button
                 type="button"
-                onClick={() => setHeroMode('video')}
-                aria-label="Hero cinema video background"
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] font-tertiary uppercase tracking-[2px] transition-colors ${
-                  heroMode === 'video' ? 'bg-accent text-white' : 'text-white/70 hover:text-white'
-                }`}
-              >
-                <FaFilm className="text-[10px]" />
-                <span>Video</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setHeroMode('slides')}
+                onClick={choosePhotoMode}
                 aria-label="Hero photo slider background"
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] font-tertiary uppercase tracking-[2px] transition-colors ${
                   heroMode === 'slides' ? 'bg-accent text-white' : 'text-white/70 hover:text-white'
@@ -285,9 +319,20 @@ export default function HeroSlider() {
                 <FaImages className="text-[10px]" />
                 <span>Photos</span>
               </button>
+              <button
+                type="button"
+                onClick={chooseVideoMode}
+                aria-label="Hero cinema video background"
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] font-tertiary uppercase tracking-[2px] transition-colors ${
+                  heroMode === 'video' ? 'bg-accent text-white' : 'text-white/70 hover:text-white'
+                }`}
+              >
+                <FaFilm className="text-[10px]" />
+                <span>{videoReady ? 'Video' : 'Video…'}</span>
+              </button>
             </div>
 
-            {heroMode === 'video' ? (
+            {showVideoLayer ? (
               <div className="flex items-center bg-black/45 backdrop-blur-md border border-white/15 rounded-full p-1 gap-1">
                 <button
                   type="button"
