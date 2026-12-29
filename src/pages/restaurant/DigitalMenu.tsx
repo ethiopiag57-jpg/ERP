@@ -14,7 +14,22 @@ import {
   FaSpinner, FaSearch, FaTimes, FaFire, FaLeaf,
   FaChevronRight, FaUtensils, FaArrowLeft, FaHeart,
   FaClock, FaTag, FaBell, FaWifi, FaInfoCircle, FaPhoneAlt, FaCopy,
+  FaGlobe, FaCheck, FaChevronDown,
 } from 'react-icons/fa';
+import {
+  AUTO_TX_PREF_KEY,
+  LANG_STORAGE_KEY,
+  MENU_LANGUAGES,
+  MENU_UI_STRINGS,
+  detectInitialMenuLang,
+  getLangMeta,
+  loadTxCache,
+  resolveDynamicText,
+  saveTxCache,
+  translateMissingTexts,
+  type MenuLang,
+  type MenuStrings,
+} from '../../i18n/digitalMenu';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 interface MenuCategory { id: number; name: string; description?: string; icon: string; items: ApiMenuItem[]; }
@@ -32,8 +47,161 @@ const STATUS_INDEX: Record<string, number> = {
   new: 0, pending: 0, preparing: 1, ready: 2, served: 3, paid: 3, cancelled: -1,
 };
 
+// ─── Language Selector ────────────────────────────────────────────────────────
+function LanguageSelector({
+  lang,
+  onSelect,
+  autoTranslate,
+  onToggleAutoTranslate,
+  translating,
+  t,
+}: {
+  lang: MenuLang;
+  onSelect: (l: MenuLang) => void;
+  autoTranslate: boolean;
+  onToggleAutoTranslate: () => void;
+  translating: boolean;
+  t: MenuStrings;
+}) {
+  const [open, setOpen] = useState(false);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const current = getLangMeta(lang);
+
+  useEffect(() => {
+    if (!open) return;
+    const onDocClick = (e: MouseEvent) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('mousedown', onDocClick);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDocClick);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
+  return (
+    <div ref={wrapRef} className="relative shrink-0">
+      <button
+        type="button"
+        onClick={() => setOpen(o => !o)}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        title={t.selectLanguage}
+        className={`h-7 px-2 sm:px-2.5 rounded-full flex items-center gap-1 text-[10px] font-bold border transition-all ${
+          open || lang !== 'en'
+            ? 'bg-amber-50 border-amber-300 text-amber-800 shadow-sm'
+            : 'bg-gray-100 border-gray-200/80 text-gray-600 hover:bg-gray-200/80'
+        }`}
+      >
+        {translating ? (
+          <FaSpinner className="animate-spin text-[10px] text-accent" />
+        ) : (
+          <FaGlobe className="text-[11px] text-accent shrink-0" />
+        )}
+        <span className="leading-none">{current.flag}</span>
+        <span className="leading-none tracking-wide">{current.short}</span>
+        <FaChevronDown className={`text-[8px] opacity-60 transition-transform ${open ? 'rotate-180' : ''}`} />
+      </button>
+
+      {open && (
+        <div
+          role="listbox"
+          aria-label={t.selectLanguage}
+          className="absolute end-0 mt-2 w-64 bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden z-50"
+        >
+          <div className="px-3.5 py-2.5 bg-gray-50/90 border-b border-gray-100 flex items-center justify-between">
+            <span className="text-[10px] font-bold uppercase tracking-widest text-gray-500 flex items-center gap-1.5">
+              <FaGlobe className="text-accent text-[11px]" /> {t.selectLanguage}
+            </span>
+            {translating && (
+              <span className="text-[9px] font-semibold text-accent flex items-center gap-1">
+                <FaSpinner className="animate-spin text-[9px]" /> {t.translatingMenu}
+              </span>
+            )}
+          </div>
+
+          <div className="p-1.5 space-y-0.5 max-h-72 overflow-y-auto">
+            {MENU_LANGUAGES.map(item => {
+              const active = item.code === lang;
+              return (
+                <button
+                  key={item.code}
+                  type="button"
+                  role="option"
+                  aria-selected={active}
+                  onClick={() => {
+                    onSelect(item.code);
+                    setOpen(false);
+                  }}
+                  className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-start transition-colors ${
+                    active
+                      ? 'bg-amber-50/90 text-gray-900 border border-amber-200/80'
+                      : 'hover:bg-gray-50 text-gray-700 border border-transparent'
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className="text-base leading-none shrink-0">{item.flag}</span>
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold leading-tight truncate">{item.nativeName}</p>
+                      <p className="text-[10px] text-gray-400 leading-tight">{item.englishName}</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    {item.dir === 'rtl' && (
+                      <span className="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-gray-100 text-gray-500">
+                        RTL
+                      </span>
+                    )}
+                    {active && (
+                      <span className="w-5 h-5 rounded-full bg-accent text-white flex items-center justify-center">
+                        <FaCheck className="text-[9px]" />
+                      </span>
+                    )}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          {lang !== 'en' && (
+            <div className="px-3.5 py-2.5 border-t border-gray-100 bg-gray-50/60">
+              <button
+                type="button"
+                onClick={onToggleAutoTranslate}
+                className="w-full flex items-center justify-between gap-2 text-start"
+              >
+                <span className="text-[11px] font-medium text-gray-600 leading-snug">
+                  {t.autoTranslateDishes}
+                </span>
+                <span
+                  className={`relative w-8 h-4.5 rounded-full transition-colors shrink-0 inline-flex items-center p-0.5 ${
+                    autoTranslate ? 'bg-accent' : 'bg-gray-300'
+                  }`}
+                  style={{ height: '18px' }}
+                >
+                  <span
+                    className={`w-3.5 h-3.5 rounded-full bg-white shadow transition-transform ${
+                      autoTranslate ? 'translate-x-3.5 rtl:-translate-x-3.5' : 'translate-x-0'
+                    }`}
+                  />
+                </span>
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
 // ─── Badges ───────────────────────────────────────────────────────────────────
-function Badges({ item, size = 'sm', hidePopular = false }: { item: ApiMenuItem; size?: 'sm' | 'xs'; hidePopular?: boolean }) {
+function Badges({ item, size = 'sm', hidePopular = false, t }: {
+  item: ApiMenuItem; size?: 'sm' | 'xs'; hidePopular?: boolean; t: MenuStrings;
+}) {
   const cls = size === 'xs' ? 'text-[8px] px-1.5 py-0.5 gap-0.5' : 'text-[9px] px-2 py-0.5 gap-1';
   // Dietary tags from DB take priority; fall back to name-based heuristics
   const tags = item.dietary_tags_list ?? [];
@@ -45,22 +213,38 @@ function Badges({ item, size = 'sm', hidePopular = false }: { item: ApiMenuItem;
 
   return (
     <div className="flex flex-wrap gap-1">
-      {!hidePopular && item.is_featured && <span className={`inline-flex items-center font-bold uppercase tracking-wide rounded-full ${cls} bg-orange-100 text-orange-600`}><FaFire className="shrink-0" /> Popular</span>}
-      {isVeg && <span className={`inline-flex items-center font-bold uppercase tracking-wide rounded-full ${cls} bg-green-100 text-green-600`}><FaLeaf className="shrink-0" /> {tags.includes('vegan') ? 'Vegan' : 'Veg'}</span>}
-      {isHalal && <span className={`inline-flex items-center font-bold uppercase tracking-wide rounded-full ${cls} bg-emerald-100 text-emerald-700`}>☪️ Halal</span>}
-      {(spice === 'hot' || spice === 'extra') && <span className={`inline-flex items-center font-bold uppercase tracking-wide rounded-full ${cls} bg-red-100 text-red-600`}>🌶 {spice === 'extra' ? 'Extra Hot' : 'Hot'}</span>}
-      {(spice === 'mild' || spice === 'medium') && <span className={`inline-flex items-center font-bold uppercase tracking-wide rounded-full ${cls} bg-orange-50 text-orange-500`}>🌶 {spice === 'mild' ? 'Mild' : 'Medium'}</span>}
-      {heuristicSpicy && <span className={`inline-flex items-center font-bold uppercase tracking-wide rounded-full ${cls} bg-red-100 text-red-600`}>🌶 Spicy</span>}
-      {tags.includes('gluten_free') && <span className={`inline-flex items-center font-bold uppercase tracking-wide rounded-full ${cls} bg-yellow-50 text-yellow-700`}>🌾 GF</span>}
+      {!hidePopular && item.is_featured && <span className={`inline-flex items-center font-bold uppercase tracking-wide rounded-full ${cls} bg-orange-100 text-orange-600`}><FaFire className="shrink-0" /> {t.popular}</span>}
+      {isVeg && <span className={`inline-flex items-center font-bold uppercase tracking-wide rounded-full ${cls} bg-green-100 text-green-600`}><FaLeaf className="shrink-0" /> {tags.includes('vegan') ? t.vegan : t.veg}</span>}
+      {isHalal && <span className={`inline-flex items-center font-bold uppercase tracking-wide rounded-full ${cls} bg-emerald-100 text-emerald-700`}>☪️ {t.halal}</span>}
+      {(spice === 'hot' || spice === 'extra') && <span className={`inline-flex items-center font-bold uppercase tracking-wide rounded-full ${cls} bg-red-100 text-red-600`}>🌶 {spice === 'extra' ? t.extraHot : t.hot}</span>}
+      {(spice === 'mild' || spice === 'medium') && <span className={`inline-flex items-center font-bold uppercase tracking-wide rounded-full ${cls} bg-orange-50 text-orange-500`}>🌶 {spice === 'mild' ? t.mild : t.medium}</span>}
+      {heuristicSpicy && <span className={`inline-flex items-center font-bold uppercase tracking-wide rounded-full ${cls} bg-red-100 text-red-600`}>🌶 {t.spicy}</span>}
+      {tags.includes('gluten_free') && <span className={`inline-flex items-center font-bold uppercase tracking-wide rounded-full ${cls} bg-yellow-50 text-yellow-700`}>🌾 {t.gf}</span>}
     </div>
   );
 }
 
 // ─── Order Status Tracker ─────────────────────────────────────────────────────
-function OrderTracker({ order, onNew }: { order: ApiOrder; onNew: () => void }) {
+function OrderTracker({ order, onNew, t, tr, dir, lang }: {
+  order: ApiOrder;
+  onNew: () => void;
+  t: MenuStrings;
+  tr: (s?: string | null) => string;
+  dir: 'ltr' | 'rtl';
+  lang: MenuLang;
+}) {
   const [status, setStatus] = useState<OrderStatus>(order.status as OrderStatus);
   const stepIdx = STATUS_INDEX[status] ?? 0;
   const cancelled = status === 'cancelled';
+  const stepLabels: Record<OrderStatus, string> = {
+    new: t.statusReceived,
+    pending: t.statusReceived,
+    preparing: t.statusPreparing,
+    ready: t.statusReady,
+    served: t.statusServed,
+    paid: t.statusServed,
+    cancelled: t.orderCancelled,
+  };
 
   // Poll every 8 s for live status updates
   useEffect(() => {
@@ -75,7 +259,7 @@ function OrderTracker({ order, onNew }: { order: ApiOrder; onNew: () => void }) 
   }, [order.id, order.table]);
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center px-5 py-12 bg-gray-50">
+    <div dir={dir} lang={lang} className="min-h-screen flex flex-col items-center justify-center px-5 py-12 bg-gray-50">
       {/* Icon */}
       <div className={`relative mb-6 w-28 h-28 rounded-full flex items-center justify-center shadow-2xl
         ${cancelled ? 'bg-red-100' : 'bg-green-500'}`}>
@@ -86,22 +270,22 @@ function OrderTracker({ order, onNew }: { order: ApiOrder; onNew: () => void }) 
       </div>
 
       <h2 className="font-primary text-4xl text-gray-900 mb-1 text-center">
-        {cancelled ? 'Order Cancelled' : 'Order Placed!'}
+        {cancelled ? t.orderCancelled : t.orderPlaced}
       </h2>
       <p className="text-gray-500 text-center mb-6">
-        Order <strong>#{order.id}</strong> · {order.room_number ? <>Room <strong>{order.room_number}</strong> (Room Service)</> : <>Table <strong>{order.table_number ?? '—'}</strong></>}
+        {t.orderNumber} <strong>#{order.id}</strong> · {order.room_number ? <>{t.room} <strong>{order.room_number}</strong> ({t.roomService})</> : <>{t.table} <strong>{order.table_number ?? '—'}</strong></>}
       </p>
 
       {/* Status steps */}
       {!cancelled && (
         <div className="w-full max-w-sm bg-white rounded-3xl shadow-xl p-6 mb-6">
-          <p className="text-[9px] font-bold uppercase tracking-widest text-gray-400 text-center mb-4">Order Progress</p>
+          <p className="text-[9px] font-bold uppercase tracking-widest text-gray-400 text-center mb-4">{t.orderProgress}</p>
           <div className="flex items-center justify-between mb-2">
             {STATUS_STEPS.map((step, i) => (
               <div key={step.key} className="flex-1 flex flex-col items-center gap-1.5 relative">
                 {/* Connector line */}
                 {i > 0 && (
-                  <div className={`absolute top-4 right-1/2 w-full h-0.5 -z-10
+                  <div className={`absolute top-4 end-1/2 w-full h-0.5 -z-10
                     ${i <= stepIdx ? 'bg-green-400' : 'bg-gray-200'}`} />
                 )}
                 <div className={`w-9 h-9 rounded-full flex items-center justify-center text-base shadow-sm
@@ -111,45 +295,45 @@ function OrderTracker({ order, onNew }: { order: ApiOrder; onNew: () => void }) 
                 </div>
                 <p className={`text-[9px] font-bold uppercase tracking-wide text-center
                   ${i <= stepIdx ? 'text-green-600' : 'text-gray-300'}`}>
-                  {step.label}
+                  {stepLabels[step.key] ?? step.label}
                 </p>
               </div>
             ))}
           </div>
           <p className="text-center text-xs text-gray-400 mt-3">
-            {status === 'ready' || status === 'served' ? '🎉 Your order is ready!' : 'Updating live every 8 seconds…'}
+            {status === 'ready' || status === 'served' ? t.orderReadyMsg : t.updatingLive}
           </p>
         </div>
       )}
 
       {/* Receipt */}
       <div className="w-full max-w-sm bg-white rounded-3xl shadow-xl p-6 mb-6">
-        <p className="text-[9px] font-bold uppercase tracking-widest text-gray-400 text-center mb-3">Receipt</p>
+        <p className="text-[9px] font-bold uppercase tracking-widest text-gray-400 text-center mb-3">{t.receipt}</p>
         <div className="space-y-2 mb-4">
           {order.items.map(item => (
-            <div key={item.id} className="flex justify-between text-sm">
-              <span className="text-gray-700">{item.quantity}× {item.item_name}</span>
-              <span className="font-semibold">${parseFloat(item.subtotal).toFixed(2)}</span>
+            <div key={item.id} className="flex justify-between text-sm gap-2">
+              <span className="text-gray-700">{item.quantity}× {tr(item.item_name)}</span>
+              <span className="font-semibold shrink-0">${parseFloat(item.subtotal).toFixed(2)}</span>
             </div>
           ))}
         </div>
         <div className="border-t border-dashed border-gray-200 pt-3 space-y-1">
-          <div className="flex justify-between text-xs text-gray-400"><span>Subtotal</span><span>${parseFloat(order.subtotal).toFixed(2)}</span></div>
-          <div className="flex justify-between text-xs text-gray-400"><span>Tax (15%)</span><span>${parseFloat(order.tax).toFixed(2)}</span></div>
-          <div className="flex justify-between font-bold text-gray-900 pt-1"><span>Total</span><span className="text-accent text-lg">${parseFloat(order.total).toFixed(2)}</span></div>
+          <div className="flex justify-between text-xs text-gray-400"><span>{t.subtotal}</span><span>${parseFloat(order.subtotal).toFixed(2)}</span></div>
+          <div className="flex justify-between text-xs text-gray-400"><span>{t.tax15}</span><span>${parseFloat(order.tax).toFixed(2)}</span></div>
+          <div className="flex justify-between font-bold text-gray-900 pt-1"><span>{t.total}</span><span className="text-accent text-lg">${parseFloat(order.total).toFixed(2)}</span></div>
         </div>
       </div>
 
       <button onClick={onNew}
         className="flex items-center gap-2 bg-accent text-white font-bold uppercase tracking-widest text-sm px-8 py-4 rounded-full shadow-xl shadow-accent/30 hover:bg-accent-hover transition-colors">
-        <FaPlus className="text-xs" /> Order More
+        <FaPlus className="text-xs" /> {t.orderMore}
       </button>
     </div>
   );
 }
 
 // ─── Call Waiter Button ───────────────────────────────────────────────────────
-function CallWaiterBtn({ tableNumber, roomNumber }: { tableNumber: string; roomNumber?: string }) {
+function CallWaiterBtn({ tableNumber, roomNumber, t }: { tableNumber: string; roomNumber?: string; t: MenuStrings }) {
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
 
@@ -175,7 +359,7 @@ function CallWaiterBtn({ tableNumber, roomNumber }: { tableNumber: string; roomN
 
   return (
     <button onClick={call} disabled={busy}
-      title={sent ? 'Waiter notified!' : 'Call Waiter'}
+      title={sent ? t.waiterNotified : t.callWaiter}
       className={`w-7 h-7 sm:w-auto sm:px-2.5 rounded-full flex items-center justify-center gap-1 text-[10px] font-bold shrink-0 transition-all ${sent
           ? 'bg-emerald-500 text-white'
           : 'bg-amber-50 border border-amber-200 text-amber-700 hover:bg-amber-100'
@@ -183,18 +367,19 @@ function CallWaiterBtn({ tableNumber, roomNumber }: { tableNumber: string; roomN
       {busy
         ? <FaSpinner className="animate-spin text-[11px]" />
         : sent
-          ? <><FaCheckCircle className="text-[11px]" /> <span className="hidden sm:inline">Notified</span></>
-          : <><FaBell className="text-amber-500 text-[11px]" /> <span className="hidden sm:inline">Waiter</span></>}
+          ? <><FaCheckCircle className="text-[11px]" /> <span className="hidden sm:inline">{t.notified}</span></>
+          : <><FaBell className="text-amber-500 text-[11px]" /> <span className="hidden sm:inline">{t.waiter}</span></>}
     </button>
   );
 }
 
 // ─── Info Panel (WiFi + Direct Call + Hours) ─────────────────────────────────
-function InfoPanel({ roomNumber, hotelName, hotelPhone, onClose }: {
+function InfoPanel({ roomNumber, hotelName, hotelPhone, onClose, t }: {
   roomNumber?: string;
   hotelName: string;
   hotelPhone: string;
   onClose: () => void;
+  t: MenuStrings;
 }) {
   const [copiedWifi, setCopiedWifi] = useState(false);
   const wifiPass = 'bloom2024';
@@ -214,7 +399,7 @@ function InfoPanel({ roomNumber, hotelName, hotelPhone, onClose }: {
           <div>
             <p className="text-[9px] font-bold uppercase tracking-widest text-accent">{hotelName}</p>
             <h3 className="font-primary text-2xl text-gray-900">
-              {roomNumber ? `Welcome · Room ${roomNumber}` : 'Hotel Information'}
+              {roomNumber ? `${t.welcomeRoom} ${roomNumber}` : t.hotelInformation}
             </h3>
           </div>
           <button onClick={onClose} className="w-8 h-8 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center">
@@ -228,14 +413,14 @@ function InfoPanel({ roomNumber, hotelName, hotelPhone, onClose }: {
             <div className="flex items-start gap-3">
               <FaWifi className="text-blue-500 text-lg shrink-0 mt-0.5" />
               <div>
-                <p className="font-bold text-gray-800 text-sm">Free Guest WiFi</p>
-                <p className="text-gray-600 text-xs mt-0.5">Network: <strong>BloomAddis_Guest</strong></p>
-                <p className="text-gray-600 text-xs">Password: <strong>{wifiPass}</strong></p>
+                <p className="font-bold text-gray-800 text-sm">{t.freeGuestWifi}</p>
+                <p className="text-gray-600 text-xs mt-0.5">{t.network}: <strong>BloomAddis_Guest</strong></p>
+                <p className="text-gray-600 text-xs">{t.password}: <strong>{wifiPass}</strong></p>
               </div>
             </div>
             <button type="button" onClick={copyWifi}
               className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-blue-200 text-blue-700 text-[10px] font-bold">
-              <FaCopy className="text-[9px]" /> {copiedWifi ? 'Copied!' : 'Copy'}
+              <FaCopy className="text-[9px]" /> {copiedWifi ? t.copied : t.copy}
             </button>
           </div>
 
@@ -244,14 +429,14 @@ function InfoPanel({ roomNumber, hotelName, hotelPhone, onClose }: {
             <div className="flex items-start gap-3">
               <FaPhoneAlt className="text-emerald-600 text-base shrink-0 mt-0.5" />
               <div className="flex-1">
-                <p className="font-bold text-gray-800 text-sm">Direct Call &amp; Reception</p>
-                <p className="text-gray-600 text-xs mt-0.5">In-Room Phone: <strong>Dial 0</strong> (Front Desk) · <strong>Dial 9</strong> (Room Service)</p>
+                <p className="font-bold text-gray-800 text-sm">{t.directCallReception}</p>
+                <p className="text-gray-600 text-xs mt-0.5">{t.inRoomPhoneInfo}</p>
               </div>
             </div>
             {hotelPhone && (
               <a href={`tel:${hotelPhone.replace(/\s+/g, '')}`}
                 className="w-full flex items-center justify-center gap-2 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition-colors">
-                <FaPhoneAlt className="text-[10px]" /> Call Direct · {hotelPhone}
+                <FaPhoneAlt className="text-[10px]" /> {t.callDirect} · {hotelPhone}
               </a>
             )}
           </div>
@@ -260,9 +445,9 @@ function InfoPanel({ roomNumber, hotelName, hotelPhone, onClose }: {
           <div className="flex items-start gap-3 bg-amber-50 border border-amber-100 rounded-2xl p-3.5">
             <FaClock className="text-amber-500 text-lg shrink-0 mt-0.5" />
             <div>
-              <p className="font-bold text-gray-800 text-sm">Restaurant &amp; Room Service Hours</p>
-              <p className="text-gray-600 text-xs mt-0.5">Breakfast: 6:30 – 10:30 AM · Lunch: 12:00 – 3:00 PM</p>
-              <p className="text-gray-600 text-xs">Dinner: 6:00 – 10:30 PM</p>
+              <p className="font-bold text-gray-800 text-sm">{t.restaurantHoursTitle}</p>
+              <p className="text-gray-600 text-xs mt-0.5">{t.breakfastLunchHours}</p>
+              <p className="text-gray-600 text-xs">{t.dinnerHours}</p>
             </div>
           </div>
         </div>
@@ -270,7 +455,7 @@ function InfoPanel({ roomNumber, hotelName, hotelPhone, onClose }: {
         <button onClick={onClose}
           className="mt-4 w-full py-3 rounded-2xl text-white font-bold text-xs uppercase tracking-widest shadow-md"
           style={{ background: 'linear-gradient(135deg,#c9a84c,#e8c060)' }}>
-          Browse Menu &amp; Order
+          {t.browseMenuOrder}
         </button>
       </div>
     </div>
@@ -278,12 +463,15 @@ function InfoPanel({ roomNumber, hotelName, hotelPhone, onClose }: {
 }
 
 // ─── Item Detail Modal ────────────────────────────────────────────────────────
-function ItemModal({ item, inCart, existingNotes, liked, onToggleLike, onAddWithOptions, onRemove, onClose }: {
+function ItemModal({ item, inCart, existingNotes, liked, onToggleLike, onAddWithOptions, onRemove, onClose, t, tr, isRtl }: {
   item: ApiMenuItem; inCart: number; existingNotes: string; liked: boolean;
   onToggleLike: () => void;
   onAddWithOptions: (notes: string, unitPriceOverride?: number) => void;
   onRemove: () => void;
   onClose: () => void;
+  t: MenuStrings;
+  tr: (s?: string | null) => string;
+  isRtl: boolean;
 }) {
   const activeVariants = (item.variants ?? []).filter(v => v.is_active);
   const modGroups = item.modifier_groups ?? [];
@@ -340,6 +528,18 @@ function ItemModal({ item, inCart, existingNotes, liked, onToggleLike, onAddWith
     return parts.join(' · ');
   };
 
+  const dietTagLabel = (tag: string) => {
+    if (tag === 'vegetarian') return `🌿 ${t.dietVegetarian}`;
+    if (tag === 'vegan') return `🥦 ${t.dietVegan}`;
+    if (tag === 'halal') return `☪️ ${t.dietHalal}`;
+    if (tag === 'gluten_free') return `🌾 ${t.dietGlutenFree}`;
+    if (tag === 'dairy_free') return `🥛 ${t.dietDairyFree}`;
+    return `🥜 ${t.dietNutFree}`;
+  };
+
+  const itemName = tr(item.name);
+  const itemDesc = tr(item.description);
+
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center" onClick={onClose}>
       <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" />
@@ -347,52 +547,52 @@ function ItemModal({ item, inCart, existingNotes, liked, onToggleLike, onAddWith
         <div className="flex justify-center pt-3 pb-1 sm:hidden shrink-0"><div className="w-10 h-1 bg-gray-200 rounded-full" /></div>
         <div className="relative shrink-0">
           {item.image_url
-            ? <img src={item.image_url} alt={item.name} className="w-full h-64 sm:h-72 object-cover" />
+            ? <img src={item.image_url} alt={itemName} className="w-full h-64 sm:h-72 object-cover" />
             : <div className="w-full h-48 flex items-center justify-center" style={{ background: 'linear-gradient(135deg,#fef3c7,#fde68a)' }}><FaUtensils className="text-6xl text-yellow-300" /></div>}
           <div className="absolute bottom-0 inset-x-0 h-20 bg-gradient-to-t from-white to-transparent" />
           <div className="absolute top-3 left-3 right-3 flex justify-between">
-            <button onClick={onClose} className="w-9 h-9 bg-white/90 backdrop-blur rounded-full flex items-center justify-center shadow-md text-gray-700"><FaArrowLeft className="text-sm" /></button>
-            <button onClick={onToggleLike} className="w-9 h-9 bg-white/90 backdrop-blur rounded-full flex items-center justify-center shadow-md"><FaHeart className={`text-sm transition-colors ${liked ? 'text-red-500' : 'text-gray-400'}`} /></button>
+            <button onClick={onClose} className="w-9 h-9 bg-white/90 backdrop-blur rounded-full flex items-center justify-center shadow-md text-gray-700"><FaArrowLeft className={`text-sm ${isRtl ? 'rotate-180' : ''}`} /></button>
+            <button onClick={onToggleLike} aria-label={t.favorite} className="w-9 h-9 bg-white/90 backdrop-blur rounded-full flex items-center justify-center shadow-md"><FaHeart className={`text-sm transition-colors ${liked ? 'text-red-500' : 'text-gray-400'}`} /></button>
           </div>
-          {!available && <div className="absolute inset-0 bg-black/50 flex items-center justify-center"><span className="bg-white text-gray-800 font-bold uppercase tracking-widest text-xs px-5 py-2 rounded-full shadow">Sold Out</span></div>}
+          {!available && <div className="absolute inset-0 bg-black/50 flex items-center justify-center"><span className="bg-white text-gray-800 font-bold uppercase tracking-widest text-xs px-5 py-2 rounded-full shadow">{t.soldOut}</span></div>}
         </div>
         <div className="flex-1 overflow-y-auto px-5 pt-3 pb-6">
-          <Badges item={item} />
-          <h2 className="font-primary text-2xl mt-2 mb-1 text-gray-900">{item.name}</h2>
+          <Badges item={item} t={t} />
+          <h2 className="font-primary text-2xl mt-2 mb-1 text-gray-900">{itemName}</h2>
           <div className="flex items-center gap-3 mb-3 flex-wrap">
             <span className="text-2xl font-bold text-accent">${unitPrice.toFixed(2)}</span>
             {hasDiscount && !selectedVariant && (
               <>
                 <span className="text-sm text-gray-400 line-through">${origPrice.toFixed(2)}</span>
                 <span className="text-[10px] font-bold uppercase bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full">
-                  {item.price_rule_label || 'Special'}
+                  {item.price_rule_label ? tr(item.price_rule_label) : t.special}
                 </span>
               </>
             )}
             {item.prep_time
-              ? <span className="flex items-center gap-1.5 text-gray-400 text-xs"><FaClock className="text-[10px]" /> {item.prep_time} min</span>
-              : <span className="flex items-center gap-1.5 text-gray-400 text-xs"><FaClock className="text-[10px]" /> 15–25 min</span>}
-            {item.calories && <span className="flex items-center gap-1.5 text-gray-400 text-xs">🔥 {item.calories} kcal</span>}
-            <span className="flex items-center gap-1.5 text-gray-400 text-xs"><FaTag className="text-[10px]" /> {item.category_name}</span>
+              ? <span className="flex items-center gap-1.5 text-gray-400 text-xs"><FaClock className="text-[10px]" /> {item.prep_time} {t.minFull}</span>
+              : <span className="flex items-center gap-1.5 text-gray-400 text-xs"><FaClock className="text-[10px]" /> 15–25 {t.minFull}</span>}
+            {item.calories && <span className="flex items-center gap-1.5 text-gray-400 text-xs">🔥 {item.calories} {t.kcal}</span>}
+            <span className="flex items-center gap-1.5 text-gray-400 text-xs"><FaTag className="text-[10px]" /> {tr(item.category_name)}</span>
           </div>
-          {item.description && <p className="text-gray-500 text-sm leading-relaxed mb-4 border-t border-gray-100 pt-3">{item.description}</p>}
+          {itemDesc && <p className="text-gray-500 text-sm leading-relaxed mb-4 border-t border-gray-100 pt-3">{itemDesc}</p>}
 
           {/* Variants (Size / Portion) */}
           {activeVariants.length > 0 && (
             <div className="mb-4">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-2">Choose Size / Portion</p>
+              <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-2">{t.chooseSizePortion}</p>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                 {activeVariants.map(v => (
                   <button
                     key={v.id}
                     type="button"
                     onClick={() => setSelectedVariantId(v.id)}
-                    className={`px-3 py-2.5 rounded-xl border text-left transition-all ${selectedVariantId === v.id
+                    className={`px-3 py-2.5 rounded-xl border text-start transition-all ${selectedVariantId === v.id
                         ? 'border-accent bg-accent/10 text-gray-900 shadow-sm'
                         : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300'
                       }`}
                   >
-                    <p className="text-xs font-bold">{v.label}</p>
+                    <p className="text-xs font-bold">{tr(v.label)}</p>
                     <p className="text-[11px] text-accent font-semibold">${parseFloat(v.price).toFixed(2)}</p>
                   </button>
                 ))}
@@ -409,9 +609,9 @@ function ItemModal({ item, inCart, existingNotes, liked, onToggleLike, onAddWith
                 return (
                   <div key={g.id} className="bg-gray-50 rounded-2xl p-3.5 border border-gray-100">
                     <div className="flex items-center justify-between mb-2">
-                      <p className="text-xs font-bold text-gray-800">{g.name}</p>
+                      <p className="text-xs font-bold text-gray-800">{tr(g.name)}</p>
                       <span className="text-[10px] text-gray-400">
-                        {g.required ? 'Required' : 'Optional'} · {g.max_select === 1 ? 'Pick 1' : `Up to ${g.max_select}`}
+                        {g.required ? t.required : t.optional} · {g.max_select === 1 ? t.pickOne : `${t.upTo} ${g.max_select}`}
                       </span>
                     </div>
                     <div className="flex flex-wrap gap-1.5">
@@ -428,7 +628,7 @@ function ItemModal({ item, inCart, existingNotes, liked, onToggleLike, onAddWith
                                 : 'bg-white text-gray-700 border-gray-200 hover:border-gray-300'
                               }`}
                           >
-                            {m.name} {delta > 0 ? `(+$${delta.toFixed(2)})` : ''}
+                            {tr(m.name)} {delta > 0 ? `(+$${delta.toFixed(2)})` : ''}
                           </button>
                         );
                       })}
@@ -441,11 +641,11 @@ function ItemModal({ item, inCart, existingNotes, liked, onToggleLike, onAddWith
 
           {/* Dietary perks */}
           <div className="flex gap-2 flex-wrap mb-3">
-            <span className="bg-gray-50 text-gray-500 text-[10px] font-medium px-2.5 py-1 rounded-full border border-gray-100">Freshly prepared 👨‍🍳</span>
-            <span className="bg-gray-50 text-gray-500 text-[10px] font-medium px-2.5 py-1 rounded-full border border-gray-100">Local ingredients 🌿</span>
+            <span className="bg-gray-50 text-gray-500 text-[10px] font-medium px-2.5 py-1 rounded-full border border-gray-100">{t.freshlyPrepared} 👨‍🍳</span>
+            <span className="bg-gray-50 text-gray-500 text-[10px] font-medium px-2.5 py-1 rounded-full border border-gray-100">{t.localIngredients} 🌿</span>
             {(item.dietary_tags_list ?? []).map(tag => (
               <span key={tag} className="bg-green-50 text-green-700 text-[10px] font-medium px-2.5 py-1 rounded-full border border-green-100">
-                {tag === 'vegetarian' ? '🌿 Vegetarian' : tag === 'vegan' ? '🥦 Vegan' : tag === 'halal' ? '☪️ Halal' : tag === 'gluten_free' ? '🌾 Gluten-Free' : tag === 'dairy_free' ? '🥛 Dairy-Free' : '🥜 Nut-Free'}
+                {dietTagLabel(tag)}
               </span>
             ))}
           </div>
@@ -453,19 +653,19 @@ function ItemModal({ item, inCart, existingNotes, liked, onToggleLike, onAddWith
           {/* Allergen warning */}
           {item.allergens_list && item.allergens_list.length > 0 && (
             <div className="bg-red-50 border border-red-100 rounded-2xl px-4 py-3 mb-4">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-red-500 mb-1">⚠ Contains Allergens</p>
-              <p className="text-xs text-red-600">{item.allergens_list.join(', ')}</p>
+              <p className="text-[10px] font-bold uppercase tracking-widest text-red-500 mb-1">⚠ {t.containsAllergens}</p>
+              <p className="text-xs text-red-600">{item.allergens_list.map(a => tr(a)).join(', ')}</p>
             </div>
           )}
 
           {/* Special instructions */}
           {available && (
             <div className="mt-3">
-              <label className="block text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-1.5">Special Instructions (Optional)</label>
+              <label className="block text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-1.5">{t.specialInstructionsOpt}</label>
               <input
                 value={notes}
                 onChange={e => setNotes(e.target.value)}
-                placeholder="e.g. Less spicy, no onions, sauce on the side…"
+                placeholder={t.specialInstructionsPh}
                 className="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-accent bg-gray-50 focus:bg-white transition-colors"
               />
             </div>
@@ -473,7 +673,7 @@ function ItemModal({ item, inCart, existingNotes, liked, onToggleLike, onAddWith
         </div>
         <div className="px-5 py-4 border-t border-gray-100 bg-white shrink-0">
           {!available ? (
-            <div className="w-full py-3 bg-gray-100 text-gray-400 text-sm font-bold text-center rounded-2xl">Currently Unavailable</div>
+            <div className="w-full py-3 bg-gray-100 text-gray-400 text-sm font-bold text-center rounded-2xl">{t.currentlyUnavailable}</div>
           ) : inCart > 0 ? (
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-4 bg-gray-100 rounded-2xl px-4 py-2">
@@ -482,12 +682,12 @@ function ItemModal({ item, inCart, existingNotes, liked, onToggleLike, onAddWith
                 <button onClick={() => onAddWithOptions(buildComposedNotes(), unitPrice)} className="w-8 h-8 rounded-full bg-accent shadow flex items-center justify-center text-white hover:scale-110 transition-transform"><FaPlus className="text-xs" /></button>
               </div>
               <button onClick={() => { onAddWithOptions(buildComposedNotes(), unitPrice); onClose(); }} className="flex-1 bg-accent text-white font-bold text-sm py-3.5 px-4 rounded-2xl hover:bg-accent-hover transition-colors text-center">
-                Update · ${(unitPrice * inCart).toFixed(2)}
+                {t.updateOrder} · ${(unitPrice * inCart).toFixed(2)}
               </button>
             </div>
           ) : (
             <button onClick={() => { onAddWithOptions(buildComposedNotes(), unitPrice); onClose(); }} className="w-full flex items-center justify-between bg-accent text-white px-6 py-4 rounded-2xl font-bold text-sm hover:bg-accent-hover transition-all shadow-lg shadow-accent/30 group">
-              <span>Add to Order</span>
+              <span>{t.addToOrder}</span>
               <span className="flex items-center gap-2"><span>${unitPrice.toFixed(2)}</span><div className="w-6 h-6 bg-white/20 rounded-full flex items-center justify-center"><FaPlus className="text-[10px]" /></div></span>
             </button>
           )}
@@ -498,41 +698,44 @@ function ItemModal({ item, inCart, existingNotes, liked, onToggleLike, onAddWith
 }
 
 // ─── Menu Card ────────────────────────────────────────────────────────────────
-function MenuCard({ item, inCart, liked, onToggleLike, onAdd, onRemove, onOpen }: {
+function MenuCard({ item, inCart, liked, onToggleLike, onAdd, onRemove, onOpen, t, tr }: {
   item: ApiMenuItem; inCart: number; liked: boolean;
   onToggleLike: () => void; onAdd: () => void; onRemove: () => void; onOpen: () => void;
+  t: MenuStrings; tr: (s?: string | null) => string;
 }) {
   const available = item.status === 'available';
+  const itemName = tr(item.name);
+  const itemDesc = tr(item.description);
   return (
     <div className={`bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-100/80 transition-all flex flex-col ${!available ? 'opacity-55' : 'hover:shadow-md hover:-translate-y-0.5'}`}>
       <div className="relative">
         <button onClick={onOpen} className="relative block w-full">
           {item.image_url
-            ? <img src={item.image_url} alt={item.name} className="w-full h-28 object-cover" loading="lazy" />
+            ? <img src={item.image_url} alt={itemName} className="w-full h-28 object-cover" loading="lazy" />
             : <div className="w-full h-28 flex items-center justify-center" style={{ background: 'linear-gradient(135deg,#fef3c7,#fde68a)' }}><FaUtensils className="text-2xl text-yellow-300" /></div>}
-          {item.is_featured && <div className="absolute top-2 left-2 flex items-center gap-1 bg-orange-500 text-white text-[8px] font-bold uppercase px-2 py-0.5 rounded-full shadow"><FaFire className="text-[7px]" /> Popular</div>}
+          {item.is_featured && <div className="absolute top-2 start-2 flex items-center gap-1 bg-orange-500 text-white text-[8px] font-bold uppercase px-2 py-0.5 rounded-full shadow"><FaFire className="text-[7px]" /> {t.popular}</div>}
           {item.prep_time && available && (
-            <div className="absolute bottom-2 left-2 bg-black/60 backdrop-blur-sm text-white text-[9px] font-medium px-2 py-0.5 rounded-full flex items-center gap-1">
-              <FaClock className="text-[8px]" /> {item.prep_time}m
+            <div className="absolute bottom-2 start-2 bg-black/60 backdrop-blur-sm text-white text-[9px] font-medium px-2 py-0.5 rounded-full flex items-center gap-1">
+              <FaClock className="text-[8px]" /> {item.prep_time}{t.minShort}
             </div>
           )}
-          {!available && <div className="absolute inset-0 bg-black/40 flex items-center justify-center"><span className="bg-white/90 text-gray-700 text-[9px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full">Sold Out</span></div>}
+          {!available && <div className="absolute inset-0 bg-black/40 flex items-center justify-center"><span className="bg-white/90 text-gray-700 text-[9px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full">{t.soldOut}</span></div>}
         </button>
         <button
           type="button"
           onClick={onToggleLike}
-          aria-label="Favorite"
-          className="absolute top-2 right-2 w-7 h-7 rounded-full bg-white/90 backdrop-blur-sm flex items-center justify-center shadow-sm hover:scale-110 transition-transform"
+          aria-label={t.favorite}
+          className="absolute top-2 end-2 w-7 h-7 rounded-full bg-white/90 backdrop-blur-sm flex items-center justify-center shadow-sm hover:scale-110 transition-transform"
         >
           <FaHeart className={`text-[11px] ${liked ? 'text-red-500' : 'text-gray-300'}`} />
         </button>
       </div>
       <div className="p-2.5 flex flex-col flex-1">
-        <button onClick={onOpen} className="block w-full text-left mb-1.5">
-          <h4 className="font-semibold text-gray-900 text-sm leading-tight line-clamp-1">{item.name}</h4>
-          {item.description && <p className="text-[11px] text-gray-400 mt-0.5 line-clamp-2 leading-relaxed">{item.description}</p>}
+        <button onClick={onOpen} className="block w-full text-start mb-1.5">
+          <h4 className="font-semibold text-gray-900 text-sm leading-tight line-clamp-1">{itemName}</h4>
+          {itemDesc && <p className="text-[11px] text-gray-400 mt-0.5 line-clamp-2 leading-relaxed">{itemDesc}</p>}
         </button>
-        <Badges item={item} size="xs" hidePopular />
+        <Badges item={item} size="xs" hidePopular t={t} />
         <div className="flex items-center justify-between mt-auto pt-2.5">
           <div className="flex items-baseline gap-1.5">
             <span className="text-accent font-bold">${parseFloat(item.effective_price ?? item.price).toFixed(2)}</span>
@@ -547,7 +750,7 @@ function MenuCard({ item, inCart, liked, onToggleLike, onAdd, onRemove, onOpen }
               <button onClick={onAdd} className="w-6 h-6 rounded-full bg-accent text-white flex items-center justify-center shadow-md shadow-accent/30"><FaPlus className="text-[8px]" /></button>
             </div>
           ) : (
-            <button onClick={onOpen} className="w-7 h-7 rounded-full bg-accent text-white flex items-center justify-center shadow-md shadow-accent/30 active:scale-90" title="Choose options & add"><FaPlus className="text-xs" /></button>
+            <button onClick={onOpen} className="w-7 h-7 rounded-full bg-accent text-white flex items-center justify-center shadow-md shadow-accent/30 active:scale-90" title={t.chooseOptionsAdd}><FaPlus className="text-xs" /></button>
           ))}
         </div>
       </div>
@@ -557,7 +760,7 @@ function MenuCard({ item, inCart, liked, onToggleLike, onAdd, onRemove, onOpen }
 
 // ─── Cart Drawer ──────────────────────────────────────────────────────────────
 function CartDrawer({ cart, cartTotal, cartCount, roomNumber, customerName, orderNotes, submitting, submitError,
-  onUpdateEntry, onRemoveItem, onNameChange, onNotesChange, onClose, onSubmit,
+  onUpdateEntry, onRemoveItem, onNameChange, onNotesChange, onClose, onSubmit, t, tr,
 }: {
   cart: CartItem[]; cartTotal: number; cartCount: number; roomNumber?: string;
   customerName: string; orderNotes: string; submitting: boolean; submitError: string | null;
@@ -565,6 +768,7 @@ function CartDrawer({ cart, cartTotal, cartCount, roomNumber, customerName, orde
   onRemoveItem: (id: number) => void;
   onNameChange: (v: string) => void; onNotesChange: (v: string) => void;
   onClose: () => void; onSubmit: () => void;
+  t: MenuStrings; tr: (s?: string | null) => string;
 }) {
   const [showExtras, setShowExtras] = useState(!roomNumber);
   return (
@@ -576,9 +780,9 @@ function CartDrawer({ cart, cartTotal, cartCount, roomNumber, customerName, orde
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 bg-accent rounded-full flex items-center justify-center"><FaShoppingCart className="text-white text-xs" /></div>
             <div>
-              <h2 className="font-bold text-gray-900 text-base leading-none">Your Order</h2>
+              <h2 className="font-bold text-gray-900 text-base leading-none">{t.yourOrder}</h2>
               <p className="text-gray-400 text-[10px] mt-0.5">
-                {roomNumber ? `Room ${roomNumber} · Room Service` : `${cartCount} item${cartCount !== 1 ? 's' : ''}`}
+                {roomNumber ? `${t.room} ${roomNumber} · ${t.roomService}` : `${cartCount} ${cartCount !== 1 ? t.itemPlural : t.itemSingular}`}
               </p>
             </div>
           </div>
@@ -587,54 +791,57 @@ function CartDrawer({ cart, cartTotal, cartCount, roomNumber, customerName, orde
         {roomNumber && (
           <div className="mx-4 mt-3 bg-amber-50 border border-amber-200/80 rounded-xl px-3.5 py-2 text-xs text-amber-800 flex items-center gap-2 shrink-0">
             <span>🛎️</span>
-            <span>Delivering directly to <strong>Room {roomNumber}</strong></span>
+            <span>{t.deliveringToRoom} <strong>{roomNumber}</strong></span>
           </div>
         )}
         <div className="flex-1 overflow-y-auto px-4 py-3 space-y-2.5">
           {cart.length === 0
-            ? <div className="flex flex-col items-center justify-center h-full text-center py-16"><div className="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mb-4"><FaShoppingCart className="text-3xl text-gray-300" /></div><p className="font-semibold text-gray-500">Cart is empty</p></div>
-            : cart.map(entry => (
-              <div key={entry.item.id} className="flex gap-3 bg-gray-50 rounded-2xl p-3">
-                {entry.item.image_url && <img src={entry.item.image_url} alt={entry.item.name} className="w-16 h-16 rounded-xl object-cover shrink-0" loading="lazy" />}
-                <div className="flex-1 min-w-0">
-                  <div className="flex justify-between items-start gap-1">
-                    <p className="font-semibold text-sm text-gray-900 leading-tight line-clamp-1">{entry.item.name}</p>
-                    <button onClick={() => onRemoveItem(entry.item.id)} className="text-gray-300 hover:text-red-400 shrink-0 mt-0.5"><FaTrash className="text-[10px]" /></button>
+            ? <div className="flex flex-col items-center justify-center h-full text-center py-16"><div className="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mb-4"><FaShoppingCart className="text-3xl text-gray-300" /></div><p className="font-semibold text-gray-500">{t.cartEmpty}</p></div>
+            : cart.map(entry => {
+              const entryName = tr(entry.item.name);
+              return (
+                <div key={entry.item.id} className="flex gap-3 bg-gray-50 rounded-2xl p-3">
+                  {entry.item.image_url && <img src={entry.item.image_url} alt={entryName} className="w-16 h-16 rounded-xl object-cover shrink-0" loading="lazy" />}
+                  <div className="flex-1 min-w-0">
+                    <div className="flex justify-between items-start gap-1">
+                      <p className="font-semibold text-sm text-gray-900 leading-tight line-clamp-1">{entryName}</p>
+                      <button onClick={() => onRemoveItem(entry.item.id)} className="text-gray-300 hover:text-red-400 shrink-0 mt-0.5"><FaTrash className="text-[10px]" /></button>
+                    </div>
+                    <p className="text-accent font-bold text-sm mt-0.5">${(parseFloat(entry.item.price) * entry.quantity).toFixed(2)}</p>
+                    <input value={entry.notes} onChange={e => onUpdateEntry(entry.item.id, entry.quantity, e.target.value)} placeholder={t.specialRequestsPh} className="mt-1.5 w-full text-xs border border-gray-200 rounded-xl px-2.5 py-1.5 focus:outline-none focus:border-accent bg-white" />
                   </div>
-                  <p className="text-accent font-bold text-sm mt-0.5">${(parseFloat(entry.item.price) * entry.quantity).toFixed(2)}</p>
-                  <input value={entry.notes} onChange={e => onUpdateEntry(entry.item.id, entry.quantity, e.target.value)} placeholder="Special requests…" className="mt-1.5 w-full text-xs border border-gray-200 rounded-xl px-2.5 py-1.5 focus:outline-none focus:border-accent bg-white" />
+                  <div className="flex flex-col items-center justify-center gap-1.5 shrink-0">
+                    <button onClick={() => onUpdateEntry(entry.item.id, entry.quantity + 1, entry.notes)} className="w-7 h-7 rounded-full bg-accent text-white flex items-center justify-center"><FaPlus className="text-[9px]" /></button>
+                    <span className="text-sm font-bold text-gray-900 w-4 text-center">{entry.quantity}</span>
+                    <button onClick={() => entry.quantity > 1 ? onUpdateEntry(entry.item.id, entry.quantity - 1, entry.notes) : onRemoveItem(entry.item.id)} className="w-7 h-7 rounded-full border-2 border-gray-200 text-gray-500 flex items-center justify-center">
+                      {entry.quantity > 1 ? <FaMinus className="text-[9px]" /> : <FaTrash className="text-[9px]" />}
+                    </button>
+                  </div>
                 </div>
-                <div className="flex flex-col items-center justify-center gap-1.5 shrink-0">
-                  <button onClick={() => onUpdateEntry(entry.item.id, entry.quantity + 1, entry.notes)} className="w-7 h-7 rounded-full bg-accent text-white flex items-center justify-center"><FaPlus className="text-[9px]" /></button>
-                  <span className="text-sm font-bold text-gray-900 w-4 text-center">{entry.quantity}</span>
-                  <button onClick={() => entry.quantity > 1 ? onUpdateEntry(entry.item.id, entry.quantity - 1, entry.notes) : onRemoveItem(entry.item.id)} className="w-7 h-7 rounded-full border-2 border-gray-200 text-gray-500 flex items-center justify-center">
-                    {entry.quantity > 1 ? <FaMinus className="text-[9px]" /> : <FaTrash className="text-[9px]" />}
-                  </button>
-                </div>
-              </div>
-            ))}
+              );
+            })}
         </div>
         {cart.length > 0 && (
           <div className="px-4 py-3.5 border-t border-gray-100 bg-white space-y-2.5 shrink-0">
             <div className="bg-gray-50 rounded-2xl px-4 py-2.5 space-y-1">
-              <div className="flex justify-between text-xs text-gray-500"><span>Subtotal</span><span>${cartTotal.toFixed(2)}</span></div>
-              <div className="flex justify-between text-xs text-gray-500"><span>Tax (15%)</span><span>${(cartTotal * 0.15).toFixed(2)}</span></div>
-              <div className="flex justify-between font-bold text-gray-900 border-t border-gray-200 pt-1.5 mt-1"><span>Total</span><span className="text-accent text-base">${(cartTotal * 1.15).toFixed(2)}</span></div>
+              <div className="flex justify-between text-xs text-gray-500"><span>{t.subtotal}</span><span>${cartTotal.toFixed(2)}</span></div>
+              <div className="flex justify-between text-xs text-gray-500"><span>{t.tax15}</span><span>${(cartTotal * 0.15).toFixed(2)}</span></div>
+              <div className="flex justify-between font-bold text-gray-900 border-t border-gray-200 pt-1.5 mt-1"><span>{t.total}</span><span className="text-accent text-base">${(cartTotal * 1.15).toFixed(2)}</span></div>
             </div>
             {roomNumber && !showExtras && (
               <button type="button" onClick={() => setShowExtras(true)} className="text-[11px] font-medium text-gray-400 hover:text-accent">
-                + Add name or delivery note (optional)
+                {t.addNameOrNote}
               </button>
             )}
             {showExtras && (
               <>
-                <input value={customerName} onChange={e => onNameChange(e.target.value)} placeholder="Your name (optional)" className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-accent" />
-                <textarea value={orderNotes} onChange={e => onNotesChange(e.target.value)} placeholder="Allergies or special requests…" rows={2} className="w-full border border-gray-200 rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-accent resize-none" />
+                <input value={customerName} onChange={e => onNameChange(e.target.value)} placeholder={t.yourNameOpt} className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-accent" />
+                <textarea value={orderNotes} onChange={e => onNotesChange(e.target.value)} placeholder={t.allergiesOrRequestsPh} rows={2} className="w-full border border-gray-200 rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-accent resize-none" />
               </>
             )}
             {submitError && <p className="text-red-500 text-xs bg-red-50 rounded-xl px-3 py-2 flex items-start gap-2"><FaInfoCircle className="mt-0.5 shrink-0" /> {submitError}</p>}
             <button onClick={onSubmit} disabled={submitting} className="w-full bg-accent text-white font-bold uppercase tracking-widest text-sm py-3.5 rounded-2xl hover:bg-accent-hover active:scale-[0.98] transition-all shadow-xl shadow-accent/30 disabled:opacity-50 flex items-center justify-center gap-2">
-              {submitting ? <><FaSpinner className="animate-spin" /> Placing Order…</> : <><FaCheckCircle /> {roomNumber ? `Send to Room ${roomNumber}` : 'Place Order'}</>}
+              {submitting ? <><FaSpinner className="animate-spin" /> {t.placingOrder}</> : <><FaCheckCircle /> {roomNumber ? `${t.sendToRoom} ${roomNumber}` : t.placeOrder}</>}
             </button>
           </div>
         )}
@@ -653,6 +860,37 @@ export default function DigitalMenu() {
   const roomNumber = isRoomRoute ? routeNumber : (searchParams.get('room') ?? '');
   const tableNumber = !isRoomRoute ? routeNumber : '';
   const tabsRef = useRef<HTMLDivElement>(null);
+
+  // Language & translation state
+  const [lang, setLang] = useState<MenuLang>(() => detectInitialMenuLang(searchParams.get('lang')));
+  const [autoTranslate, setAutoTranslate] = useState<boolean>(() => {
+    try { return localStorage.getItem(AUTO_TX_PREF_KEY) !== '0'; } catch { return true; }
+  });
+  const [txCache, setTxCache] = useState(() => loadTxCache());
+  const txCacheRef = useRef(txCache);
+  txCacheRef.current = txCache;
+  const [translating, setTranslating] = useState(false);
+
+  const langMeta = getLangMeta(lang);
+  const isRtl = langMeta.dir === 'rtl';
+  const t = MENU_UI_STRINGS[lang];
+  const tr = useCallback(
+    (text?: string | null) => resolveDynamicText(text, lang, txCache, autoTranslate),
+    [lang, txCache, autoTranslate],
+  );
+
+  const handleSelectLang = (next: MenuLang) => {
+    setLang(next);
+    try { localStorage.setItem(LANG_STORAGE_KEY, next); } catch { /* ignore */ }
+  };
+
+  const handleToggleAutoTranslate = () => {
+    setAutoTranslate(prev => {
+      const next = !prev;
+      try { localStorage.setItem(AUTO_TX_PREF_KEY, next ? '1' : '0'); } catch { /* ignore */ }
+      return next;
+    });
+  };
 
   const [categories, setCategories] = useState<MenuCategory[]>([]);
   const [combos, setCombos] = useState<ApiPublicCombo[]>([]);
@@ -674,6 +912,61 @@ export default function DigitalMenu() {
   });
   const [hotelInfo, setHotelInfo] = useState({ name: 'Bloom Addis Hotel', phone: '+251 11 123 4567' });
   const [showPromos, setShowPromos] = useState(false);
+
+  // Sync dynamic backend menu strings into cached translations when language != 'en'
+  useEffect(() => {
+    if (lang === 'en' || !autoTranslate || categories.length === 0) {
+      setTranslating(false);
+      return;
+    }
+
+    const texts: string[] = [];
+    if (activeSchedule?.menu_name) texts.push(activeSchedule.menu_name);
+    for (const nm of namedMenus) texts.push(nm.name);
+    for (const p of promotions) texts.push(p.name);
+    for (const c of combos) {
+      texts.push(c.name);
+      for (const cp of c.components) texts.push(cp.item_name);
+    }
+    for (const cat of categories) {
+      texts.push(cat.name);
+      if (cat.description) texts.push(cat.description);
+      for (const item of cat.items) {
+        texts.push(item.name);
+        if (item.description) texts.push(item.description);
+        if (item.price_rule_label) texts.push(item.price_rule_label);
+        for (const a of item.allergens_list ?? []) texts.push(a);
+        for (const v of item.variants ?? []) texts.push(v.label);
+        for (const mg of item.modifier_groups ?? []) {
+          texts.push(mg.name);
+          for (const m of mg.modifiers) texts.push(m.name);
+        }
+      }
+    }
+
+    const controller = new AbortController();
+    setTranslating(true);
+    translateMissingTexts(texts, lang, txCacheRef.current, controller.signal)
+      .then(newEntries => {
+        if (controller.signal.aborted) return;
+        const keys = Object.keys(newEntries);
+        if (keys.length > 0) {
+          setTxCache(prev => {
+            const next = {
+              ...prev,
+              [lang]: { ...(prev[lang] ?? {}), ...newEntries },
+            };
+            saveTxCache(next);
+            return next;
+          });
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setTranslating(false);
+      });
+
+    return () => controller.abort();
+  }, [lang, autoTranslate, categories, combos, promotions, namedMenus, activeSchedule]);
 
   useEffect(() => {
     api.fetchHotelSettings()
@@ -738,7 +1031,7 @@ export default function DigitalMenu() {
         if (found) setModalItem(found);
       }
     } catch {
-      setError('Could not load menu. Please ask a staff member for assistance.');
+      setError('LOAD_ERROR');
     } finally { setLoading(false); }
   }, [tableNumber, searchParams]);
 
@@ -794,7 +1087,7 @@ export default function DigitalMenu() {
       setPlacedOrder(order); setCart([]); setCartOpen(false);
     } catch (e: unknown) {
       const err = e as { body?: { detail?: string } };
-      setSubmitError(err?.body?.detail ?? 'Failed to place order. Please try again.');
+      setSubmitError(err?.body?.detail ?? t.failedPlaceOrder);
     } finally { setSubmitting(false); }
   };
 
@@ -821,8 +1114,14 @@ export default function DigitalMenu() {
     return filtered;
   };
 
-  const baseItems = search.trim()
-    ? allItems.filter(i => i.name.toLowerCase().includes(search.toLowerCase()) || (i.description ?? '').toLowerCase().includes(search.toLowerCase()))
+  const searchQ = search.trim().toLowerCase();
+  const baseItems = searchQ
+    ? allItems.filter(i =>
+        i.name.toLowerCase().includes(searchQ) ||
+        (i.description ?? '').toLowerCase().includes(searchQ) ||
+        tr(i.name).toLowerCase().includes(searchQ) ||
+        tr(i.description).toLowerCase().includes(searchQ)
+      )
     : activeCategory !== null
       ? (categories.find(c => c.id === activeCategory)?.items ?? [])
       : allItems;
@@ -830,48 +1129,56 @@ export default function DigitalMenu() {
   const visibleItems = applyFilterAndSort(baseItems);
 
   // ── Order placed — show tracker ───────────────────────────────────────────
-  if (placedOrder) return <OrderTracker order={placedOrder} onNew={() => setPlacedOrder(null)} />;
+  if (placedOrder) return <OrderTracker order={placedOrder} onNew={() => setPlacedOrder(null)} t={t} tr={tr} dir={langMeta.dir} lang={lang} />;
 
   // ── Loading ───────────────────────────────────────────────────────────────
   if (loading) return (
-    <div className="min-h-screen flex flex-col items-center justify-center gap-4" style={{ background: 'linear-gradient(160deg,#0f0c09,#1c1106)' }}>
+    <div dir={langMeta.dir} lang={lang} className="min-h-screen flex flex-col items-center justify-center gap-4" style={{ background: 'linear-gradient(160deg,#0f0c09,#1c1106)' }}>
       <div className="w-16 h-16 rounded-2xl flex items-center justify-center" style={{ background: 'linear-gradient(135deg,#c9a84c,#f5d07a)' }}><FaUtensils className="text-white text-2xl" /></div>
       <div className="flex gap-1.5">{[0, 1, 2].map(i => <span key={i} className="w-2 h-2 rounded-full bg-yellow-500/60 animate-bounce" style={{ animationDelay: `${i * 0.15}s` }} />)}</div>
-      <p className="text-white/40 text-xs font-tertiary uppercase tracking-widest">Loading menu…</p>
+      <p className="text-white/40 text-xs font-tertiary uppercase tracking-widest">{t.loadingMenu}</p>
     </div>
   );
 
   // ── Error ─────────────────────────────────────────────────────────────────
   if (error) return (
-    <div className="min-h-screen flex flex-col items-center justify-center px-8 text-center gap-4 bg-gray-50">
+    <div dir={langMeta.dir} lang={lang} className="min-h-screen flex flex-col items-center justify-center px-8 text-center gap-4 bg-gray-50">
       <div className="w-16 h-16 bg-red-50 rounded-2xl flex items-center justify-center"><FaUtensils className="text-2xl text-red-300" /></div>
-      <p className="font-semibold text-gray-700">Menu unavailable</p>
-      <p className="text-gray-400 text-sm">{error}</p>
-      <button onClick={loadMenu} className="bg-accent text-white font-bold uppercase tracking-widest text-xs px-6 py-3 rounded-full hover:bg-accent-hover transition-colors">Try Again</button>
+      <p className="font-semibold text-gray-700">{t.menuUnavailable}</p>
+      <p className="text-gray-400 text-sm">{error === 'LOAD_ERROR' ? t.couldNotLoadMenu : error}</p>
+      <button onClick={loadMenu} className="bg-accent text-white font-bold uppercase tracking-widest text-xs px-6 py-3 rounded-full hover:bg-accent-hover transition-colors">{t.tryAgain}</button>
     </div>
   );
 
   // ── Main render — opens instantly, NO popup ───────────────────────────────
   return (
-    <div className="min-h-screen bg-gray-50 pb-28 digital-menu-compact">
+    <div dir={langMeta.dir} lang={lang} className="min-h-screen bg-gray-50 pb-28 digital-menu-compact">
 
       {/* ── Sticky header ── */}
       <div className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-gray-100">
-        <div className="flex items-center justify-between px-4 py-1.5 max-w-2xl mx-auto">
+        <div className="flex items-center justify-between gap-2 px-4 py-1.5 max-w-2xl mx-auto">
           <div className="flex items-center gap-2 min-w-0">
             <div className="w-7 h-7 rounded-lg flex items-center justify-center shadow-sm shrink-0" style={{ background: 'linear-gradient(135deg,#c9a84c,#f5d07a)' }}>
               <FaUtensils className="text-white text-[11px]" />
             </div>
             <div className="flex items-baseline gap-1.5 min-w-0">
               <p className="font-bold text-gray-900 text-xs truncate">
-                {roomNumber ? `Room ${roomNumber} · Room Service` : tableNumber ? `Table ${tableNumber}` : 'Digital Menu'}
+                {roomNumber ? `${t.room} ${roomNumber} · ${t.roomService}` : tableNumber ? `${t.table} ${tableNumber}` : t.digitalMenu}
               </p>
               <span className="text-[9px] font-bold uppercase tracking-wider text-gray-400 hidden sm:inline">· Bloom Addis</span>
             </div>
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
-            {(tableNumber || roomNumber) && <CallWaiterBtn tableNumber={tableNumber} roomNumber={roomNumber} />}
-            <button onClick={() => setShowInfo(true)} className="w-7 h-7 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center shrink-0 hover:bg-gray-200 transition-colors">
+            <LanguageSelector
+              lang={lang}
+              onSelect={handleSelectLang}
+              autoTranslate={autoTranslate}
+              onToggleAutoTranslate={handleToggleAutoTranslate}
+              translating={translating}
+              t={t}
+            />
+            {(tableNumber || roomNumber) && <CallWaiterBtn tableNumber={tableNumber} roomNumber={roomNumber} t={t} />}
+            <button onClick={() => setShowInfo(true)} title={t.hotelInfo} className="w-7 h-7 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center shrink-0 hover:bg-gray-200 transition-colors">
               <FaInfoCircle className="text-[11px]" />
             </button>
             <button onClick={() => { setSearchOpen(o => !o); if (searchOpen) setSearch(''); }}
@@ -882,8 +1189,8 @@ export default function DigitalMenu() {
               className="relative w-7 h-7 sm:w-auto sm:px-2.5 rounded-full flex items-center justify-center gap-1 font-bold text-[11px] text-white shadow-sm shrink-0"
               style={{ background: 'linear-gradient(135deg,#c9a84c,#e8c060)' }}>
               <FaShoppingCart className="text-[11px]" />
-              <span className="hidden sm:inline">{cartCount > 0 ? `${cartCount}` : 'Order'}</span>
-              {cartCount > 0 && <span className="absolute -top-1 -right-1 sm:hidden w-4 h-4 bg-red-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center">{cartCount}</span>}
+              <span className="hidden sm:inline">{cartCount > 0 ? `${cartCount}` : t.order}</span>
+              {cartCount > 0 && <span className="absolute -top-1 -end-1 sm:hidden w-4 h-4 bg-red-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center">{cartCount}</span>}
             </button>
           </div>
         </div>
@@ -891,8 +1198,8 @@ export default function DigitalMenu() {
         {searchOpen && (
           <div className="px-4 pb-1.5 max-w-2xl mx-auto">
             <div className="relative">
-              <FaSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-xs" />
-              <input autoFocus value={search} onChange={e => setSearch(e.target.value)} placeholder="Search dishes, ingredients…" className="w-full bg-gray-100 rounded-full pl-9 pr-4 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-accent/30" />
+              <FaSearch className="absolute start-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-xs" />
+              <input autoFocus value={search} onChange={e => setSearch(e.target.value)} placeholder={t.searchPlaceholder} className="w-full bg-gray-100 rounded-full ps-9 pe-4 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-accent/30" />
             </div>
           </div>
         )}
@@ -901,12 +1208,12 @@ export default function DigitalMenu() {
           <div ref={tabsRef} style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }} className="flex gap-1.5 px-4 pb-1.5 overflow-x-auto scrollbar-hide max-w-2xl mx-auto">
             <button data-cat="all" onClick={() => selectCategory(null)}
               className={`shrink-0 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide transition-all ${activeCategory === null ? 'text-white shadow-sm' : 'bg-gray-100 text-gray-500'}`}
-              style={activeCategory === null ? { background: 'linear-gradient(135deg,#c9a84c,#e8c060)' } : {}}>All</button>
+              style={activeCategory === null ? { background: 'linear-gradient(135deg,#c9a84c,#e8c060)' } : {}}>{t.all}</button>
             {categories.map(cat => (
               <button key={cat.id} data-cat={cat.id} onClick={() => selectCategory(cat.id)}
                 className={`shrink-0 flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide transition-all ${activeCategory === cat.id ? 'text-white shadow-sm' : 'bg-gray-100 text-gray-500'}`}
                 style={activeCategory === cat.id ? { background: 'linear-gradient(135deg,#c9a84c,#e8c060)' } : {}}>
-                {cat.icon && <span>{cat.icon}</span>}{cat.name}
+                {cat.icon && <span>{cat.icon}</span>}{tr(cat.name)}
               </button>
             ))}
           </div>
@@ -922,10 +1229,10 @@ export default function DigitalMenu() {
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 min-w-0">
                 <span className="inline-flex items-center gap-1 bg-emerald-500/20 text-emerald-300 text-[9px] font-bold uppercase px-1.5 py-0.5 rounded-full shrink-0">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" /> Open
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" /> {t.open}
                 </span>
                 <span className="text-[11px] font-semibold truncate">
-                  {activeSchedule ? activeSchedule.menu_name : 'Bloom Addis Kitchen'}
+                  {activeSchedule ? tr(activeSchedule.menu_name) : t.kitchenName}
                 </span>
                 <span className="text-[10px] text-white/60 shrink-0">· {allItems.length}</span>
               </div>
@@ -935,7 +1242,7 @@ export default function DigitalMenu() {
                   onClick={() => setShowPromos(v => !v)}
                   className="shrink-0 bg-amber-400/20 hover:bg-amber-400/30 border border-amber-300/30 text-amber-200 rounded-lg px-2 py-0.5 text-[10px] font-bold transition-colors"
                 >
-                  🎁 {promotions.length} Offer{promotions.length > 1 ? 's' : ''}
+                  🎁 {promotions.length} {promotions.length > 1 ? t.offerPlural : t.offerSingular}
                 </button>
               )}
             </div>
@@ -945,9 +1252,9 @@ export default function DigitalMenu() {
                 {promotions.map(p => (
                   <div key={p.id} className="flex items-center justify-between bg-white/10 rounded-lg px-2.5 py-1.5 text-xs">
                     <div>
-                      <p className="font-semibold text-white text-[11px]">{p.name}</p>
+                      <p className="font-semibold text-white text-[11px]">{tr(p.name)}</p>
                       <p className="text-[10px] text-amber-200">
-                        {p.discount_type === 'percentage' ? `${p.discount_value}% OFF` : p.discount_type === 'fixed_amount' ? `$${p.discount_value} OFF` : 'Buy 1 Get 1'}
+                        {p.discount_type === 'percentage' ? `${p.discount_value}% ${t.off}` : p.discount_type === 'fixed_amount' ? `$${p.discount_value} ${t.off}` : t.bogo}
                       </p>
                     </div>
                     {p.code && (
@@ -969,12 +1276,12 @@ export default function DigitalMenu() {
         {/* Single Clean Filter & Menu/Sort Row */}
         <div style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }} className="flex items-center gap-1.5 pt-2 pb-1 overflow-x-auto scrollbar-hide">
           {[
-            { key: 'all', label: 'All' },
-            { key: 'popular', label: '🔥 Popular' },
-            { key: 'veg', label: '🌿 Veg' },
-            { key: 'halal', label: '☪️ Halal' },
-            { key: 'gf', label: '🌾 GF' },
-            { key: 'spicy', label: '🌶 Spicy' },
+            { key: 'all', label: t.all },
+            { key: 'popular', label: `🔥 ${t.popular}` },
+            { key: 'veg', label: `🌿 ${t.veg}` },
+            { key: 'halal', label: `☪️ ${t.halal}` },
+            { key: 'gf', label: `🌾 ${t.gf}` },
+            { key: 'spicy', label: `🌶 ${t.spicy}` },
             { key: 'saved', label: `❤️${favorites.length ? ` ${favorites.length}` : ''}` },
           ].map(f => (
             <button
@@ -994,40 +1301,40 @@ export default function DigitalMenu() {
               onChange={e => { setSelectedMenuId(e.target.value ? Number(e.target.value) : null); setActiveCategory(null); }}
               className="shrink-0 bg-white border border-gray-200 rounded-full px-2.5 py-1 text-[11px] font-semibold text-gray-600 focus:outline-none focus:border-accent"
             >
-              <option value="">All Menus</option>
-              {namedMenus.map(nm => <option key={nm.id} value={nm.id}>{nm.name}</option>)}
+              <option value="">{t.allMenus}</option>
+              {namedMenus.map(nm => <option key={nm.id} value={nm.id}>{tr(nm.name)}</option>)}
             </select>
           )}
           <select
             value={sortBy}
             onChange={e => setSortBy(e.target.value as typeof sortBy)}
-            className="ml-auto shrink-0 bg-white border border-gray-200 rounded-full px-2.5 py-1 text-[11px] font-semibold text-gray-600 focus:outline-none focus:border-accent"
+            className="ms-auto shrink-0 bg-white border border-gray-200 rounded-full px-2.5 py-1 text-[11px] font-semibold text-gray-600 focus:outline-none focus:border-accent"
           >
-            <option value="default">Sort</option>
-            <option value="price_asc">Price ↑</option>
-            <option value="price_desc">Price ↓</option>
+            <option value="default">{t.sort}</option>
+            <option value="price_asc">{t.priceAsc}</option>
+            <option value="price_desc">{t.priceDesc}</option>
           </select>
         </div>
 
         {/* Combos & Bundles */}
         {!search && activeCategory === null && combos.length > 0 && (
           <div className="pt-3">
-            <h3 className="font-primary text-base text-gray-900 mb-2">🍱 Combos &amp; Bundles</h3>
+            <h3 className="font-primary text-base text-gray-900 mb-2">🍱 {t.combosBundles}</h3>
             <div className="flex gap-2.5 overflow-x-auto pb-1 scrollbar-hide">
               {combos.map(c => (
                 <div key={c.id} className="w-56 shrink-0 bg-white rounded-2xl border border-gray-200/80 p-3 shadow-sm">
                   <div className="flex items-start justify-between gap-2">
-                    <p className="font-bold text-xs text-gray-900 line-clamp-1">{c.name}</p>
+                    <p className="font-bold text-xs text-gray-900 line-clamp-1">{tr(c.name)}</p>
                     <span className="text-accent font-bold text-xs shrink-0">${parseFloat(c.price).toFixed(2)}</span>
                   </div>
                   <div className="mt-1.5 space-y-0.5">
                     {c.components.slice(0, 3).map(cp => (
-                      <p key={cp.id} className="text-[10px] text-gray-500 truncate">• {cp.quantity}× {cp.item_name}</p>
+                      <p key={cp.id} className="text-[10px] text-gray-500 truncate">• {cp.quantity}× {tr(cp.item_name)}</p>
                     ))}
                   </div>
                   {c.saving > 0 && (
                     <span className="inline-block mt-1.5 text-[9px] font-bold bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full">
-                      Save ${c.saving.toFixed(2)}
+                      {t.saveAmount} ${c.saving.toFixed(2)}
                     </span>
                   )}
                 </div>
@@ -1041,9 +1348,9 @@ export default function DigitalMenu() {
           <div className="pt-4">
             <div className="flex items-center justify-between mb-2.5">
               <h3 className="font-primary text-lg text-gray-900 flex items-center gap-1.5">
-                <FaFire className="text-orange-500 text-sm" /> Chef&apos;s Specials
+                <FaFire className="text-orange-500 text-sm" /> {t.chefsSpecials}
               </h3>
-              <button onClick={() => setDietFilter('popular')} className="text-accent text-xs font-bold hover:underline">View all</button>
+              <button onClick={() => setDietFilter('popular')} className="text-accent text-xs font-bold hover:underline">{t.viewAll}</button>
             </div>
             <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide">
               {featuredItems.slice(0, 6).map(item => (
@@ -1056,6 +1363,8 @@ export default function DigitalMenu() {
                     onAdd={() => addToCart(item)}
                     onRemove={() => removeFromCart(item.id)}
                     onOpen={() => setModalItem(item)}
+                    t={t}
+                    tr={tr}
                   />
                 </div>
               ))}
@@ -1065,25 +1374,25 @@ export default function DigitalMenu() {
 
         <div className="pt-2 pb-1.5">
           {search
-            ? <p className="text-gray-600 text-xs"><strong>{visibleItems.length}</strong> result{visibleItems.length !== 1 ? 's' : ''} for <strong className="text-accent">"{search}"</strong></p>
+            ? <p className="text-gray-600 text-xs"><strong>{visibleItems.length}</strong> {visibleItems.length !== 1 ? t.resultPlural : t.resultSingular} {t.resultsFor} <strong className="text-accent">"{search}"</strong></p>
             : activeCategory !== null
-              ? (() => { const cat = categories.find(c => c.id === activeCategory); return cat ? <div className="flex items-baseline gap-2 flex-wrap"><h2 className="font-primary text-lg text-gray-900">{cat.icon && <span className="mr-1">{cat.icon}</span>}{cat.name}</h2>{cat.description && <p className="text-gray-400 text-[11px] truncate">· {cat.description}</p>}</div> : null; })()
-              : <div className="flex items-baseline gap-2"><h2 className="font-primary text-lg text-gray-900">{dietFilter === 'all' ? 'Full Menu' : 'Filtered Dishes'}</h2><p className="text-gray-400 text-[11px]">· {visibleItems.length} dishes</p></div>
+              ? (() => { const cat = categories.find(c => c.id === activeCategory); return cat ? <div className="flex items-baseline gap-2 flex-wrap"><h2 className="font-primary text-lg text-gray-900">{cat.icon && <span className="me-1">{cat.icon}</span>}{tr(cat.name)}</h2>{cat.description && <p className="text-gray-400 text-[11px] truncate">· {tr(cat.description)}</p>}</div> : null; })()
+              : <div className="flex items-baseline gap-2"><h2 className="font-primary text-lg text-gray-900">{dietFilter === 'all' ? t.fullMenu : t.filteredDishes}</h2><p className="text-gray-400 text-[11px]">· {visibleItems.length} {t.dishes}</p></div>
           }
         </div>
 
         {categories.length === 0
-          ? <div className="flex flex-col items-center justify-center py-24 text-center"><div className="w-20 h-20 rounded-3xl flex items-center justify-center mb-4" style={{ background: 'linear-gradient(135deg,#fef3c7,#fde68a)' }}><FaUtensils className="text-4xl text-yellow-400" /></div><p className="font-semibold text-gray-500 text-lg">Menu coming soon</p><p className="text-gray-400 text-sm mt-1">Ask our staff for today's specials</p></div>
+          ? <div className="flex flex-col items-center justify-center py-24 text-center"><div className="w-20 h-20 rounded-3xl flex items-center justify-center mb-4" style={{ background: 'linear-gradient(135deg,#fef3c7,#fde68a)' }}><FaUtensils className="text-4xl text-yellow-400" /></div><p className="font-semibold text-gray-500 text-lg">{t.menuComingSoon}</p><p className="text-gray-400 text-sm mt-1">{t.askStaffSpecials}</p></div>
           : search || activeCategory !== null || dietFilter !== 'all' || sortBy !== 'default'
-            ? <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pb-4">{visibleItems.length === 0 ? <div className="col-span-2 sm:col-span-3 text-center py-16 text-gray-400 text-sm">No dishes match your filter.</div> : visibleItems.map(item => <MenuCard key={item.id} item={item} inCart={cart.find(c => c.item.id === item.id)?.quantity ?? 0} liked={favorites.includes(item.id)} onToggleLike={() => toggleFavorite(item.id)} onAdd={() => addToCart(item)} onRemove={() => removeFromCart(item.id)} onOpen={() => setModalItem(item)} />)}</div>
+            ? <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pb-4">{visibleItems.length === 0 ? <div className="col-span-2 sm:col-span-3 text-center py-16 text-gray-400 text-sm">{t.noDishesMatch}</div> : visibleItems.map(item => <MenuCard key={item.id} item={item} inCart={cart.find(c => c.item.id === item.id)?.quantity ?? 0} liked={favorites.includes(item.id)} onToggleLike={() => toggleFavorite(item.id)} onAdd={() => addToCart(item)} onRemove={() => removeFromCart(item.id)} onOpen={() => setModalItem(item)} t={t} tr={tr} />)}</div>
             : <div className="space-y-8 pb-4">{categories.map(cat => cat.items.length === 0 ? null : (
               <section key={cat.id}>
                 <div className="flex items-center justify-between mb-3">
-                  <div className="flex items-center gap-2">{cat.icon && <span className="text-lg">{cat.icon}</span>}<h3 className="font-primary text-xl text-gray-900">{cat.name}</h3><span className="text-gray-400 text-xs">({cat.items.length})</span></div>
-                  <button onClick={() => selectCategory(cat.id)} className="flex items-center gap-1 text-accent text-xs font-bold hover:underline">See all <FaChevronRight className="text-[9px]" /></button>
+                  <div className="flex items-center gap-2">{cat.icon && <span className="text-lg">{cat.icon}</span>}<h3 className="font-primary text-xl text-gray-900">{tr(cat.name)}</h3><span className="text-gray-400 text-xs">({cat.items.length})</span></div>
+                  <button onClick={() => selectCategory(cat.id)} className="flex items-center gap-1 text-accent text-xs font-bold hover:underline">{t.seeAll} <FaChevronRight className={`text-[9px] ${isRtl ? 'rotate-180' : ''}`} /></button>
                 </div>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">{cat.items.slice(0, 4).map(item => <MenuCard key={item.id} item={item} inCart={cart.find(c => c.item.id === item.id)?.quantity ?? 0} liked={favorites.includes(item.id)} onToggleLike={() => toggleFavorite(item.id)} onAdd={() => addToCart(item)} onRemove={() => removeFromCart(item.id)} onOpen={() => setModalItem(item)} />)}</div>
-                {cat.items.length > 4 && <button onClick={() => selectCategory(cat.id)} className="mt-3 w-full py-2.5 rounded-2xl border border-gray-200 text-gray-500 text-xs font-bold uppercase tracking-wide hover:border-accent hover:text-accent transition-colors flex items-center justify-center gap-2">+{cat.items.length - 4} more in {cat.name} <FaChevronRight className="text-[9px]" /></button>}
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">{cat.items.slice(0, 4).map(item => <MenuCard key={item.id} item={item} inCart={cart.find(c => c.item.id === item.id)?.quantity ?? 0} liked={favorites.includes(item.id)} onToggleLike={() => toggleFavorite(item.id)} onAdd={() => addToCart(item)} onRemove={() => removeFromCart(item.id)} onOpen={() => setModalItem(item)} t={t} tr={tr} />)}</div>
+                {cat.items.length > 4 && <button onClick={() => selectCategory(cat.id)} className="mt-3 w-full py-2.5 rounded-2xl border border-gray-200 text-gray-500 text-xs font-bold uppercase tracking-wide hover:border-accent hover:text-accent transition-colors flex items-center justify-center gap-2">+{cat.items.length - 4} {t.moreInCategory} {tr(cat.name)} <FaChevronRight className={`text-[9px] ${isRtl ? 'rotate-180' : ''}`} /></button>}
               </section>
             ))}</div>
         }
@@ -1097,7 +1406,7 @@ export default function DigitalMenu() {
             style={{ background: 'linear-gradient(135deg,#c9a84c,#e8c060)' }}>
             <div className="flex items-center gap-3">
               <div className="w-7 h-7 bg-white/20 rounded-full flex items-center justify-center text-sm font-bold">{cartCount}</div>
-              <span className="text-sm">View Order</span>
+              <span className="text-sm">{t.viewOrder}</span>
             </div>
             <span className="text-lg font-bold">${(cartTotal * 1.15).toFixed(2)}</span>
           </button>
@@ -1115,10 +1424,13 @@ export default function DigitalMenu() {
           onAddWithOptions={(notes, unitPrice) => addToCart(modalItem, notes, unitPrice)}
           onRemove={() => removeFromCart(modalItem.id)}
           onClose={() => setModalItem(null)}
+          t={t}
+          tr={tr}
+          isRtl={isRtl}
         />
       )}
-      {cartOpen && <CartDrawer cart={cart} cartTotal={cartTotal} cartCount={cartCount} roomNumber={roomNumber} customerName={customerName} orderNotes={orderNotes} submitting={submitting} submitError={submitError} onUpdateEntry={updateCartEntry} onRemoveItem={id => setCart(prev => prev.filter(c => c.item.id !== id))} onNameChange={setCustomerName} onNotesChange={setOrderNotes} onClose={() => setCartOpen(false)} onSubmit={handleOrder} />}
-      {showInfo && <InfoPanel roomNumber={roomNumber} hotelName={hotelInfo.name} hotelPhone={hotelInfo.phone} onClose={closeInfo} />}
+      {cartOpen && <CartDrawer cart={cart} cartTotal={cartTotal} cartCount={cartCount} roomNumber={roomNumber} customerName={customerName} orderNotes={orderNotes} submitting={submitting} submitError={submitError} onUpdateEntry={updateCartEntry} onRemoveItem={id => setCart(prev => prev.filter(c => c.item.id !== id))} onNameChange={setCustomerName} onNotesChange={setOrderNotes} onClose={() => setCartOpen(false)} onSubmit={handleOrder} t={t} tr={tr} />}
+      {showInfo && <InfoPanel roomNumber={roomNumber} hotelName={hotelInfo.name} hotelPhone={hotelInfo.phone} onClose={closeInfo} t={t} />}
     </div>
   );
 }
