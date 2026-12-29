@@ -226,11 +226,15 @@ export function HRProvider({ children }: { children: ReactNode }) {
     catch { return [0]; }
   });
 
-  // ── Load from API on mount ──────────────────────────────────────────────────
+  // ── Load from API on mount (only when authenticated; reload on login) ──────
   useEffect(() => {
-    if (loaded.current) return;
-    loaded.current = true;
     const load = async () => {
+      if (!localStorage.getItem('abh_access_token')) {
+        setLoading(false);
+        return;
+      }
+      if (loaded.current) return;
+      loaded.current = true;
       // allSettled — one failing endpoint never wipes the others
       const settled = await Promise.allSettled([
         api.fetchHRDashboard(),
@@ -278,6 +282,9 @@ export function HRProvider({ children }: { children: ReactNode }) {
       setLoading(false);
     };
     load();
+    const onAuth = () => { load(); };
+    window.addEventListener('abh_auth_changed', onAuth);
+    return () => window.removeEventListener('abh_auth_changed', onAuth);
   }, []); // eslint-disable-line
 
   // ── API mappers ─────────────────────────────────────────────────────────────

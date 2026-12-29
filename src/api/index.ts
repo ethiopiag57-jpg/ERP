@@ -103,6 +103,7 @@ export async function login(emailOrEmpId: string, password: string, useEmployeeI
   localStorage.setItem('abh_access_token',  data.access);
   localStorage.setItem('abh_refresh_token', data.refresh);
   localStorage.setItem('abh_user',          JSON.stringify(data.user));
+  window.dispatchEvent(new Event('abh_auth_changed'));
   return data;
 }
 
@@ -135,6 +136,7 @@ export async function googleAuth(idToken: string): Promise<AuthTokens> {
   localStorage.setItem('abh_access_token',  data.access);
   localStorage.setItem('abh_refresh_token', data.refresh);
   localStorage.setItem('abh_user',          JSON.stringify(data.user));
+  window.dispatchEvent(new Event('abh_auth_changed'));
   return data;
 }
 /** Logout — blacklists the refresh token. */
