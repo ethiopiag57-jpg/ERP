@@ -59,7 +59,7 @@ const EMPTY_EMP_EXTRAS = {
   bankCode: '', bankAccountNumber: '', bankBranchName: '',
   taxIdTin: '', pensionNumber: '', prevPensionNumber: '',
   incomeTaxExempt: false, overtimePolicy: '',
-  telegramChatId: '', isArchived: false, createdAt: '', updatedAt: '',
+  telegramChatId: '', photoUrl: null, customAttributes: {}, isArchived: false, createdAt: '', updatedAt: '',
 };
 
 const DEMO_EMPLOYEES: Employee[] = [
@@ -105,11 +105,11 @@ const DEMO_LEAVES: LeaveRequest[] = [
 ];
 
 const DEMO_SHIFTS: Shift[] = [
-  { id:1, name:'Morning Shift',    type:'morning',    startTime:'06:00', endTime:'14:00', breakMinutes:30, lunchStart:'10:00', lunchEnd:'10:30', splitSession:false, color:'bg-amber-400',   departments:[1,2,3,4,5], description:'Standard morning shift — 6am to 2pm',           daysOfWeek:[1,2,3,4,5,6], isActive:true  },
-  { id:2, name:'Evening Shift',    type:'evening',    startTime:'14:00', endTime:'22:00', breakMinutes:30, lunchStart:'18:00', lunchEnd:'18:30', splitSession:false, color:'bg-blue-500',    departments:[1,2,3,4],   description:'Afternoon to evening — 2pm to 10pm',             daysOfWeek:[1,2,3,4,5,6], isActive:true  },
-  { id:3, name:'Night Shift',      type:'night',      startTime:'22:00', endTime:'06:00', breakMinutes:60, lunchStart:'02:00', lunchEnd:'03:00', splitSession:false, color:'bg-indigo-700',  departments:[4,1],       description:'Overnight security and reception — 10pm to 6am', daysOfWeek:[0,1,2,3,4,5,6], isActive:true  },
-  { id:4, name:'Rotational Shift', type:'rotational', startTime:'06:00', endTime:'14:00', breakMinutes:30, lunchStart:'12:00', lunchEnd:'13:00', splitSession:false, color:'bg-purple-500',  departments:[2,3],       description:'Rotates weekly between morning, evening, night',  daysOfWeek:[1,2,3,4,5],   isActive:true  },
-  { id:5, name:'Flexible Hours',   type:'flexible',   startTime:'08:00', endTime:'17:00', breakMinutes:60, lunchStart:'12:00', lunchEnd:'13:00', splitSession:true,  color:'bg-emerald-500', departments:[5],         description:'Flexible start/end within core hours',           daysOfWeek:[1,2,3,4,5],   isActive:true  },
+  { id:1, name:'Morning Shift',    type:'morning',    startTime:'06:00', endTime:'14:00', breakMinutes:30, lunchStart:'10:00', lunchEnd:'10:30', splitSession:false, color:'bg-amber-400',   departments:[1,2,3,4,5], description:'Standard morning shift — 6am to 2pm',           daysOfWeek:[1,2,3,4,5,6], isActive:true,  isDefault:true  },
+  { id:2, name:'Evening Shift',    type:'evening',    startTime:'14:00', endTime:'22:00', breakMinutes:30, lunchStart:'18:00', lunchEnd:'18:30', splitSession:false, color:'bg-blue-500',    departments:[1,2,3,4],   description:'Afternoon to evening — 2pm to 10pm',             daysOfWeek:[1,2,3,4,5,6], isActive:true,  isDefault:false },
+  { id:3, name:'Night Shift',      type:'night',      startTime:'22:00', endTime:'06:00', breakMinutes:60, lunchStart:'02:00', lunchEnd:'03:00', splitSession:false, color:'bg-indigo-700',  departments:[4,1],       description:'Overnight security and reception — 10pm to 6am', daysOfWeek:[0,1,2,3,4,5,6], isActive:true,  isDefault:false },
+  { id:4, name:'Rotational Shift', type:'rotational', startTime:'06:00', endTime:'14:00', breakMinutes:30, lunchStart:'12:00', lunchEnd:'13:00', splitSession:false, color:'bg-purple-500',  departments:[2,3],       description:'Rotates weekly between morning, evening, night',  daysOfWeek:[1,2,3,4,5],   isActive:true,  isDefault:false },
+  { id:5, name:'Flexible Hours',   type:'flexible',   startTime:'08:00', endTime:'17:00', breakMinutes:60, lunchStart:'12:00', lunchEnd:'13:00', splitSession:true,  color:'bg-emerald-500', departments:[5],         description:'Flexible start/end within core hours',           daysOfWeek:[1,2,3,4,5],   isActive:true,  isDefault:false },
 ];
 
 // Generate week assignments for current week
@@ -823,6 +823,8 @@ export function HRProvider({ children }: { children: ReactNode }) {
             department:            emp.departmentName,
             date:                  today,
             checkIn,
+            lunchOut:              null,
+            lunchIn:               null,
             checkOut,
             workingHours,
             lateMinutes,

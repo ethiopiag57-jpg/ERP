@@ -94,29 +94,6 @@ function UploadModal({ employees, onUpload, onClose }: {
 
   const emp = employees.find(e => e.id === empId);
 
-  const openEdit = (doc: DocRow, e: React.MouseEvent) => {
-    e.stopPropagation();
-    setEditDoc(doc);
-    setEditName(doc.name);
-    setEditType(doc.type);
-  };
-
-  const handleEditSave = async () => {
-    if (!editDoc) return;
-    setSaving(true);
-    try {
-      const tok = localStorage.getItem('abh_access_token') || localStorage.getItem('token') || '';
-      await fetch(`/api/v1/hr/documents/${editDoc.id}/`, {
-        method: 'PATCH',
-        headers: { 'Authorization': `Bearer ${tok}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: editName.trim(), doc_type: editType }),
-      });
-      // Optimistically update local HRContext employees list via re-fetch
-      window.location.reload();
-    } catch { /* silent */ }
-    finally { setSaving(false); setEditDoc(null); }
-  };
-
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
       <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden">
@@ -158,30 +135,7 @@ function UploadModal({ employees, onUpload, onClose }: {
             <div className="grid grid-cols-5 gap-2">
               {(Object.entries(DOC_CFG) as [EmployeeDocument['type'], typeof DOC_CFG[keyof typeof DOC_CFG]][]).map(([t, cfg]) => {
                 const Icon = cfg.icon;
-                const openEdit = (doc: DocRow, e: React.MouseEvent) => {
-    e.stopPropagation();
-    setEditDoc(doc);
-    setEditName(doc.name);
-    setEditType(doc.type);
-  };
-
-  const handleEditSave = async () => {
-    if (!editDoc) return;
-    setSaving(true);
-    try {
-      const tok = localStorage.getItem('abh_access_token') || localStorage.getItem('token') || '';
-      await fetch(`/api/v1/hr/documents/${editDoc.id}/`, {
-        method: 'PATCH',
-        headers: { 'Authorization': `Bearer ${tok}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: editName.trim(), doc_type: editType }),
-      });
-      // Optimistically update local HRContext employees list via re-fetch
-      window.location.reload();
-    } catch { /* silent */ }
-    finally { setSaving(false); setEditDoc(null); }
-  };
-
-  return (
+                return (
                   <button key={t} type="button" onClick={() => setDocType(t)}
                     className={`flex flex-col items-center gap-1.5 p-2.5 rounded-xl border-2 text-xs font-tertiary uppercase tracking-[1px] transition-all ${docType===t?`${cfg.bg} ${cfg.accent} text-gray-700 shadow-sm`:'border-transparent bg-gray-50 text-gray-400 hover:bg-gray-100'}`}>
                     <Icon className="text-sm" />

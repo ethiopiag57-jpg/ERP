@@ -790,7 +790,7 @@ function mapApiEmployee(e: api.ApiHREmployee): Employee {
       url:  d.url ?? d.file,
       uploadedAt: d.uploaded_at,
     })),
-  } as Employee;
+  } as unknown as Employee;
 }
 
 export default function HRIdCard() {
@@ -988,20 +988,21 @@ export default function HRIdCard() {
     lastName:       customData.name.split(' ').slice(1).join(' ') || '',
     name:           customData.name || 'Custom Pass',
     role:           customData.position,
+    position:       0,
     positionTitle:  customData.position,
-    departmentId:   0,
+    department:     0,
     departmentName: customData.department,
     phone:          customData.phone,
     email:          customData.email,
     dob:            customData.dob,
     hireDate:       customData.hireDate,
     nationality:    customData.nationality,
-    photo:          customData.photo || undefined,
+    photo:          customData.photo || null,
     status:         'active',
     isArchived:     false,
-    baseSalary:     0,
-    shiftId:        0,
-  };
+    basicSalary:    0,
+    documents:      [],
+  } as unknown as Employee;
   const emp  = sidebarMode === 'custom' ? customEmp : selectedEmployee;
 
   const activeOpts: CardOptions = sidebarMode === 'custom'
@@ -1163,6 +1164,37 @@ export default function HRIdCard() {
     setSavedPasses(prev => [entry, ...prev.filter(p => p.employeeId !== customData.employeeId)].slice(0, 12));
   };
 
+  const openPrintWindow = (title: string, node: React.ReactNode, orientation: 'portrait' | 'landscape' = 'portrait') => {
+    setPrinting(true);
+    const PRINT_ID = '__idc_print_batch__';
+    document.getElementById(PRINT_ID)?.remove();
+    const container = document.createElement('div');
+    container.id = PRINT_ID;
+    container.setAttribute('aria-label', title);
+    container.style.cssText = 'position:fixed;top:0;left:0;z-index:99999;pointer-events:none;visibility:hidden;';
+    document.body.appendChild(container);
+
+    const styleId = '__idc_print_batch_style__';
+    document.getElementById(styleId)?.remove();
+    const st = document.createElement('style');
+    st.id = styleId;
+    st.textContent = `@media print{@page{size:A4 ${orientation};margin:8mm}body>*:not(#${PRINT_ID}){display:none!important}#${PRINT_ID}{visibility:visible!important;position:static!important;width:100%!important}*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}}`;
+    document.head.appendChild(st);
+
+    const root = createRoot(container);
+    root.render(node);
+    setTimeout(() => {
+      container.style.visibility = 'visible';
+      window.print();
+      setTimeout(() => {
+        root.unmount();
+        container.remove();
+        st.remove();
+        setPrinting(false);
+      }, 300);
+    }, 350);
+  };
+
   const handleBatchPrintCustom = () => {
     const baseMatch = (customData.employeeId || 'PASS-100').match(/^(.*?)(\d+)$/);
     const prefix = baseMatch ? baseMatch[1] : `${customData.employeeId || 'PASS'}-`;
@@ -1210,7 +1242,7 @@ export default function HRIdCard() {
             dob: sp.dob,
             hireDate: sp.hireDate,
             nationality: sp.nationality,
-            photo: sp.photo || undefined,
+            photo: sp.photo || null,
           };
           const spOpts: CardOptions = {
             ...cardOpts,

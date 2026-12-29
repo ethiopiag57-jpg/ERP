@@ -74,7 +74,7 @@ export function useWebNotifications() {
           tag,
           renotify: true,
           data:     url,
-        });
+        } as NotificationOptions);
         return;
       } catch { /* fall through to Notification API */ }
     }

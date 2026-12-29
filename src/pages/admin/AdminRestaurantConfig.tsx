@@ -96,7 +96,7 @@ const INITIAL_RESTAURANT_CONFIG = {
 type ConfigKey = keyof typeof INITIAL_RESTAURANT_CONFIG;
 
 export default function AdminRestaurantConfig() {
-  const [config, setConfig] = useState(() => {
+  const [config, setConfig] = useState<typeof INITIAL_RESTAURANT_CONFIG>(() => {
     try {
       const saved = localStorage.getItem('restaurant_config');
       return saved ? { ...INITIAL_RESTAURANT_CONFIG, ...JSON.parse(saved) } : INITIAL_RESTAURANT_CONFIG;

@@ -107,7 +107,7 @@ const INITIAL_FRONT_OFFICE_CONFIG = {
 type ConfigKey = keyof typeof INITIAL_FRONT_OFFICE_CONFIG;
 
 export default function AdminFrontOfficeConfig() {
-  const [config, setConfig] = useState(() => {
+  const [config, setConfig] = useState<typeof INITIAL_FRONT_OFFICE_CONFIG>(() => {
     try {
       const saved = localStorage.getItem('front_office_config');
       return saved ? { ...INITIAL_FRONT_OFFICE_CONFIG, ...JSON.parse(saved) } : INITIAL_FRONT_OFFICE_CONFIG;

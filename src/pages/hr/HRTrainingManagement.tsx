@@ -52,7 +52,7 @@ export default function HRTrainingManagement() {
     duration_hours: 8,
     certificate_required: true,
     cost: 0,
-    status: 'active' as const,
+    status: 'active' as 'active' | 'inactive' | 'archived',
   });
 
   const [trainingForm, setTrainingForm] = useState({

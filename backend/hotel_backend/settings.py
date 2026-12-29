@@ -85,12 +85,23 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'hotel_backend.wsgi.application'
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+_DATABASE_URL = os.getenv('DATABASE_URL', '').strip()
+if _DATABASE_URL:
+    import dj_database_url
+    DATABASES = {
+        'default': dj_database_url.config(
+            default=_DATABASE_URL,
+            conn_max_age=600,
+            ssl_require=_DATABASE_URL.startswith('postgres'),
+        )
     }
-}
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
+        }
+    }
 
 AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
@@ -167,15 +178,19 @@ CSRF_TRUSTED_ORIGINS = [
 ]
 
 # ── Email Configuration ────────────────────────────────────────────────────────
-EMAIL_BACKEND       = 'django.core.mail.backends.smtp.EmailBackend'
-EMAIL_HOST          = 'smtp.gmail.com'
-EMAIL_PORT          = 465
+EMAIL_HOST          = os.getenv('EMAIL_HOST', 'smtp.gmail.com')
+EMAIL_PORT          = int(os.getenv('EMAIL_PORT', '465'))
 EMAIL_USE_SSL       = True
 EMAIL_USE_TLS       = False
 EMAIL_TIMEOUT       = 10
-EMAIL_HOST_USER     = os.getenv('EMAIL_HOST_USER',     'mulukencs16@gmail.com')
-EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', 'aqfq vcwq ciqw mlkk')
-DEFAULT_FROM_EMAIL  = os.getenv('DEFAULT_FROM_EMAIL',  f'Bloom Addis Hotel <{EMAIL_HOST_USER}>')
+EMAIL_HOST_USER     = os.getenv('EMAIL_HOST_USER', '')
+EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', '')
+EMAIL_BACKEND       = (
+    'django.core.mail.backends.smtp.EmailBackend'
+    if (EMAIL_HOST_USER and EMAIL_HOST_PASSWORD)
+    else 'django.core.mail.backends.console.EmailBackend'
+)
+DEFAULT_FROM_EMAIL  = os.getenv('DEFAULT_FROM_EMAIL',  f'Bloom Addis Hotel <{EMAIL_HOST_USER or "noreply@bloomaddishotel.com"}>')
 HOTEL_STAFF_EMAIL   = os.getenv('HOTEL_STAFF_EMAIL',   EMAIL_HOST_USER)
 
 # ── Telegram Bot Configuration ────────────────────────────────────────────────

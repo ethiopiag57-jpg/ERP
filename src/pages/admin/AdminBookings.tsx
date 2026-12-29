@@ -1676,8 +1676,8 @@ function NewBookingModal({ onClose, onCreated }: { onClose: () => void; onCreate
                       className={inp + ' bg-white disabled:bg-gray-50 disabled:text-gray-400'}>
                       <option value="">{!roomId ? 'Select room type first' : units.length === 0 ? 'Assign at check-in' : '— Auto / Select Room # —'}</option>
                       {units.map(u => (
-                        <option key={u.id} value={u.id} disabled={u.status === 'occupied' || u.status === 'maintenance'}>
-                          Room {u.room_number} · Floor {u.floor} ({u.status})
+                        <option key={u.id} value={u.id} disabled={u.is_occupied || u.status === 'maintenance' || u.status === 'out_of_service'}>
+                          Room {u.room_number} · Floor {u.floor} ({u.is_occupied ? 'occupied' : u.status})
                         </option>
                       ))}
                     </select>

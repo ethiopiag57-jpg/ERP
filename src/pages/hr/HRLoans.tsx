@@ -289,7 +289,7 @@ function GuarantorFormModal({ loanId, guarantor, onClose, onSaved, employees }: 
     <div><label className="block text-[10px] font-tertiary uppercase tracking-[2px] text-gray-400 mb-1.5">{label}</label>{node}</div>
   );
   const inp = (k: keyof GForm, type = 'text', placeholder = '') => (
-    <input type={type} value={form[k]} onChange={set(k)} placeholder={placeholder}
+    <input type={type} value={String(form[k] ?? '')} onChange={set(k)} placeholder={placeholder}
       className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-accent" />
   );
 

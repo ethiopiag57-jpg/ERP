@@ -120,7 +120,7 @@ export default function EmployeeQuickView({
                   title="Click to preview"
                 >
                   {(employee.photoUrl || employee.photo) ? (
-                    <img src={employee.photoUrl || employee.photo} alt={employee.name} className="w-full h-full object-cover" />
+                    <img src={employee.photoUrl || employee.photo || undefined} alt={employee.name} className="w-full h-full object-cover" />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center text-5xl font-bold bg-gradient-to-br from-white/30 to-white/10">
                       {employee.name.charAt(0)}
@@ -717,7 +717,7 @@ export default function EmployeeQuickView({
                             <Icon className={`text-xl ${isImage ? 'text-blue-600' : isPdf ? 'text-red-600' : 'text-accent'}`} />
                             <div className="text-left">
                               <p className="font-medium text-gray-900 text-sm">{doc.name}</p>
-                              <p className="text-xs text-gray-500">{doc.type} • Uploaded {new Date(doc.uploadedAt).toLocaleDateString()}</p>
+                              <p className="text-xs text-gray-500">{doc.type} ï¿½ Uploaded {new Date(doc.uploadedAt).toLocaleDateString()}</p>
                             </div>
                           </div>
                           {canPreview && (
@@ -958,7 +958,7 @@ export default function EmployeeQuickView({
                 )}
                 <div>
                   <h3 className="font-semibold">{selectedDocument.name}</h3>
-                  <p className="text-sm text-white/80">{selectedDocument.type} • {new Date(selectedDocument.uploadedAt).toLocaleDateString()}</p>
+                  <p className="text-sm text-white/80">{selectedDocument.type} ï¿½ {new Date(selectedDocument.uploadedAt).toLocaleDateString()}</p>
                 </div>
               </div>
               <div className="flex items-center gap-2">

@@ -2732,6 +2732,7 @@ export interface ApiHotelSettings {
   instagram_url: string;
   twitter_url:   string;
   linkedin_url:  string;
+  tiktok_url?:   string;
   youtube_url:   string;
   // Finance
   currency:   string;

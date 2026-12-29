@@ -71,8 +71,8 @@ export default function RoomReviews({ roomId, roomName }: RoomReviewsProps) {
             { label: 'Service', key: 'rating_service' },
             { label: 'Value', key: 'rating_value' },
           ].map(({ label, key }) => {
-            const avg = reviews.reduce((sum, r) => sum + r[key as keyof api.ApiReview] as number, 0) / reviews.length;
-            const nonZero = reviews.filter(r => r[key as keyof api.ApiReview] as number > 0).length;
+            const avg = reviews.reduce((sum, r) => sum + (Number(r?.[key as keyof api.ApiReview]) || 0), 0) / reviews.length;
+            const nonZero = reviews.filter(r => (Number(r?.[key as keyof api.ApiReview]) || 0) > 0).length;
             if (nonZero === 0) return null;
             return (
               <div key={key} className="flex items-center justify-between">

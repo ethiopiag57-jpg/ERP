@@ -8,7 +8,7 @@ import * as api from '../../api';
 import { useBooking } from '../../context/BookingContext';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
-type AccountRole = 'guest' | 'staff' | 'admin' | 'hr_manager' | 'front_office_manager' | 'restaurant_manager';
+type AccountRole = 'guest' | 'staff' | 'receptionist' | 'hr_officer' | 'manager' | 'admin' | 'hr_manager' | 'front_office_manager' | 'restaurant_manager';
 
 interface SystemAccount {
   id: string;
@@ -48,7 +48,10 @@ const SEED_ACCOUNTS: SystemAccount[] = [
 const ROLE_OPTIONS: { value: AccountRole; label: string }[] = [
   { value: 'admin',                  label: 'Administrator' },
   { value: 'hr_manager',             label: 'HR Manager' },
+  { value: 'hr_officer',             label: 'HR Officer' },
   { value: 'front_office_manager',   label: 'Front Office Manager' },
+  { value: 'receptionist',           label: 'Receptionist' },
+  { value: 'manager',                label: 'Manager' },
   { value: 'restaurant_manager',     label: 'Restaurant Manager' },
   { value: 'staff',                  label: 'Staff' },
   { value: 'guest',                  label: 'Guest' },
@@ -57,7 +60,10 @@ const ROLE_OPTIONS: { value: AccountRole; label: string }[] = [
 const ROLE_COLORS: Record<AccountRole, string> = {
   admin:                  'bg-accent/10 text-accent',
   hr_manager:             'bg-purple-100 text-purple-700',
+  hr_officer:             'bg-indigo-100 text-indigo-700',
   front_office_manager:   'bg-blue-100 text-blue-700',
+  receptionist:           'bg-teal-100 text-teal-700',
+  manager:                'bg-sky-100 text-sky-700',
   restaurant_manager:     'bg-emerald-100 text-emerald-700',
   staff:                  'bg-gray-100 text-gray-700',
   guest:                  'bg-gray-50 text-gray-400',
@@ -231,7 +237,7 @@ export default function AdminAccounts() {
         }]);
       })
       .finally(() => {
-        setNewForm({ name: '', email: '', role: 'front_desk', portal: 'admin', password: '', showPass: false });
+        setNewForm({ name: '', email: '', role: 'receptionist', portal: 'admin', password: '', showPass: false });
         setAdding(false);
         setLoading(false);
       });

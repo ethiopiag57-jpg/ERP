@@ -221,7 +221,7 @@ export default function AdminSettings() {
           instagramUrl: hs.instagram_url,
           twitterUrl:   hs.twitter_url,
           linkedinUrl:  hs.linkedin_url,
-          tiktokUrl:    (hs as Record<string,string>).tiktok_url || '',
+          tiktokUrl:    (hs as unknown as Record<string,string>).tiktok_url || '',
           youtubeUrl:   hs.youtube_url,
           // Finance
           currency: hs.currency,
