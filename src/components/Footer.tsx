@@ -39,7 +39,7 @@ export default function Footer() {
 
       {/* ── CTA Strip ── */}
       <div className="border-b border-white/10 bg-white/5">
-        <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 flex flex-col md:flex-row items-center justify-between gap-6">
+        <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6 flex flex-col md:flex-row items-center justify-between gap-4 sm:gap-6">
           <div>
             <p className="font-tertiary uppercase tracking-[4px] text-accent text-xs mb-1">
               Bloom Addis Hotel · Addis Ababa

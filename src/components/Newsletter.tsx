@@ -32,7 +32,7 @@ export default function Newsletter() {
   };
 
   return (
-    <section ref={ref} className="py-20 bg-accent relative overflow-hidden">
+    <section ref={ref} className="py-12 sm:py-16 bg-accent relative overflow-hidden">
       {/* Dot pattern */}
       <div className="absolute top-0 left-0 w-80 h-80 opacity-10"
         style={{ backgroundImage: 'radial-gradient(white 1.5px, transparent 1.5px)', backgroundSize: '16px 16px' }} />

@@ -45,10 +45,10 @@ export default function RecommendedRooms({ limit = 3, title = 'Recommended for Y
   if (loading || rooms.length === 0) return null;
 
   return (
-    <section className="py-14 bg-white">
+    <section className="py-10 sm:py-12 bg-white">
       <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Header */}
-        <div className="flex items-center justify-between mb-8">
+        <div className="flex items-center justify-between mb-6">
           <div>
             <p className="font-tertiary uppercase tracking-[4px] text-[10px] text-accent mb-1">
               Curated For You
@@ -75,7 +75,7 @@ export default function RecommendedRooms({ limit = 3, title = 'Recommended for Y
                   hover:border-accent/40 hover:shadow-xl transition-all duration-300
                   snap-start shrink-0 w-[78vw] sm:w-[46vw] lg:w-auto"
                 style={{ animationDelay: `${i * 80}ms` }}>
-                <div className="relative h-52 overflow-hidden bg-gray-100">
+                <div className="relative h-44 sm:h-52 overflow-hidden bg-gray-100">
                   {imgSrc ? (
                     <img src={imgSrc} alt={room.name}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />

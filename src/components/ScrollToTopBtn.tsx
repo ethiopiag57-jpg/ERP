@@ -42,13 +42,13 @@ export default function ScrollToTopBtn() {
       title="Back to top"
       style={{
         // Respect iOS safe-area so it clears the home-bar
-        bottom: 'calc(1.5rem + env(safe-area-inset-bottom, 0px))',
+        bottom: 'calc(0.875rem + env(safe-area-inset-bottom, 0px))',
       }}
       className={[
-        // Size — 48px minimum touch target
-        'fixed z-40 w-12 h-12',
+        // Compact on mobile (40px), 48px on desktop
+        'fixed z-40 w-10 h-10 sm:w-12 sm:h-12',
         // Position — bottom-left, never overlaps chat bubble (bottom-right)
-        'left-4 sm:left-6',
+        'left-3 sm:left-6',
         // Look
         'flex items-center justify-center',
         'bg-white shadow-lg border border-gray-200',
@@ -81,7 +81,7 @@ export default function ScrollToTopBtn() {
       </svg>
 
       {/* Arrow */}
-      <FaArrowUp className="relative z-10 text-sm" />
+      <FaArrowUp className="relative z-10 text-xs sm:text-sm" />
     </button>
   );
 }

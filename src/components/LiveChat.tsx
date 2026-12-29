@@ -171,13 +171,13 @@ export default function LiveChat() {
       <button
         onClick={open ? () => setOpen(false) : handleOpen}
         aria-label={open ? 'Close chat' : 'Open live chat'}
-        className="fixed bottom-5 right-4 sm:bottom-6 sm:right-6 z-50
+        className="fixed bottom-3.5 right-3 sm:bottom-6 sm:right-6 z-50
+          w-11 h-11 sm:w-[50px] sm:h-[50px]
           flex items-center justify-center bg-accent text-white rounded-full
           shadow-2xl hover:bg-accent-hover transition-all duration-200
           hover:scale-105 active:scale-95"
-        style={{ width: 52, height: 52 }}
       >
-        {open ? <FaTimes className="text-lg" /> : <FaComments className="text-xl" />}
+        {open ? <FaTimes className="text-base sm:text-lg" /> : <FaComments className="text-lg sm:text-xl" />}
 
         {/* Unread badge — shown only when closed */}
         {!open && unread > 0 && (

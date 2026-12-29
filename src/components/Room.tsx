@@ -28,7 +28,7 @@ export default function Room({ room }: RoomProps) {
       ${unavailable ? 'opacity-70' : ''}`}>
 
       {/* ── Image ──────────────────────────────────────────────────── */}
-      <div className="relative h-[260px] overflow-hidden shrink-0">
+      <div className="relative h-[210px] sm:h-[250px] overflow-hidden shrink-0">
         <img
           src={imageLg || image || roomFallback(id)}
           alt={name}
@@ -102,10 +102,10 @@ export default function Room({ room }: RoomProps) {
       </div>
 
       {/* ── Content ─────────────────────────────────────────────────── */}
-      <div className="flex flex-col flex-1 px-6 pt-5 pb-6">
+      <div className="flex flex-col flex-1 px-4 sm:px-6 pt-4 pb-5 sm:pt-5 sm:pb-6">
 
         {/* Thin accent top line */}
-        <div className="absolute top-[260px] left-6 right-6 h-px
+        <div className="absolute top-[210px] sm:top-[250px] left-6 right-6 h-px
           bg-gradient-to-r from-transparent via-accent/40 to-transparent
           opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
 
