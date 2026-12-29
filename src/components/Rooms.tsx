@@ -1,85 +1,70 @@
 /**
- * Premium Rooms Section — Luxury hotel design with enhanced header and grid layout
+ * Clean White Rooms Showcase — 2-column grid on mobile & multi-column on desktop
+ * with an expandable preview (4 rooms initially) so visitors never face endless scrolling.
  */
+import { useState } from 'react';
 import { useRoomContext } from '../context/RoomContext';
 import Room from './Room';
 import RoomSkeleton from './RoomSkeleton';
-import { FaStar, FaHotel, FaArrowRight } from 'react-icons/fa';
+import { FaStar, FaHotel, FaArrowRight, FaChevronDown, FaChevronUp } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
 
 export default function Rooms() {
   const { rooms, loading } = useRoomContext();
+  const [showAll, setShowAll] = useState(false);
   const navigate = useNavigate();
 
+  const INITIAL_COUNT = 4; // 2 clean rows of 2 on mobile, 1 clean row of 4 on desktop
+  const visibleRooms = showAll ? rooms : rooms.slice(0, INITIAL_COUNT);
+  const hasMore = rooms.length > INITIAL_COUNT;
+
   return (
-    <section className="py-10 sm:py-14 lg:py-20 bg-[#faf7f2]">
+    <section className="py-10 sm:py-14 lg:py-16 bg-white border-t border-[#f0ebe3]">
       <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Enhanced Header */}
-        <div className="text-center mb-6 sm:mb-10">
-          {/* Decorative top element */}
-          <div className="flex items-center justify-center gap-3 mb-2.5">
-            <div className="w-12 sm:w-16 h-[1px] bg-gradient-to-r from-transparent to-accent/40" />
-            <FaHotel className="text-accent text-base sm:text-lg" />
-            <div className="w-12 sm:w-16 h-[1px] bg-gradient-to-l from-transparent to-accent/40" />
-          </div>
-
-          {/* Subtitle */}
-          <p className="font-tertiary uppercase text-[10px] sm:text-[12px] tracking-[4px] sm:tracking-[6px] text-gray-400 mb-2">
-            Bloom Addis Hotel · Addis Ababa
-          </p>
-
-          {/* Main title with decorative underline */}
-          <div className="relative inline-block">
-            <h2 className="font-primary text-3xl sm:text-4xl lg:text-[52px] text-gray-900 mb-1 relative z-10">
-              Rooms &amp; Suites
-            </h2>
-            <div className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-24 h-1 bg-accent/30" />
-            <div className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-12 h-1 bg-accent" />
-          </div>
-
-          {/* 4-Star Badge */}
-          <div className="flex items-center justify-center gap-2 mt-4">
-            <div className="flex items-center gap-1">
-              {[...Array(4)].map((_, i) => (
-                <FaStar key={i} className="text-accent text-xs sm:text-sm" />
-              ))}
-            </div>
-            <span className="font-tertiary text-[10px] uppercase tracking-[3px] text-gray-400">
-              4-Star Accommodation
-            </span>
-          </div>
-
-          {/* Description */}
-          <p className="mt-3.5 max-w-2xl mx-auto text-gray-500 text-sm sm:text-base leading-relaxed">
-            Discover our thoughtfully designed rooms and suites, each offering a unique blend of 
-            modern luxury, authentic Ethiopian hospitality, and world-class amenities.
-          </p>
-        </div>
-
-        {/* Room Count Badge (when loaded) */}
-        {!loading && rooms.length > 0 && (
-          <div className="flex items-center justify-center mb-6 sm:mb-8">
-            <div className="backdrop-blur-sm bg-white border border-accent/25 rounded-full px-5 py-1.5 shadow-sm inline-flex items-center gap-3">
-              <span className="font-primary text-xl sm:text-2xl text-accent">{rooms.length}</span>
-              <div className="w-px h-4 bg-accent/30" />
-              <span className="font-tertiary text-[10px] uppercase tracking-[2.5px] text-gray-600">
-                Available Room Types
+        {/* Crisp White Header */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 sm:mb-8 pb-5 border-b border-gray-100">
+          <div>
+            <div className="flex items-center gap-2 mb-1.5">
+              <div className="flex items-center gap-0.5 text-accent text-[10px]">
+                {[...Array(4)].map((_, i) => <FaStar key={i} />)}
+              </div>
+              <span className="font-tertiary uppercase text-[10px] tracking-[3px] text-gray-400">
+                4-Star Suites &amp; Rooms
               </span>
             </div>
+            <h2 className="font-primary text-3xl sm:text-4xl lg:text-[44px] text-gray-900 leading-tight">
+              Rooms &amp; <span className="text-gold">Suites</span>
+            </h2>
           </div>
-        )}
 
-        {/* Responsive grid: 1 col → 2 col (sm) → 3 col (lg) with stagger animation */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 lg:gap-10">
+          <div className="flex flex-wrap items-center gap-3">
+            {!loading && rooms.length > 0 && (
+              <span className="inline-flex items-center gap-2 bg-[#faf7f2] border border-[#ede8e0] rounded-full px-4 py-1.5 text-xs font-tertiary text-gray-600">
+                <span className="font-primary text-base text-accent leading-none">{rooms.length}</span>
+                <span className="uppercase tracking-[2px] text-[9px]">Room Types</span>
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={() => navigate('/rooms')}
+              className="inline-flex items-center gap-2 text-accent hover:text-accent-hover font-tertiary uppercase tracking-[2.5px] text-[10px] font-semibold transition-colors"
+            >
+              View Full Catalog <FaArrowRight className="text-[9px]" />
+            </button>
+          </div>
+        </div>
+
+        {/* 2-up mobile → 3-up md → 4-up xl grid (compact, zero endless scroll) */}
+        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5 lg:gap-6">
           {loading
-            ? Array.from({ length: 6 }).map((_, i) => <RoomSkeleton key={i} />)
-            : rooms.map((room, index) => (
-                <div 
+            ? Array.from({ length: 4 }).map((_, i) => <RoomSkeleton key={i} />)
+            : visibleRooms.map((room, index) => (
+                <div
                   key={room.id}
                   className="animate-fadeIn"
-                  style={{ 
-                    animationDelay: `${index * 100}ms`,
-                    animationFillMode: 'both'
+                  style={{
+                    animationDelay: `${index * 60}ms`,
+                    animationFillMode: 'both',
                   }}
                 >
                   <Room room={room} />
@@ -90,39 +75,46 @@ export default function Rooms() {
 
         {/* Empty State */}
         {!loading && rooms.length === 0 && (
-          <div className="text-center py-20">
-            <div className="w-20 h-20 rounded-full bg-gray-100 flex items-center justify-center mx-auto mb-6">
-              <FaHotel className="text-gray-300 text-3xl" />
+          <div className="text-center py-14">
+            <div className="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center mx-auto mb-4">
+              <FaHotel className="text-gray-300 text-2xl" />
             </div>
-            <h3 className="font-primary text-2xl text-gray-800 mb-2">No Rooms Available</h3>
-            <p className="text-gray-400 font-tertiary uppercase tracking-[3px] text-xs">
+            <h3 className="font-primary text-xl text-gray-800 mb-1">No Rooms Available</h3>
+            <p className="text-gray-400 font-tertiary uppercase tracking-[2.5px] text-[10px]">
               Please adjust your search criteria or check back later
             </p>
           </div>
         )}
 
-        {/* Check Now CTA */}
+        {/* Expand / Full Catalog Controls */}
         {!loading && rooms.length > 0 && (
-          <div className="flex justify-center mt-12">
+          <div className="flex flex-wrap items-center justify-center gap-3 mt-7 sm:mt-10">
+            {hasMore && (
+              <button
+                type="button"
+                onClick={() => setShowAll(prev => !prev)}
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-[#e5dfd6] bg-white text-gray-700
+                  hover:border-accent hover:text-accent font-tertiary uppercase tracking-[2px] text-[10px] transition-colors"
+              >
+                {showAll ? (
+                  <>Show Less <FaChevronUp className="text-[9px]" /></>
+                ) : (
+                  <>Show All {rooms.length} Rooms <FaChevronDown className="text-[9px]" /></>
+                )}
+              </button>
+            )}
             <button
               type="button"
               onClick={() => navigate('/rooms')}
-              className="group flex items-center gap-3 px-10 py-4 rounded-full bg-accent text-white
-                font-tertiary uppercase tracking-[3px] text-[12px] shadow-lg shadow-accent/20
+              className="group inline-flex items-center gap-2.5 px-7 py-3 rounded-full bg-accent text-white
+                font-tertiary uppercase tracking-[2.5px] text-[10px] shadow-md shadow-accent/20
                 hover:bg-accent-hover transition-all duration-300"
             >
-              View All Rooms
-              <FaArrowRight className="text-[10px] group-hover:translate-x-1 transition-transform duration-200" />
+              <span>Check Availability</span>
+              <FaArrowRight className="text-[9px] group-hover:translate-x-1 transition-transform" />
             </button>
           </div>
         )}
-
-        {/* Bottom decorative element */}
-        <div className="flex items-center justify-center gap-3 mt-16">
-          <div className="w-24 h-[1px] bg-gradient-to-r from-transparent to-accent/20" />
-          <div className="w-2 h-2 rounded-full bg-accent/20" />
-          <div className="w-24 h-[1px] bg-gradient-to-l from-transparent to-accent/20" />
-        </div>
       </div>
     </section>
   );

@@ -3,15 +3,7 @@ import { Link } from 'react-router-dom';
 import { BookForm, ScrollToTop, Room, RoomFilter, RoomSkeleton } from '../components';
 import { useRoomContext } from '../context/RoomContext';
 import { FaBalanceScale, FaArrowRight, FaConciergeBell } from 'react-icons/fa';
-import images from '../assets';
 import type { Room as RoomType } from '../types';
-
-// Local fallback images by room id
-const LOCAL_IMAGES: Record<number, string> = {
-  1: images.Room1ImgLg, 2: images.Room2ImgLg, 3: images.Room3ImgLg, 4: images.Room4ImgLg,
-  5: images.Room5ImgLg, 6: images.Room6ImgLg, 7: images.Room7ImgLg, 8: images.Room8ImgLg,
-};
-function roomFallback(id: number) { return LOCAL_IMAGES[id] ?? images.Room1ImgLg; }
 
 // Stagger delay map for grid cards
 const DELAYS = ['0ms','80ms','160ms','240ms','320ms','400ms','480ms','560ms'];
@@ -100,7 +92,7 @@ export default function RoomsPage() {
       </div>
 
       {/* ── Main content ──────────────────────────────────────────────────── */}
-      <div className="container mx-auto max-w-7xl px-4 lg:px-0 pt-20 pb-28">
+      <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-14 sm:pt-20 pb-20">
 
         {/* Section header with 3D entrance */}
         <div className="text-center mb-14" style={{ perspective: '800px' }}>
@@ -166,7 +158,7 @@ export default function RoomsPage() {
 
             {/* Loading skeletons */}
             {loading ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
+              <div className="grid grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-6">
                 {[...Array(6)].map((_, i) => (
                   <div key={i} className="animate-reveal-up" style={{ animationDelay: `${i * 80}ms` }}>
                     <RoomSkeleton />
@@ -195,7 +187,7 @@ export default function RoomsPage() {
 
             /* Room cards with 3D flip-in stagger */
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6"
+              <div className="grid grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-6"
                 style={{ perspective: '1200px' }}>
                 {displayRooms.map((room, i) => (
                   <div
