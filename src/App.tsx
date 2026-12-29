@@ -23,7 +23,6 @@ const GuestDashboard = lazy(() => import('./pages/guest/GuestDashboard'));
 const AdminLogin          = lazy(() => import('./pages/admin/AdminLogin'));
 const AdminDashboard      = lazy(() => import('./pages/admin/AdminDashboard'));
 const RestaurantDashboard = lazy(() => import('./pages/restaurant/RestaurantDashboard'));
-const RestaurantLogin     = lazy(() => import('./pages/restaurant/RestaurantLogin'));
 
 // ── Minimal fallback ──────────────────────────────────────────────────────────
 function PageFallback() {
@@ -94,10 +93,8 @@ function App() {
             <Suspense fallback={<PageFallback />}><DigitalMenu /></Suspense>
           } />
 
-          {/* Restaurant manager login */}
-          <Route path="/restaurant/login" element={
-            <Suspense fallback={<PageFallback />}><RestaurantLogin /></Suspense>
-          } />
+          {/* Unified staff/admin/restaurant login — redirect /restaurant/login to /admin/login */}
+          <Route path="/restaurant/login" element={<Navigate to="/admin/login" replace />} />
 
           {/* Restaurant manager portal — all sub-routes handled inside RestaurantDashboard */}
           <Route path="/restaurant/menu"              element={<Navigate to="/restaurant-portal/menu"    replace />} />

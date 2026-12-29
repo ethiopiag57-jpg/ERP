@@ -34,6 +34,17 @@ const DEMOS = [
     color:    'text-accent',
   },
   {
+    name:     'Restaurant Manager',
+    email:    'restaurant@hotel.com',
+    empId:    '',
+    password: 'restaurant123',
+    label:    'Restaurant Manager',
+    sublabel: 'Orders · Kitchen · Menu · Tables · Room Service',
+    role:     'restaurant_manager' as StaffRole,
+    icon:     FaUtensils,
+    color:    'text-orange-400',
+  },
+  {
     name:     'Meron Bekele',
     email:    'meron@bloomhotel.com',
     empId:    'EMP-004',
@@ -115,19 +126,6 @@ const DEMOS = [
     color:    'text-rose-400',
   },
   
-  // ── Restaurant Staff ───────────────────────────────────────────────────────
-  {
-    name:     'Yonas Tesfaye',
-    email:    'yonas@bloomhotel.com',
-    empId:    'EMP-007',
-    password: 'Yonas@123',
-    label:    'Restaurant Waiter (Inactive)',
-    sublabel: 'EMP-007 · Part-time Contract · Currently Inactive',
-    role:     'staff' as StaffRole,
-    icon:     FaUtensils,
-    color:    'text-gray-400',
-  },
-
   // ── Test Roles (Additional) ────────────────────────────────────────────────
   {
     name:     'HR Manager',
@@ -181,6 +179,7 @@ export default function AdminLogin() {
   const [loginMode,  setLoginMode]  = useState<'email' | 'empId'>('email');
   const [error,      setError]      = useState('');
   const [filled,     setFilled]     = useState<string | null>(null);
+  const [demoTab,    setDemoTab]    = useState<'all' | 'mgmt' | 'staff'>('all');
   const didRedirect  = useRef(false);
 
   // Clear any stale demo sessions when the login page loads —
@@ -208,10 +207,12 @@ export default function AdminLogin() {
         if (!hs) return;
         if (hs.hotel_name) setHotelName(hs.hotel_name);
 
-        // Resolve logo URL — same priority order as HRIdCard
-        const backendOrigin = import.meta.env.DEV
-          ? `${window.location.protocol}//${window.location.hostname}:8000`
-          : `${window.location.protocol}//${window.location.host}`;
+        // Resolve logo URL — derive backend origin from VITE_API_BASE_URL in prod
+        const backendOrigin = BASE.startsWith('http')
+          ? new URL(BASE).origin
+          : (import.meta.env.DEV
+              ? `${window.location.protocol}//${window.location.hostname}:8000`
+              : window.location.origin);
 
         let logoUrl: string | null = null;
         if (hs.logo_image_url) {
@@ -284,121 +285,38 @@ export default function AdminLogin() {
       <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-accent to-transparent opacity-60" />
       <div className="absolute bottom-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-accent to-transparent opacity-30" />
 
-      <div className="w-full max-w-md relative z-10">
+      <div className="w-full max-w-5xl relative z-10">
 
         {/* Brand */}
-        <div className="text-center mb-10">
+        <div className="text-center mb-8">
           {/* Logo — image if available, icon fallback */}
-          <div className="inline-flex items-center justify-center mb-5">
+          <div className="inline-flex items-center justify-center mb-4">
             {hotelLogoUrl && !logoFailed ? (
               <img
                 src={hotelLogoUrl}
                 alt={hotelName}
-                className="h-16 w-auto max-w-[180px] object-contain"
+                className="h-14 w-auto max-w-[180px] object-contain"
                 onError={() => setLogoFailed(true)}
               />
             ) : (
-              <div className="w-16 h-16 border-2 border-accent/40 bg-accent/10 flex items-center justify-center">
+              <div className="w-14 h-14 border-2 border-accent/40 bg-accent/10 flex items-center justify-center">
                 <FaUserShield className="text-accent text-2xl" />
               </div>
             )}
           </div>
-          <p className="font-tertiary uppercase tracking-[6px] text-accent text-xs mb-2">{hotelName}</p>
-          <h1 className="font-primary text-4xl text-white mb-1">Staff Login</h1>
-          <p className="text-white/35 text-sm font-tertiary">Sign in — you'll be redirected to your portal</p>
+          <p className="font-tertiary uppercase tracking-[6px] text-accent text-xs mb-1.5">{hotelName}</p>
+          <h1 className="font-primary text-3xl sm:text-4xl text-white mb-1">Staff Login</h1>
+          <p className="text-white/40 text-sm font-tertiary">Sign in — you'll be redirected directly to your portal</p>
         </div>
 
-        {/* Demo accounts */}
-        <div className="mb-5 border border-accent/25 overflow-hidden">
-          <div className="bg-accent/10 px-5 py-3 border-b border-accent/20 flex items-center justify-between">
-            <p className="font-tertiary uppercase tracking-[4px] text-[11px] text-accent">
-              Demo Accounts — One Click Login
-            </p>
-            <span className="text-[9px] text-white/30 font-tertiary">{DEMOS.length} accounts</span>
-          </div>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-          {/* Group by role section */}
-          {[
-            {
-              label: 'Management & Administration',
-              color: 'text-accent',
-              accounts: DEMOS.filter(a => ['admin','hr_manager','front_office_manager','receptionist','hr_officer','restaurant_manager'].includes(a.role as string)),
-            },
-            {
-              label: 'Real Hotel Employees (Live Profiles)',
-              color: 'text-emerald-400',
-              accounts: DEMOS.filter(a => a.role === 'staff' && a.empId),
-            },
-          ].map(group => (
-            <div key={group.label}>
-              <div className="px-5 py-2 bg-white/5 border-b border-white/5 border-t border-white/5">
-                <p className={`text-[9px] font-tertiary uppercase tracking-[2px] ${group.color}`}>{group.label}</p>
-              </div>
-              <div className="divide-y divide-white/5">
-                {group.accounts.map(acc => {
-                  const Icon = acc.icon;
-                  const fillKey = acc.empId || acc.email;
-                  return (
-                    <div key={acc.email}
-                      className="flex items-center gap-4 px-5 py-3.5 bg-white/3 hover:bg-white/6 transition-colors">
-                      <div className="w-9 h-9 rounded-full bg-white/5 border border-white/10 flex items-center justify-center shrink-0">
-                        <Icon className={`${acc.color} text-sm`} />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-white text-sm font-medium truncate">{acc.name}</p>
-                        <p className={`text-[10px] font-tertiary uppercase tracking-[1px] truncate ${acc.color}`}>
-                          {acc.label}
-                        </p>
-                        <div className="flex items-center gap-2 mt-0.5">
-                          <p className="text-white/25 text-[9px] font-tertiary truncate">{acc.sublabel}</p>
-                          {acc.empId && (
-                            <span className="text-[8px] font-mono text-white/20 border border-white/10 px-1 rounded shrink-0">{acc.empId}</span>
-                          )}
-                        </div>
-                      </div>
-                      <div className="flex gap-1.5 shrink-0">
-                        <button type="button"
-                          onClick={() => {
-                            if (acc.empId) { setEmployeeId(acc.empId); setLoginMode('empId'); }
-                            else { setEmail(acc.email); setLoginMode('email'); }
-                            setPassword(acc.password);
-                            setFilled(fillKey);
-                          }}
-                          className={`text-[9px] font-tertiary uppercase tracking-[1px] px-2.5 py-1.5 border transition-all
-                            ${filled === fillKey ? 'border-accent text-accent bg-accent/10' : 'border-white/15 text-white/40 hover:border-accent/60 hover:text-accent/80'}`}>
-                          {filled === fillKey ? <><FaCheck className="inline text-[8px] mr-0.5" />Filled</> : 'Fill'}
-                        </button>
-                        <button type="button" onClick={() => loginDemo(acc)}
-                          className="text-[9px] font-tertiary uppercase tracking-[1px] bg-accent text-white px-3 py-1.5 hover:bg-accent-hover active:scale-95 transition-all flex items-center gap-1">
-                          Login <FaArrowRight className="text-[7px]" />
-                        </button>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
-
-          <div className="px-5 py-2.5 bg-white/2 border-t border-white/5 flex flex-wrap gap-x-4 gap-y-1">
-            <p className="text-white/20 text-[10px] font-tertiary">
-              Admin: <span className="text-white/40">admin123</span>
-            </p>
-            <p className="text-white/20 text-[10px] font-tertiary">
-              Management: <span className="text-white/40">hr123, front123</span>
-            </p>
-            <p className="text-white/20 text-[10px] font-tertiary">
-              Real Employees: <span className="text-white/40">Firstname@123</span>
-            </p>
-          </div>
-        </div>
-
-        {/* Manual form */}
-        <div className="bg-white/4 border border-white/8 p-7">
-          <p className="font-tertiary uppercase tracking-[4px] text-[10px] text-white/30 mb-5 flex items-center gap-2">
-            <span className="flex-1 h-px bg-white/10" />
-            Or sign in manually
-            <span className="flex-1 h-px bg-white/10" />
+        {/* Left: Manual sign-in card (immediately visible) */}
+        <div className="lg:col-span-5 bg-white/4 border border-white/10 p-6 sm:p-7 rounded-xl">
+          <p className="font-tertiary uppercase tracking-[4px] text-[10px] text-accent mb-5 flex items-center gap-2">
+            <span className="flex-1 h-px bg-accent/25" />
+            Staff Sign In
+            <span className="flex-1 h-px bg-accent/25" />
           </p>
           
           {/* Login Mode Toggle */}
@@ -446,7 +364,7 @@ export default function AdminLogin() {
                   <FaIdCard className="absolute left-4 top-1/2 -translate-y-1/2 text-white/20 text-sm pointer-events-none" />
                   <input type="text" required value={employeeId}
                     onChange={e => { setEmployeeId(e.target.value); setFilled(null); }}
-                    placeholder="EMP001"
+                    placeholder="EMP-001"
                     className="w-full bg-white/5 border border-white/10 pl-11 pr-4 py-3 text-sm text-white placeholder:text-white/20 focus:outline-none focus:border-accent transition-colors uppercase" />
                 </div>
               </div>
@@ -471,12 +389,113 @@ export default function AdminLogin() {
               </div>
             )}
             <button type="submit" disabled={apiLoading}
-              className="w-full h-[52px] bg-accent text-white font-tertiary uppercase tracking-[3px] text-sm flex items-center justify-center gap-2 hover:bg-accent-hover active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed mt-2">
+              className="w-full h-[50px] bg-accent text-white font-tertiary uppercase tracking-[3px] text-sm flex items-center justify-center gap-2 hover:bg-accent-hover active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed mt-2">
               {apiLoading
                 ? <span className="flex items-center gap-2"><span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />Signing in…</span>
                 : <>Sign In <FaArrowRight className="text-xs" /></>}
             </button>
           </form>
+        </div>
+
+        {/* Right: Demo & Role Quick-Login Cards */}
+        <div className="lg:col-span-7 border border-accent/25 rounded-xl overflow-hidden bg-white/[0.02]">
+          <div className="bg-accent/10 px-5 py-3 border-b border-accent/20 flex items-center justify-between gap-2 flex-wrap">
+            <div>
+              <p className="font-tertiary uppercase tracking-[3px] text-[11px] text-accent">
+                Quick Role &amp; Demo Login
+              </p>
+              <p className="text-[10px] text-white/35 mt-0.5">{DEMOS.length} live accounts connected to backend</p>
+            </div>
+            <div className="flex gap-1">
+              {([
+                ['all',   'All'],
+                ['mgmt',  'Management'],
+                ['staff', 'Employees'],
+              ] as const).map(([k, lbl]) => (
+                <button key={k} type="button" onClick={() => setDemoTab(k)}
+                  className={`px-2.5 py-1 text-[10px] font-tertiary uppercase tracking-[1.5px] border transition-colors ${
+                    demoTab === k ? 'bg-accent text-white border-accent' : 'border-white/15 text-white/45 hover:text-white/80'
+                  }`}>
+                  {lbl}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="max-h-[460px] overflow-y-auto divide-y divide-white/5">
+            {([
+              {
+                key: 'mgmt',
+                label: 'Management & Administration',
+                color: 'text-accent',
+                accounts: DEMOS.filter(a => ['admin','hr_manager','front_office_manager','receptionist','hr_officer','restaurant_manager'].includes(a.role as string)),
+              },
+              {
+                key: 'staff',
+                label: 'Hotel Employees (Staff Portal)',
+                color: 'text-emerald-400',
+                accounts: DEMOS.filter(a => a.role === 'staff' && a.empId),
+              },
+            ] as const)
+              .filter(g => demoTab === 'all' || demoTab === g.key)
+              .map(group => (
+                <div key={group.label}>
+                  <div className="px-5 py-2 bg-white/5 border-b border-white/5">
+                    <p className={`text-[9px] font-tertiary uppercase tracking-[2px] ${group.color}`}>{group.label}</p>
+                  </div>
+                  <div className="divide-y divide-white/5">
+                    {group.accounts.map(acc => {
+                      const Icon = acc.icon;
+                      const fillKey = acc.empId || acc.email;
+                      return (
+                        <div key={acc.email}
+                          className="flex items-center gap-3.5 px-5 py-3 hover:bg-white/6 transition-colors">
+                          <div className="w-9 h-9 rounded-full bg-white/5 border border-white/10 flex items-center justify-center shrink-0">
+                            <Icon className={`${acc.color} text-sm`} />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center gap-2">
+                              <p className="text-white text-sm font-medium truncate">{acc.name}</p>
+                              {acc.empId && (
+                                <span className="text-[9px] font-mono text-white/40 border border-white/15 px-1.5 py-0.5 rounded shrink-0">{acc.empId}</span>
+                              )}
+                            </div>
+                            <p className={`text-[10px] font-tertiary uppercase tracking-[1px] truncate ${acc.color}`}>
+                              {acc.label}
+                            </p>
+                            <p className="text-white/30 text-[10px] truncate">{acc.sublabel}</p>
+                          </div>
+                          <div className="flex gap-1.5 shrink-0">
+                            <button type="button"
+                              onClick={() => {
+                                if (acc.empId) { setEmployeeId(acc.empId); setLoginMode('empId'); }
+                                else { setEmail(acc.email); setLoginMode('email'); }
+                                setPassword(acc.password);
+                                setFilled(fillKey);
+                              }}
+                              className={`text-[9px] font-tertiary uppercase tracking-[1px] px-2.5 py-1.5 border transition-all
+                                ${filled === fillKey ? 'border-accent text-accent bg-accent/10' : 'border-white/15 text-white/50 hover:border-accent/60 hover:text-accent/80'}`}>
+                              {filled === fillKey ? <><FaCheck className="inline text-[8px] mr-0.5" />Filled</> : 'Fill'}
+                            </button>
+                            <button type="button" onClick={() => loginDemo(acc)}
+                              className="text-[9px] font-tertiary uppercase tracking-[1px] bg-accent text-white px-3 py-1.5 hover:bg-accent-hover active:scale-95 transition-all flex items-center gap-1">
+                              Login <FaArrowRight className="text-[7px]" />
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+          </div>
+
+          <div className="px-5 py-2.5 bg-white/3 border-t border-white/10 flex flex-wrap gap-x-4 gap-y-1 text-[10px] font-tertiary text-white/35">
+            <span>Admin: <strong className="text-white/60">admin123</strong></span>
+            <span>Managers: <strong className="text-white/60">hr123 · front123 · reception123 · restaurant123</strong></span>
+            <span>Employees: <strong className="text-white/60">Firstname@123</strong></span>
+          </div>
+        </div>
         </div>
 
         <div className="flex justify-center mt-6">

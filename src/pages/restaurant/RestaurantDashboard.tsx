@@ -124,7 +124,7 @@ function DashboardLayout() {
   const [expanded,    setExpanded]    = useState<Record<string, boolean>>({});
 
   if (!currentAdmin || !ALLOWED_ROLES.includes(currentAdmin.role)) {
-    return <Navigate to="/restaurant/login" state={{ from: location }} replace />;
+    return <Navigate to="/admin/login" state={{ from: location }} replace />;
   }
 
   const handleLogout = () => { adminLogout(); navigate('/'); };

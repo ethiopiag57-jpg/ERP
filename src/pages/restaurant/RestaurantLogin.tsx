@@ -8,10 +8,9 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useBooking } from '../../context/BookingContext';
 import { FaUtensils, FaEnvelope, FaLock, FaEye, FaEyeSlash } from 'react-icons/fa';
 
-// ── Demo accounts that work without a backend ─────────────────────────────────
-const DEMO_RESTAURANT_ACCOUNTS: Record<string, { password: string; name: string; role: string }> = {
-  'restaurant@addisbloom.com': { password: 'Demo@1234', name: 'Restaurant Manager', role: 'restaurant_manager' },
-};
+// ── Real backend accounts that have Restaurant Portal access ─────────────────
+const fillDemoEmail = 'restaurant@hotel.com';
+const fillDemoPass  = 'restaurant123';
 
 export default function RestaurantLogin() {
   const { adminLogin, currentAdmin, apiLoading, apiError } = useBooking();
@@ -40,36 +39,13 @@ export default function RestaurantLogin() {
     e.preventDefault();
     setLocalError(null);
     setLoading(true);
-
-    // 1. Try demo/local accounts first (works without backend)
-    const demo = DEMO_RESTAURANT_ACCOUNTS[email.toLowerCase().trim()];
-    if (demo && demo.password === password) {
-      // Store admin in localStorage so the app treats them as logged in
-      const fakeUser = {
-        id:         999,
-        email:      email.toLowerCase().trim(),
-        name:       demo.name,
-        phone:      '',
-        nationality: '',
-        role:       demo.role,
-        created_at: new Date().toISOString(),
-      };
-      localStorage.setItem('abh_user', JSON.stringify(fakeUser));
-      localStorage.setItem('abh_access_token', 'demo-token-restaurant');
-      // Only restaurant_manager belongs here; others go to admin portal
-      const dest = demo.role === 'restaurant_manager' ? from : '/admin';
-      window.location.href = dest;
-      return;
-    }
-
-    // 2. Fall back to real backend authentication
-    adminLogin(email, password);
+    adminLogin(email.trim(), password);
     setLoading(false);
   };
 
   const fillDemo = () => {
-    setEmail('restaurant@addisbloom.com');
-    setPassword('Demo@1234');
+    setEmail(fillDemoEmail);
+    setPassword(fillDemoPass);
   };
 
   const displayError = localError ?? apiError;
@@ -111,7 +87,7 @@ export default function RestaurantLogin() {
                 onChange={e => setEmail(e.target.value)}
                 required
                 autoComplete="email"
-                placeholder="restaurant@addisbloom.com"
+                placeholder="restaurant@hotel.com"
                 className="w-full bg-white/5 border border-white/10 text-white placeholder-white/20
                   pl-10 pr-4 py-3 text-sm focus:outline-none focus:border-accent transition-colors"
               />
@@ -156,12 +132,12 @@ export default function RestaurantLogin() {
 
         {/* Demo credentials */}
         <div className="mt-4 border border-accent/20 bg-accent/5 p-4 text-center space-y-2">
-          <p className="font-tertiary uppercase tracking-[3px] text-accent text-[9px]">Demo Account</p>
+          <p className="font-tertiary uppercase tracking-[3px] text-accent text-[9px]">Demo Account (Real Backend)</p>
           <button type="button" onClick={fillDemo}
-            className="block w-full text-white/50 hover:text-white text-xs font-tertiary transition-colors">
-            restaurant@addisbloom.com
+            className="block w-full text-white/60 hover:text-white text-xs font-tertiary transition-colors">
+            restaurant@hotel.com · or dawit@bloomhotel.com
           </button>
-          <p className="text-white/30 text-[10px]">Password: Demo@1234 · click to fill</p>
+          <p className="text-white/30 text-[10px]">Password: restaurant123 · click to fill</p>
         </div>
       </div>
     </div>
