@@ -1,14 +1,15 @@
 /**
  * Digital Menu i18n & Translation Layer
- * Supports: English (en), Arabic (ar - RTL), Amharic (am), French (fr), Spanish (es), Portuguese (pt)
+ * Supports: English (en), Arabic (ar - RTL), Amharic (am), French (fr), Spanish (es), Portuguese (pt), Chinese (zh)
  * Combines instant offline UI + menu dictionary translations with a cached auto-translator for custom backend items.
  */
 
-export type MenuLang = 'en' | 'ar' | 'am' | 'fr' | 'es' | 'pt';
+export type MenuLang = 'en' | 'ar' | 'am' | 'fr' | 'es' | 'pt' | 'zh';
 
 export interface MenuLanguageMeta {
   code: MenuLang;
   short: string;
+  scriptBadge: string;
   nativeName: string;
   englishName: string;
   flag: string;
@@ -16,19 +17,20 @@ export interface MenuLanguageMeta {
 }
 
 export const MENU_LANGUAGES: MenuLanguageMeta[] = [
-  { code: 'en', short: 'EN', nativeName: 'English',    englishName: 'English',    flag: '🇬🇧', dir: 'ltr' },
-  { code: 'ar', short: 'AR', nativeName: 'العربية',     englishName: 'Arabic',     flag: '🇸🇦', dir: 'rtl' },
-  { code: 'am', short: 'አማ', nativeName: 'አማርኛ',       englishName: 'Amharic',    flag: '🇪🇹', dir: 'ltr' },
-  { code: 'fr', short: 'FR', nativeName: 'Français',   englishName: 'French',     flag: '🇫🇷', dir: 'ltr' },
-  { code: 'es', short: 'ES', nativeName: 'Español',    englishName: 'Spanish',    flag: '🇪🇸', dir: 'ltr' },
-  { code: 'pt', short: 'PT', nativeName: 'Português',  englishName: 'Portuguese', flag: '🇵🇹', dir: 'ltr' },
+  { code: 'en', short: 'EN',   scriptBadge: 'En', nativeName: 'English',    englishName: 'English',    flag: '🇬🇧', dir: 'ltr' },
+  { code: 'ar', short: 'AR',   scriptBadge: 'ع',  nativeName: 'العربية',     englishName: 'Arabic',     flag: '🇸🇦', dir: 'rtl' },
+  { code: 'am', short: 'አማ',  scriptBadge: 'አ',  nativeName: 'አማርኛ',       englishName: 'Amharic',    flag: '🇪🇹', dir: 'ltr' },
+  { code: 'fr', short: 'FR',   scriptBadge: 'Fr', nativeName: 'Français',   englishName: 'French',     flag: '🇫🇷', dir: 'ltr' },
+  { code: 'es', short: 'ES',   scriptBadge: 'Es', nativeName: 'Español',    englishName: 'Spanish',    flag: '🇪🇸', dir: 'ltr' },
+  { code: 'pt', short: 'PT',   scriptBadge: 'Pt', nativeName: 'Português',  englishName: 'Portuguese', flag: '🇵🇹', dir: 'ltr' },
+  { code: 'zh', short: '中文', scriptBadge: '中', nativeName: '中文',        englishName: 'Chinese',    flag: '🇨🇳', dir: 'ltr' },
 ];
 
 export const LANG_STORAGE_KEY = 'bloom_menu_lang';
 export const AUTO_TX_PREF_KEY = 'bloom_menu_auto_tx';
 const TX_CACHE_KEY = 'bloom_menu_tx_cache_v1';
 
-const VALID_LANGS = new Set<MenuLang>(['en', 'ar', 'am', 'fr', 'es', 'pt']);
+const VALID_LANGS = new Set<MenuLang>(['en', 'ar', 'am', 'fr', 'es', 'pt', 'zh']);
 
 export function normalizeLangCode(raw?: string | null): MenuLang | null {
   if (!raw) return null;
@@ -1028,6 +1030,143 @@ const PT: MenuStrings = {
   browseMenuOrder: 'Explorar Menu e Pedir',
 };
 
+const ZH: MenuStrings = {
+  digitalMenu: '电子菜单',
+  table: '桌号',
+  room: '房间',
+  roomService: '客房送餐',
+  waiter: '呼叫服务员',
+  notified: '已通知',
+  callWaiter: '呼叫服务员',
+  waiterNotified: '已通知服务员！',
+  order: '订单',
+  hotelInfo: '酒店信息',
+  language: '语言',
+  selectLanguage: '选择语言',
+  autoTranslateDishes: '自动翻译菜品名称与描述',
+  translatingMenu: '正在翻译菜单…',
+
+  searchPlaceholder: '搜索菜品、食材…',
+  open: '营业中',
+  kitchenName: 'Bloom Addis 厨房',
+  offerSingular: '优惠',
+  offerPlural: '项优惠',
+  off: '优惠',
+  bogo: '买一送一',
+
+  all: '全部',
+  popular: '热门',
+  veg: '素食',
+  vegan: '纯素',
+  halal: '清真',
+  gf: '无麸质',
+  spicy: '辣味',
+  saved: '收藏',
+  allMenus: '全部菜单',
+  sort: '排序',
+  priceAsc: '价格 ↑',
+  priceDesc: '价格 ↓',
+
+  soldOut: '已售罄',
+  hot: '辣',
+  extraHot: '特辣',
+  mild: '微辣',
+  medium: '中辣',
+  special: '特惠',
+
+  combosBundles: '套餐组合',
+  saveAmount: '立省',
+  chefsSpecials: '主厨推荐',
+  viewAll: '查看全部',
+  fullMenu: '完整菜单',
+  filteredDishes: '筛选菜品',
+  dishes: '道菜',
+  seeAll: '查看全部',
+  moreInCategory: '更多在',
+  resultsFor: '匹配',
+  resultSingular: '条结果',
+  resultPlural: '条结果',
+  menuComingSoon: '菜单即将推出',
+  askStaffSpecials: '请向工作人员咨询今日特色菜',
+  noDishesMatch: '没有符合筛选条件的菜品。',
+  loadingMenu: '正在加载菜单…',
+  menuUnavailable: '菜单暂不可用',
+  couldNotLoadMenu: '无法加载菜单，请联系工作人员协助。',
+  tryAgain: '重试',
+
+  chooseSizePortion: '选择份量 / 规格',
+  required: '必选',
+  optional: '可选',
+  pickOne: '选 1 项',
+  upTo: '最多选',
+  freshlyPrepared: '新鲜现做',
+  localIngredients: '本地食材',
+  dietVegetarian: '素食',
+  dietVegan: '纯素',
+  dietHalal: '清真',
+  dietGlutenFree: '无麸质',
+  dietDairyFree: '无乳制品',
+  dietNutFree: '无坚果',
+  containsAllergens: '含有过敏原',
+  specialInstructionsOpt: '特殊要求（可选）',
+  specialInstructionsPh: '例如：少辣、不放洋葱、酱汁另放…',
+  currentlyUnavailable: '暂不可点',
+  addToOrder: '加入订单',
+  updateOrder: '更新',
+  minShort: '分',
+  minFull: '分钟',
+  kcal: '千卡',
+  sizeLabel: '规格',
+  favorite: '收藏',
+  chooseOptionsAdd: '选择规格并加入',
+
+  yourOrder: '您的订单',
+  itemSingular: '项',
+  itemPlural: '项',
+  deliveringToRoom: '直接送达房间',
+  cartEmpty: '购物车为空',
+  specialRequestsPh: '特殊要求…',
+  subtotal: '小计',
+  tax15: '税费 (15%)',
+  total: '总计',
+  addNameOrNote: '+ 添加姓名或送餐备注（可选）',
+  yourNameOpt: '您的姓名（可选）',
+  allergiesOrRequestsPh: '过敏信息或特殊要求…',
+  placingOrder: '正在提交订单…',
+  sendToRoom: '送至房间',
+  placeOrder: '提交订单',
+  failedPlaceOrder: '下单失败，请重试。',
+  viewOrder: '查看订单',
+
+  orderCancelled: '订单已取消',
+  orderPlaced: '下单成功！',
+  orderNumber: '订单号',
+  orderProgress: '订单进度',
+  statusReceived: '已接单',
+  statusPreparing: '制作中',
+  statusReady: '已备好',
+  statusServed: '已送达',
+  orderReadyMsg: '🎉 您的餐点已准备好！',
+  updatingLive: '每 8 秒实时更新…',
+  receipt: '小票明细',
+  orderMore: '继续点餐',
+
+  welcomeRoom: '欢迎 · 房间',
+  hotelInformation: '酒店信息',
+  freeGuestWifi: '免费宾客 WiFi',
+  network: '网络名称',
+  password: '密码',
+  copy: '复制',
+  copied: '已复制！',
+  directCallReception: '直拨电话与前台',
+  inRoomPhoneInfo: '房间内线电话：拨 0（前台）· 拨 9（客房送餐）',
+  callDirect: '直接拨打',
+  restaurantHoursTitle: '餐厅及客房送餐营业时间',
+  breakfastLunchHours: '早餐：6:30 – 10:30 · 午餐：12:00 – 15:00',
+  dinnerHours: '晚餐：18:00 – 22:30',
+  browseMenuOrder: '浏览菜单并点餐',
+};
+
 export const MENU_UI_STRINGS: Record<MenuLang, MenuStrings> = {
   en: EN,
   ar: AR,
@@ -1035,6 +1174,7 @@ export const MENU_UI_STRINGS: Record<MenuLang, MenuStrings> = {
   fr: FR,
   es: ES,
   pt: PT,
+  zh: ZH,
 };
 
 // ─── Offline Dictionary for Categories, Allergens & Popular Menu Items ────────
@@ -1044,136 +1184,196 @@ type PartialTranslations = Partial<Record<Exclude<MenuLang, 'en'>, string>>;
 const BUILTIN_TERM_DICT: Record<string, PartialTranslations> = {
   // Categories
   'breakfast': {
-    ar: 'الإفطار', am: 'ቁርስ', fr: 'Petit-déjeuner', es: 'Desayuno', pt: 'Café da Manhã',
+    ar: 'الإفطار', am: 'ቁርስ', fr: 'Petit-déjeuner', es: 'Desayuno', pt: 'Café da Manhã', zh: '早餐',
   },
   'starters': {
-    ar: 'المقبلات', am: 'መክሰስ', fr: 'Entrées', es: 'Entrantes', pt: 'Entradas',
+    ar: 'المقبلات', am: 'መክሰስ', fr: 'Entrées', es: 'Entrantes', pt: 'Entradas', zh: '开胃菜',
   },
   'appetizers': {
-    ar: 'المقبلات', am: 'መክሰስ', fr: 'Entrées', es: 'Aperitivos', pt: 'Aperitivos',
+    ar: 'المقبلات', am: 'መክሰስ', fr: 'Entrées', es: 'Aperitivos', pt: 'Aperitivos', zh: '前菜',
   },
   'main course': {
-    ar: 'الأطباق الرئيسية', am: 'ዋና ምግብ', fr: 'Plats Principaux', es: 'Platos Principales', pt: 'Pratos Principais',
+    ar: 'الأطباق الرئيسية', am: 'ዋና ምግብ', fr: 'Plats Principaux', es: 'Platos Principales', pt: 'Pratos Principais', zh: '主菜',
   },
   'mains': {
-    ar: 'الأطباق الرئيسية', am: 'ዋና ምግብ', fr: 'Plats', es: 'Principales', pt: 'Principais',
+    ar: 'الأطباق الرئيسية', am: 'ዋና ምግብ', fr: 'Plats', es: 'Principales', pt: 'Principais', zh: '主菜',
   },
   'grills': {
-    ar: 'المشويات', am: 'ጥብስ', fr: 'Grillades', es: 'Parrillas', pt: 'Grelhados',
+    ar: 'المشويات', am: 'ጥብስ', fr: 'Grillades', es: 'Parrillas', pt: 'Grelhados', zh: '烧烤',
   },
   'grill': {
-    ar: 'المشويات', am: 'ጥብስ', fr: 'Grillades', es: 'Parrilla', pt: 'Grelhados',
+    ar: 'المشويات', am: 'ጥብስ', fr: 'Grillades', es: 'Parrilla', pt: 'Grelhados', zh: '烧烤',
   },
   'vegan': {
-    ar: 'نباتي صرف', am: 'የጾም (ቪጋን)', fr: 'Végan', es: 'Vegano', pt: 'Vegano',
+    ar: 'نباتي صرف', am: 'የጾም (ቪጋን)', fr: 'Végan', es: 'Vegano', pt: 'Vegano', zh: '纯素',
   },
   'vegetarian': {
-    ar: 'نباتي', am: 'ቬጀቴሪያን', fr: 'Végétarien', es: 'Vegetariano', pt: 'Vegetariano',
+    ar: 'نباتي', am: 'ቬጀቴሪያን', fr: 'Végétarien', es: 'Vegetariano', pt: 'Vegetariano', zh: '素食',
   },
   'desserts': {
-    ar: 'الحلويات', am: 'ጣፋጭ ምግቦች', fr: 'Desserts', es: 'Postres', pt: 'Sobremesas',
+    ar: 'الحلويات', am: 'ጣፋጭ ምግቦች', fr: 'Desserts', es: 'Postres', pt: 'Sobremesas', zh: '甜点',
   },
   'beverages': {
-    ar: 'المشروبات', am: 'መጠጦች', fr: 'Boissons', es: 'Bebidas', pt: 'Bebidas',
+    ar: 'المشروبات', am: 'መጠጦች', fr: 'Boissons', es: 'Bebidas', pt: 'Bebidas', zh: '饮品',
   },
   'drinks': {
-    ar: 'المشروبات', am: 'መጠጦች', fr: 'Boissons', es: 'Bebidas', pt: 'Bebidas',
+    ar: 'المشروبات', am: 'መጠጦች', fr: 'Boissons', es: 'Bebidas', pt: 'Bebidas', zh: '饮料',
   },
   'salads': {
-    ar: 'السلطات', am: 'ሰላጣዎች', fr: 'Salades', es: 'Ensaladas', pt: 'Saladas',
+    ar: 'السلطات', am: 'ሰላጣዎች', fr: 'Salades', es: 'Ensaladas', pt: 'Saladas', zh: '沙拉',
   },
   'soups': {
-    ar: 'الشوربات', am: 'ሾርባዎች', fr: 'Soupes', es: 'Sopas', pt: 'Sopas',
+    ar: 'الشوربات', am: 'ሾርባዎች', fr: 'Soupes', es: 'Sopas', pt: 'Sopas', zh: '汤类',
   },
   'sides': {
-    ar: 'الأطباق الجانبية', am: 'ተጨማሪ ምግቦች', fr: 'Accompagnements', es: 'Guarniciones', pt: 'Acompanhamentos',
+    ar: 'الأطباق الجانبية', am: 'ተጨማሪ ምግቦች', fr: 'Accompagnements', es: 'Guarniciones', pt: 'Acompanhamentos', zh: '配菜',
   },
   'coffee & tea': {
-    ar: 'القهوة والشاي', am: 'ቡና እና ሻይ', fr: 'Café & Thé', es: 'Café y Té', pt: 'Café e Chá',
+    ar: 'القهوة والشاي', am: 'ቡና እና ሻይ', fr: 'Café & Thé', es: 'Café y Té', pt: 'Café e Chá', zh: '咖啡与茶',
   },
   'ethiopian': {
-    ar: 'الأطباق الإثيوبية', am: 'የኢትዮጵያ ምግብ', fr: 'Cuisine Éthiopienne', es: 'Comida Etíope', pt: 'Culinária Etíope',
+    ar: 'الأطباق الإثيوبية', am: 'የኢትዮጵያ ምግብ', fr: 'Cuisine Éthiopienne', es: 'Comida Etíope', pt: 'Culinária Etíope', zh: '埃塞俄比亚菜',
   },
   'specials': {
-    ar: 'أطباق خاصة', am: 'ልዩ ምግቦች', fr: 'Spécialités', es: 'Especiales', pt: 'Especiais',
+    ar: 'أطباق خاصة', am: 'ልዩ ምግቦች', fr: 'Spécialités', es: 'Especiales', pt: 'Especiais', zh: '特色推荐',
   },
   'kids menu': {
-    ar: 'قائمة الأطفال', am: 'የልጆች ሜኑ', fr: 'Menu Enfant', es: 'Menú Infantil', pt: 'Menu Infantil',
+    ar: 'قائمة الأطفال', am: 'የልጆች ሜኑ', fr: 'Menu Enfant', es: 'Menú Infantil', pt: 'Menu Infantil', zh: '儿童菜单',
+  },
+  'bakery': {
+    ar: 'المخبوزات', am: 'ዳቦ እና ኬክ', fr: 'Boulangerie', es: 'Panadería', pt: 'Padaria', zh: '烘焙面包',
+  },
+  'seafood': {
+    ar: 'المأكولات البحرية', am: 'የባህር ምግቦች', fr: 'Fruits de mer', es: 'Mariscos', pt: 'Frutos do mar', zh: '海鲜',
+  },
+  'pasta': {
+    ar: 'الباستا', am: 'ፓስታ', fr: 'Pâtes', es: 'Pasta', pt: 'Massas', zh: '意面',
+  },
+  'pizza': {
+    ar: 'البيتزا', am: 'ፒዛ', fr: 'Pizza', es: 'Pizza', pt: 'Pizza', zh: '披萨',
+  },
+  'sandwiches & burgers': {
+    ar: 'السندويشات والبرجر', am: 'ሳንድዊች እና በርገር', fr: 'Sandwichs & Burgers', es: 'Sándwiches y Hamburguesas', pt: 'Sanduíches e Hambúrgueres', zh: '三明治与汉堡',
+  },
+
+  // Common category descriptions
+  'morning selections': {
+    ar: 'مختارات الصباح', am: 'የጠዋት ምርጫዎች', fr: 'Sélections du matin', es: 'Selecciones de la mañana', pt: 'Seleções da manhã', zh: '晨间精选',
+  },
+  'morning favourites served 6:30 – 11:00 am': {
+    ar: 'مختارات الصباح تُقدّم من 6:30 حتى 11:00 صباحاً',
+    am: 'የጠዋት ተወዳጅ ምግቦች ከ6:30 – 11:00 ጠዋት ይቀርባሉ',
+    fr: 'Classiques du matin servis de 6h30 à 11h00',
+    es: 'Favoritos de la mañana servidos de 6:30 a 11:00 AM',
+    pt: 'Favoritos da manhã servidos das 6h30 às 11h00',
+    zh: '晨间人气早餐 · 供应时间 6:30 – 11:00',
   },
 
   // Named menus / schedules
   'all-day dining menu': {
-    ar: 'قائمة الطعام طوال اليوم', am: 'የሙሉ ቀን የምግብ ሜኑ', fr: 'Menu toute la journée', es: 'Menú todo el día', pt: 'Menu o dia todo',
+    ar: 'قائمة الطعام طوال اليوم', am: 'የሙሉ ቀን የምግብ ሜኑ', fr: 'Menu toute la journée', es: 'Menú todo el día', pt: 'Menu o dia todo', zh: '全日制菜单',
   },
   'breakfast menu': {
-    ar: 'قائمة الإفطار', am: 'የቁርስ ሜኑ', fr: 'Menu Petit-déjeuner', es: 'Menú de Desayuno', pt: 'Menu de Café da Manhã',
+    ar: 'قائمة الإفطار', am: 'የቁርስ ሜኑ', fr: 'Menu Petit-déjeuner', es: 'Menú de Desayuno', pt: 'Menu de Café da Manhã', zh: '早餐菜单',
   },
   'lunch menu': {
-    ar: 'قائمة الغداء', am: 'የምሳ ሜኑ', fr: 'Menu Déjeuner', es: 'Menú de Almuerzo', pt: 'Menu de Almoço',
+    ar: 'قائمة الغداء', am: 'የምሳ ሜኑ', fr: 'Menu Déjeuner', es: 'Menú de Almuerzo', pt: 'Menu de Almoço', zh: '午餐菜单',
   },
   'dinner menu': {
-    ar: 'قائمة العشاء', am: 'የእራት ሜኑ', fr: 'Menu Dîner', es: 'Menú de Cena', pt: 'Menu de Jantar',
+    ar: 'قائمة العشاء', am: 'የእራት ሜኑ', fr: 'Menu Dîner', es: 'Menú de Cena', pt: 'Menu de Jantar', zh: '晚餐菜单',
   },
   'room service menu': {
-    ar: 'قائمة خدمة الغرف', am: 'የክፍል አገልግሎት ሜኑ', fr: 'Menu Service en Chambre', es: 'Menú Servicio a la Habitación', pt: 'Menu Serviço de Quarto',
+    ar: 'قائمة خدمة الغرف', am: 'የክፍል አገልግሎት ሜኑ', fr: 'Menu Service en Chambre', es: 'Menú Servicio a la Habitación', pt: 'Menu Serviço de Quarto', zh: '客房送餐菜单',
   },
 
   // Common Ethiopian & hotel breakfast / signature dishes
   'ful medames': {
-    ar: 'فول مدمس', am: 'ፉል መዳመስ', fr: 'Foul Modammas', es: 'Ful Medames', pt: 'Ful Medames',
+    ar: 'فول مدمس', am: 'ፉል መዳመስ', fr: 'Foul Modammas', es: 'Ful Medames', pt: 'Ful Medames', zh: '埃及炖蚕豆 (Ful Medames)',
   },
   'firfir': {
-    ar: 'فرفر إثيوبي', am: 'ፍርፍር', fr: 'Firfir', es: 'Firfir', pt: 'Firfir',
+    ar: 'فرفر إثيوبي', am: 'ፍርፍር', fr: 'Firfir', es: 'Firfir', pt: 'Firfir', zh: '埃塞俄比亚炒英吉拉 (Firfir)',
   },
   'chechebsa': {
-    ar: 'تشتشبسا', am: 'ጨጨብሳ', fr: 'Chechebsa', es: 'Chechebsa', pt: 'Chechebsa',
+    ar: 'تشتشبسا', am: 'ጨጨብሳ', fr: 'Chechebsa', es: 'Chechebsa', pt: 'Chechebsa', zh: '香料蜂蜜千层饼 (Chechebsa)',
   },
   'eggs benedict': {
-    ar: 'بيض بينديكت', am: 'ኤግስ ቤኔዲክት', fr: 'Œufs Bénédicte', es: 'Huevos Benedict', pt: 'Ovos Benedict',
+    ar: 'بيض بينديكت', am: 'ኤግስ ቤኔዲክት', fr: 'Œufs Bénédicte', es: 'Huevos Benedict', pt: 'Ovos Benedict', zh: '班尼迪克蛋',
   },
   'addis fruit platter': {
-    ar: 'طبق فواكه أديس', am: 'የአዲስ የፍራፍሬ ሳህን', fr: 'Assiette de Fruits d’Addis', es: 'Plato de Frutas de Addis', pt: 'Prato de Frutas de Addis',
+    ar: 'طبق فواكه أديس', am: 'የአዲስ የፍራፍሬ ሳህን', fr: 'Assiette de Fruits d’Addis', es: 'Plato de Frutas de Addis', pt: 'Prato de Frutas de Addis', zh: '亚的斯时令水果拼盘',
   },
   'genfo porridge': {
-    ar: 'عصيدة غينفو', am: 'ገንፎ', fr: 'Porridge Genfo', es: 'Gachas Genfo', pt: 'Mingau Genfo',
+    ar: 'عصيدة غينفو', am: 'ገንፎ', fr: 'Porridge Genfo', es: 'Gachas Genfo', pt: 'Mingau Genfo', zh: '传统大麦糊 (Genfo)',
   },
   'kategna crispy injera': {
-    ar: 'كاتيجنا إنجيرا مقرمشة', am: 'ቃጠኛ ክሪስፒ እንጀራ', fr: 'Kategna Injera Croustillant', es: 'Injera Crujiente Kategna', pt: 'Injera Crocante Kategna',
+    ar: 'كاتيجنا إنجيرا مقرمشة', am: 'ቃጠኛ ክሪስፒ እንጀራ', fr: 'Kategna Injera Croustillant', es: 'Injera Crujiente Kategna', pt: 'Injera Crocante Kategna', zh: '香脆烤英吉拉 (Kategna)',
   },
   'ethiopian breakfast': {
-    ar: 'إفطار إثيوبي', am: 'የኢትዮጵያ ቁርስ', fr: 'Petit-déjeuner Éthiopien', es: 'Desayuno Etíope', pt: 'Café da Manhã Etíope',
+    ar: 'إفطار إثيوبي', am: 'የኢትዮጵያ ቁርስ', fr: 'Petit-déjeuner Éthiopien', es: 'Desayuno Etíope', pt: 'Café da Manhã Etíope', zh: '埃塞俄比亚传统早餐',
   },
   'continental breakfast': {
-    ar: 'إفطار كونتيننتال', am: 'ኮንቲኔንታል ቁርስ', fr: 'Petit-déjeuner Continental', es: 'Desayuno Continental', pt: 'Café da Manhã Continental',
+    ar: 'إفطار كونتيننتال', am: 'ኮንቲኔንታል ቁርስ', fr: 'Petit-déjeuner Continental', es: 'Desayuno Continental', pt: 'Café da Manhã Continental', zh: '欧陆式早餐',
   },
   'doro wat': {
-    ar: 'دورو وات (دجاج إثيوبي)', am: 'ዶሮ ወጥ', fr: 'Doro Wat (Poulet épicé)', es: 'Doro Wat', pt: 'Doro Wat',
+    ar: 'دورو وات (دجاج إثيوبي)', am: 'ዶሮ ወጥ', fr: 'Doro Wat (Poulet épicé)', es: 'Doro Wat', pt: 'Doro Wat', zh: '埃塞辣炖鸡 (Doro Wat)',
   },
   'shiro': {
-    ar: 'شيرو إثيوبي', am: 'ሽሮ', fr: 'Shiro', es: 'Shiro', pt: 'Shiro',
+    ar: 'شيرو إثيوبي', am: 'ሽሮ', fr: 'Shiro', es: 'Shiro', pt: 'Shiro', zh: '埃塞鹰嘴豆泥炖菜 (Shiro)',
   },
   'beyaynetu': {
-    ar: 'بيايينيتو (تشكيلة نباتية)', am: 'በያይነቱ', fr: 'Beyaynetu', es: 'Beyaynetu', pt: 'Beyaynetu',
+    ar: 'بيايينيتو (تشكيلة نباتية)', am: 'በያይነቱ', fr: 'Beyaynetu', es: 'Beyaynetu', pt: 'Beyaynetu', zh: '埃塞素食拼盘 (Beyaynetu)',
+  },
+  'slow-cooked fava beans with spiced butter, a boiled egg, and warm injera': {
+    ar: 'فول مطهو ببطء مع الزبدة المتبلة وبيضة مسلوقة وإنجيرا دافئة',
+    am: 'በዝግታ የበሰለ ፉል ከቅመም ቅቤ፣ የተቀቀለ እንቁላልና ሞቅ ያለ እንጀራ ጋር',
+    fr: 'Fèves mijotées au beurre épicé, œuf dur et injera chaud',
+    es: 'Habas cocidas a fuego lento con mantequilla especiada, huevo cocido e injera tibia',
+    pt: 'Favas cozidas lentamente com manteiga temperada, ovo cozido e injera quente',
+    zh: '慢炖蚕豆配香料黄油、水煮蛋和温热英吉拉饼',
+  },
+  'shredded injera sautéed in rich berbere sauce with clarified butter': {
+    ar: 'إنجيرا مقطعة ومقلية بصلصة البيربيري الغنية مع الزبدة المصفاة',
+    am: 'በበርበሬ ስጎና በነጠረ ቅቤ የተሰራ ጣፋጭ ፍርፍር',
+    fr: 'Injera émincé sauté dans une riche sauce berbéré au beurre clarifié',
+    es: 'Injera desmenuzada salteada en rica salsa berbere con mantequilla clarificada',
+    pt: 'Injera desfiada salteada em rico molho berbere com manteiga clarificada',
+    zh: '撕碎英吉拉配浓郁柏柏尔辣酱与澄清黄油翻炒',
+  },
+  'layered flatbread with mitmita spice and honey butter — a harar classic': {
+    ar: 'خبز مسطح متعدد الطبقات مع بهارات الميتميتا وزبدة العسل — طبق هرر الكلاسيكي',
+    am: 'በሚጥሚጣ እና በማር ቅቤ የተሰራ ባለብዙ ንብርብር ጨጨብሳ — የሐረር ልዩ ምግብ',
+    fr: 'Pain plat feuilleté aux épices mitmita et beurre au miel — un classique de Harar',
+    es: 'Pan plano en capas con especia mitmita y mantequilla de miel — un clásico de Harar',
+    pt: 'Pão achatado em camadas com tempero mitmita e manteiga de mel — clássico de Harar',
+    zh: '多层烤饼配米特米塔香料与蜂蜜黄油——哈勒尔经典美食',
+  },
+  'toasted crispy injera brushed with spiced nitir kibbe and mitmita': {
+    ar: 'إنجيرا مقرمشة محمصة مدهونة بـ نيتير كيبي المتبل والميتميتا',
+    am: 'በንጥር ቅቤ እና በሚጥሚጣ የተቀባ ጥብስ ክሪስፒ እንጀራ (ቃጠኛ)',
+    fr: 'Injera croustillant grillé badigeonné de beurre épicé nitir kibbe et mitmita',
+    es: 'Injera crujiente tostada pincelada con nitir kibbe especiado y mitmita',
+    pt: 'Injera crocante torrada pincelada com nitir kibbe temperado e mitmita',
+    zh: '烤酥脆英吉拉刷上香料澄清黄油与米特米塔辣粉',
   },
 
   // Allergens
-  'gluten': { ar: 'الغلوتين', am: 'ግሉተን', fr: 'Gluten', es: 'Gluten', pt: 'Glúten' },
-  'dairy': { ar: 'الألبان', am: 'የወተት ተዋጽኦ', fr: 'Produits laitiers', es: 'Lácteos', pt: 'Laticínios' },
-  'eggs': { ar: 'البيض', am: 'እንቁላል', fr: 'Œufs', es: 'Huevos', pt: 'Ovos' },
-  'nuts': { ar: 'المكسرات', am: 'ለውዝ', fr: 'Fruits à coque', es: 'Frutos secos', pt: 'Nozes' },
-  'shellfish': { ar: 'المحار والقشريات', am: 'ሼልፊሽ', fr: 'Crustacés', es: 'Mariscos', pt: 'Frutos do mar' },
-  'soy': { ar: 'الصويا', am: 'አኩሪ አተር', fr: 'Soja', es: 'Soja', pt: 'Soja' },
-  'sesame': { ar: 'السمسم', am: 'ሰሊጥ', fr: 'Sésame', es: 'Sésamo', pt: 'Gergelim' },
-  'mustard': { ar: 'الخردل', am: 'ሰናፍጭ', fr: 'Moutarde', es: 'Mostaza', pt: 'Mostarda' },
+  'gluten': { ar: 'الغلوتين', am: 'ግሉተን', fr: 'Gluten', es: 'Gluten', pt: 'Glúten', zh: '麸质' },
+  'dairy': { ar: 'الألبان', am: 'የወተት ተዋጽኦ', fr: 'Produits laitiers', es: 'Lácteos', pt: 'Laticínios', zh: '乳制品' },
+  'eggs': { ar: 'البيض', am: 'እንቁላል', fr: 'Œufs', es: 'Huevos', pt: 'Ovos', zh: '蛋类' },
+  'nuts': { ar: 'المكسرات', am: 'ለውዝ', fr: 'Fruits à coque', es: 'Frutos secos', pt: 'Nozes', zh: '坚果' },
+  'shellfish': { ar: 'المحار والقشريات', am: 'ሼልፊሽ', fr: 'Crustacés', es: 'Mariscos', pt: 'Frutos do mar', zh: '甲壳类海鲜' },
+  'soy': { ar: 'الصويا', am: 'አኩሪ አተር', fr: 'Soja', es: 'Soja', pt: 'Soja', zh: '大豆' },
+  'sesame': { ar: 'السمسم', am: 'ሰሊጥ', fr: 'Sésame', es: 'Sésamo', pt: 'Gergelim', zh: '芝麻' },
+  'mustard': { ar: 'الخردل', am: 'ሰናፍጭ', fr: 'Moutarde', es: 'Mostaza', pt: 'Mostarda', zh: '芥末' },
 
   // Common sizes / portions
-  'small': { ar: 'صغير', am: 'ትንሽ', fr: 'Petit', es: 'Pequeño', pt: 'Pequeno' },
-  'regular': { ar: 'عادي', am: 'መደበኛ', fr: 'Standard', es: 'Regular', pt: 'Normal' },
-  'large': { ar: 'كبير', am: 'ትልቅ', fr: 'Grand', es: 'Grande', pt: 'Grande' },
-  'half': { ar: 'نصف', am: 'ግማሽ', fr: 'Demi', es: 'Media', pt: 'Meia' },
-  'full': { ar: 'كامل', am: 'ሙሉ', fr: 'Entier', es: 'Completa', pt: 'Inteira' },
-  'single': { ar: 'فردي', am: 'ነጠላ', fr: 'Simple', es: 'Individual', pt: 'Individual' },
-  'double': { ar: 'مزدوج', am: 'ድርብ', fr: 'Double', es: 'Doble', pt: 'Duplo' },
+  'small': { ar: 'صغير', am: 'ትንሽ', fr: 'Petit', es: 'Pequeño', pt: 'Pequeno', zh: '小份' },
+  'regular': { ar: 'عادي', am: 'መደበኛ', fr: 'Standard', es: 'Regular', pt: 'Normal', zh: '标准份' },
+  'large': { ar: 'كبير', am: 'ትልቅ', fr: 'Grand', es: 'Grande', pt: 'Grande', zh: '大份' },
+  'half': { ar: 'نصف', am: 'ግማሽ', fr: 'Demi', es: 'Media', pt: 'Meia', zh: '半份' },
+  'full': { ar: 'كامل', am: 'ሙሉ', fr: 'Entier', es: 'Completa', pt: 'Inteira', zh: '整份' },
+  'single': { ar: 'فردي', am: 'ነጠላ', fr: 'Simple', es: 'Individual', pt: 'Individual', zh: '单份' },
+  'double': { ar: 'مزدوج', am: 'ድርብ', fr: 'Double', es: 'Doble', pt: 'Duplo', zh: '双份' },
 };
 
 // ─── Persistent Translation Cache ─────────────────────────────────────────────
@@ -1230,10 +1430,20 @@ function shouldSkipAutoTx(text: string): boolean {
   return false;
 }
 
-async function fetchSingleTranslation(text: string, targetLang: MenuLang, signal?: AbortSignal): Promise<string | null> {
+function toApiLangCode(lang: MenuLang): string {
+  return lang === 'zh' ? 'zh-CN' : lang;
+}
+
+async function fetchGoogleTx(text: string, targetLang: MenuLang, signal?: AbortSignal): Promise<string | null> {
+  const controller = new AbortController();
+  const onAbort = () => controller.abort();
+  signal?.addEventListener('abort', onAbort, { once: true });
+  const timer = setTimeout(() => controller.abort(), 5000);
+
   try {
-    const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=${encodeURIComponent(targetLang)}&dt=t&q=${encodeURIComponent(text)}`;
-    const res = await fetch(url, { signal });
+    const tl = toApiLangCode(targetLang);
+    const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=${encodeURIComponent(tl)}&dt=t&q=${encodeURIComponent(text)}`;
+    const res = await fetch(url, { signal: controller.signal });
     if (!res.ok) return null;
     const data = await res.json();
     // Response shape: [[[translatedChunk, origChunk, ...], ...], ...]
@@ -1247,74 +1457,135 @@ async function fetchSingleTranslation(text: string, targetLang: MenuLang, signal
     return null;
   } catch {
     return null;
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener('abort', onAbort);
   }
+}
+
+async function fetchMyMemoryTx(text: string, targetLang: MenuLang, signal?: AbortSignal): Promise<string | null> {
+  const controller = new AbortController();
+  const onAbort = () => controller.abort();
+  signal?.addEventListener('abort', onAbort, { once: true });
+  const timer = setTimeout(() => controller.abort(), 5000);
+
+  try {
+    const tl = toApiLangCode(targetLang);
+    const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=en|${encodeURIComponent(tl)}`;
+    const res = await fetch(url, { signal: controller.signal });
+    if (!res.ok) return null;
+    const data = await res.json();
+    const tx = data?.responseData?.translatedText;
+    return typeof tx === 'string' && tx.trim() && data?.responseStatus === 200 ? tx.trim() : null;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener('abort', onAbort);
+  }
+}
+
+async function fetchSingleTranslation(text: string, targetLang: MenuLang, signal?: AbortSignal): Promise<string | null> {
+  const primary = await fetchGoogleTx(text, targetLang, signal);
+  if (primary) return primary;
+  if (signal?.aborted) return null;
+  return fetchMyMemoryTx(text, targetLang, signal);
 }
 
 /**
  * Translate a list of dynamic menu texts into `targetLang` using cached auto-translation.
- * Uses a delimiter-batched request first, falling back to single requests if a batch splits unexpectedly.
- * Silently no-ops on offline/LAN environments.
+ * Runs chunks concurrently and streams each completed batch immediately via `onBatch`
+ * so visible menu items update in ~300ms instead of waiting for the entire catalog.
  */
 export async function translateMissingTexts(
   texts: string[],
   targetLang: MenuLang,
   existingCache: TxCache,
-  signal?: AbortSignal,
+  options?: {
+    signal?: AbortSignal;
+    onBatch?: (entries: Record<string, string>) => void;
+  },
 ): Promise<Record<string, string>> {
   if (targetLang === 'en') return {};
 
+  const signal = options?.signal;
+  const onBatch = options?.onBatch;
   const langCache = existingCache[targetLang] ?? {};
-  const uniqueMissing = Array.from(
-    new Set(
-      texts
-        .map(t => t?.trim())
-        .filter((t): t is string => {
-          if (!t || shouldSkipAutoTx(t)) return false;
-          if (BUILTIN_TERM_DICT[t.toLowerCase()]?.[targetLang]) return false;
-          if (langCache[t]) return false;
-          return true;
-        })
-    )
-  );
+
+  // Preserve input order so prioritized (visible) items translate first
+  const seen = new Set<string>();
+  const uniqueMissing: string[] = [];
+  for (const raw of texts) {
+    const t = raw?.trim();
+    if (!t || seen.has(t)) continue;
+    seen.add(t);
+    if (shouldSkipAutoTx(t)) continue;
+    if (BUILTIN_TERM_DICT[t.toLowerCase()]?.[targetLang]) continue;
+    if (langCache[t]) continue;
+    uniqueMissing.push(t);
+  }
 
   if (uniqueMissing.length === 0) return {};
 
   const results: Record<string, string> = {};
   const SEP = '\n[[#]]\n';
-  const CHUNK_SIZE = 12;
+  const CHUNK_SIZE = 16;
+  const CONCURRENCY = 4;
 
+  const chunks: string[][] = [];
   for (let i = 0; i < uniqueMissing.length; i += CHUNK_SIZE) {
-    if (signal?.aborted) break;
-    const chunk = uniqueMissing.slice(i, i + CHUNK_SIZE);
+    chunks.push(uniqueMissing.slice(i, i + CHUNK_SIZE));
+  }
+
+  let cursor = 0;
+  const processChunk = async (chunk: string[]) => {
+    if (signal?.aborted) return;
+    const batchResults: Record<string, string> = {};
 
     if (chunk.length === 1) {
       const tx = await fetchSingleTranslation(chunk[0], targetLang, signal);
-      if (tx) results[chunk[0]] = tx;
-      continue;
-    }
+      if (tx) batchResults[chunk[0]] = tx;
+    } else {
+      const sanitized = chunk.map(s => s.replace(/\s+/g, ' ').trim());
+      const joined = sanitized.join(SEP);
+      const batchTx = await fetchGoogleTx(joined, targetLang, signal);
 
-    const joined = chunk.join(SEP);
-    const batchTx = await fetchSingleTranslation(joined, targetLang, signal);
+      let aligned = false;
+      if (batchTx) {
+        const parts = batchTx.split(/\n?\s*\[\[\s*#\s*\]\]\s*\n?/);
+        if (parts.length === chunk.length) {
+          aligned = true;
+          chunk.forEach((orig, idx) => {
+            const val = parts[idx]?.trim();
+            if (val) batchResults[orig] = val;
+          });
+        }
+      }
 
-    if (batchTx) {
-      const parts = batchTx.split(/\n?\s*\[\[#\]\]\s*\n?/);
-      if (parts.length === chunk.length) {
-        chunk.forEach((orig, idx) => {
-          const val = parts[idx]?.trim();
-          if (val) results[orig] = val;
-        });
-        continue;
+      if (!aligned && !signal?.aborted) {
+        const settled = await Promise.all(
+          chunk.map(async orig => [orig, await fetchSingleTranslation(orig, targetLang, signal)] as const)
+        );
+        for (const [orig, val] of settled) {
+          if (val) batchResults[orig] = val;
+        }
       }
     }
 
-    // Fallback: translate items in small parallel batch if delimiter split didn't align
-    const settled = await Promise.all(
-      chunk.map(async orig => [orig, await fetchSingleTranslation(orig, targetLang, signal)] as const)
-    );
-    for (const [orig, val] of settled) {
-      if (val) results[orig] = val;
+    if (!signal?.aborted && Object.keys(batchResults).length > 0) {
+      Object.assign(results, batchResults);
+      onBatch?.(batchResults);
     }
-  }
+  };
 
+  const workers = Array.from({ length: Math.min(CONCURRENCY, chunks.length) }, async () => {
+    while (!signal?.aborted) {
+      const idx = cursor++;
+      if (idx >= chunks.length) break;
+      await processChunk(chunks[idx]);
+    }
+  });
+
+  await Promise.all(workers);
   return results;
 }

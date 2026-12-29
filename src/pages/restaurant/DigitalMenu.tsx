@@ -64,137 +64,160 @@ function LanguageSelector({
   t: MenuStrings;
 }) {
   const [open, setOpen] = useState(false);
-  const wrapRef = useRef<HTMLDivElement>(null);
   const current = getLangMeta(lang);
 
   useEffect(() => {
     if (!open) return;
-    const onDocClick = (e: MouseEvent) => {
-      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) setOpen(false);
-    };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setOpen(false);
     };
-    document.addEventListener('mousedown', onDocClick);
     document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('mousedown', onDocClick);
-      document.removeEventListener('keydown', onKey);
-    };
+    return () => document.removeEventListener('keydown', onKey);
   }, [open]);
 
   return (
-    <div ref={wrapRef} className="relative shrink-0">
+    <>
       <button
         type="button"
-        onClick={() => setOpen(o => !o)}
-        aria-haspopup="listbox"
+        onClick={() => setOpen(true)}
+        aria-haspopup="dialog"
         aria-expanded={open}
         title={t.selectLanguage}
-        className={`h-7 px-2 sm:px-2.5 rounded-full flex items-center gap-1 text-[10px] font-bold border transition-all ${
-          open || lang !== 'en'
-            ? 'bg-amber-50 border-amber-300 text-amber-800 shadow-sm'
-            : 'bg-gray-100 border-gray-200/80 text-gray-600 hover:bg-gray-200/80'
-        }`}
+        className={`h-7 px-2.5 rounded-full inline-flex items-center gap-1.5 text-[10px] font-bold border transition-all shrink-0 ${open || lang !== 'en'
+          ? 'bg-amber-50 border-amber-300 text-amber-800 shadow-sm'
+          : 'bg-gray-100 border-gray-200/80 text-gray-700 hover:bg-gray-200/80'
+          }`}
       >
         {translating ? (
-          <FaSpinner className="animate-spin text-[10px] text-accent" />
+          <FaSpinner className="animate-spin text-[10px] text-accent shrink-0" />
         ) : (
           <FaGlobe className="text-[11px] text-accent shrink-0" />
         )}
-        <span className="leading-none">{current.flag}</span>
         <span className="leading-none tracking-wide">{current.short}</span>
         <FaChevronDown className={`text-[8px] opacity-60 transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
 
       {open && (
         <div
-          role="listbox"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4"
+          role="dialog"
+          aria-modal="true"
           aria-label={t.selectLanguage}
-          className="absolute end-0 mt-2 w-64 bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden z-50"
+          onClick={() => setOpen(false)}
         >
-          <div className="px-3.5 py-2.5 bg-gray-50/90 border-b border-gray-100 flex items-center justify-between">
-            <span className="text-[10px] font-bold uppercase tracking-widest text-gray-500 flex items-center gap-1.5">
-              <FaGlobe className="text-accent text-[11px]" /> {t.selectLanguage}
-            </span>
-            {translating && (
-              <span className="text-[9px] font-semibold text-accent flex items-center gap-1">
-                <FaSpinner className="animate-spin text-[9px]" /> {t.translatingMenu}
-              </span>
-            )}
-          </div>
+          <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" />
 
-          <div className="p-1.5 space-y-0.5 max-h-72 overflow-y-auto">
-            {MENU_LANGUAGES.map(item => {
-              const active = item.code === lang;
-              return (
-                <button
-                  key={item.code}
-                  type="button"
-                  role="option"
-                  aria-selected={active}
-                  onClick={() => {
-                    onSelect(item.code);
-                    setOpen(false);
-                  }}
-                  className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-start transition-colors ${
-                    active
-                      ? 'bg-amber-50/90 text-gray-900 border border-amber-200/80'
-                      : 'hover:bg-gray-50 text-gray-700 border border-transparent'
-                  }`}
+          <div
+            onClick={e => e.stopPropagation()}
+            className="relative z-10 w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl border border-gray-100 overflow-hidden max-h-[88vh] flex flex-col"
+          >
+            {/* Mobile drag handle */}
+            <div className="flex justify-center pt-2.5 pb-1 sm:hidden shrink-0">
+              <div className="w-10 h-1 bg-gray-200 rounded-full" />
+            </div>
+
+            {/* Header */}
+            <div className="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between gap-3 shrink-0">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div
+                  className="w-8 h-8 rounded-xl flex items-center justify-center text-white shadow-sm shrink-0"
+                  style={{ background: 'linear-gradient(135deg,#c9a84c,#e8c060)' }}
                 >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="text-base leading-none shrink-0">{item.flag}</span>
-                    <div className="min-w-0">
-                      <p className="text-xs font-bold leading-tight truncate">{item.nativeName}</p>
-                      <p className="text-[10px] text-gray-400 leading-tight">{item.englishName}</p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    {item.dir === 'rtl' && (
-                      <span className="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-gray-100 text-gray-500">
-                        RTL
-                      </span>
-                    )}
-                    {active && (
-                      <span className="w-5 h-5 rounded-full bg-accent text-white flex items-center justify-center">
-                        <FaCheck className="text-[9px]" />
-                      </span>
-                    )}
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-
-          {lang !== 'en' && (
-            <div className="px-3.5 py-2.5 border-t border-gray-100 bg-gray-50/60">
+                  <FaGlobe className="text-sm" />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="font-bold text-sm text-gray-900 leading-tight truncate">{t.selectLanguage}</h3>
+                  {translating && (
+                    <p className="text-[10px] font-medium text-accent flex items-center gap-1 mt-0.5">
+                      <FaSpinner className="animate-spin text-[9px]" /> {t.translatingMenu}
+                    </p>
+                  )}
+                </div>
+              </div>
               <button
                 type="button"
-                onClick={onToggleAutoTranslate}
-                className="w-full flex items-center justify-between gap-2 text-start"
+                onClick={() => setOpen(false)}
+                className="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-500 flex items-center justify-center transition-colors shrink-0"
               >
-                <span className="text-[11px] font-medium text-gray-600 leading-snug">
-                  {t.autoTranslateDishes}
-                </span>
-                <span
-                  className={`relative w-8 h-4.5 rounded-full transition-colors shrink-0 inline-flex items-center p-0.5 ${
-                    autoTranslate ? 'bg-accent' : 'bg-gray-300'
-                  }`}
-                  style={{ height: '18px' }}
-                >
-                  <span
-                    className={`w-3.5 h-3.5 rounded-full bg-white shadow transition-transform ${
-                      autoTranslate ? 'translate-x-3.5 rtl:-translate-x-3.5' : 'translate-x-0'
-                    }`}
-                  />
-                </span>
+                <FaTimes className="text-xs" />
               </button>
             </div>
-          )}
+
+            {/* Responsive Language Grid */}
+            <div className="p-4 overflow-y-auto">
+              <div className="grid grid-cols-1 min-[340px]:grid-cols-2 gap-2">
+                {MENU_LANGUAGES.map(item => {
+                  const active = item.code === lang;
+                  return (
+                    <button
+                      key={item.code}
+                      type="button"
+                      onClick={() => {
+                        onSelect(item.code);
+                        setOpen(false);
+                      }}
+                      className={`group flex items-center justify-between gap-2.5 p-2.5 rounded-2xl border text-start transition-all ${active
+                        ? 'bg-amber-50/90 border-amber-300 shadow-sm ring-1 ring-amber-200/70'
+                        : 'bg-white border-gray-200/80 hover:border-amber-200 hover:bg-gray-50/80'
+                        }`}
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span
+                          className={`w-8 h-8 rounded-xl flex items-center justify-center text-xs font-bold shrink-0 transition-colors ${active
+                            ? 'text-white shadow-sm'
+                            : 'bg-gray-100 text-gray-700 group-hover:bg-amber-100/70 group-hover:text-amber-900'
+                            }`}
+                          style={active ? { background: 'linear-gradient(135deg,#c9a84c,#e8c060)' } : {}}
+                        >
+                          {item.scriptBadge}
+                        </span>
+                        <div className="min-w-0">
+                          <p className="text-xs font-bold text-gray-900 leading-tight truncate">{item.nativeName}</p>
+                          <div className="flex items-center gap-1 mt-0.5">
+                            <span className="text-[10px] text-gray-400 leading-tight truncate">{item.englishName}</span>
+                            {item.dir === 'rtl' && (
+                              <span className="text-[8px] font-bold uppercase px-1 py-0.2 rounded bg-gray-100 text-gray-500 shrink-0">
+                                RTL
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                      {active && (
+                        <span className="w-5 h-5 rounded-full bg-accent text-white flex items-center justify-center shrink-0">
+                          <FaCheck className="text-[9px]" />
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Auto-translate Toggle */}
+            {lang !== 'en' && (
+              <div className="px-5 py-3 border-t border-gray-100 bg-gray-50/80 shrink-0">
+                <button
+                  type="button"
+                  onClick={onToggleAutoTranslate}
+                  className="w-full flex items-center justify-between gap-3 text-start"
+                >
+                  <span className="text-xs font-medium text-gray-600 leading-snug">
+                    {t.autoTranslateDishes}
+                  </span>
+                  <span
+                    className={`w-9 h-5 rounded-full transition-colors shrink-0 inline-flex items-center p-0.5 ${autoTranslate ? 'bg-accent justify-end' : 'bg-gray-300 justify-start'
+                      }`}
+                  >
+                    <span className="w-4 h-4 rounded-full bg-white shadow" />
+                  </span>
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       )}
-    </div>
+    </>
   );
 }
 
@@ -361,8 +384,8 @@ function CallWaiterBtn({ tableNumber, roomNumber, t }: { tableNumber: string; ro
     <button onClick={call} disabled={busy}
       title={sent ? t.waiterNotified : t.callWaiter}
       className={`w-7 h-7 sm:w-auto sm:px-2.5 rounded-full flex items-center justify-center gap-1 text-[10px] font-bold shrink-0 transition-all ${sent
-          ? 'bg-emerald-500 text-white'
-          : 'bg-amber-50 border border-amber-200 text-amber-700 hover:bg-amber-100'
+        ? 'bg-emerald-500 text-white'
+        : 'bg-amber-50 border border-amber-200 text-amber-700 hover:bg-amber-100'
         }`}>
       {busy
         ? <FaSpinner className="animate-spin text-[11px]" />
@@ -588,8 +611,8 @@ function ItemModal({ item, inCart, existingNotes, liked, onToggleLike, onAddWith
                     type="button"
                     onClick={() => setSelectedVariantId(v.id)}
                     className={`px-3 py-2.5 rounded-xl border text-start transition-all ${selectedVariantId === v.id
-                        ? 'border-accent bg-accent/10 text-gray-900 shadow-sm'
-                        : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300'
+                      ? 'border-accent bg-accent/10 text-gray-900 shadow-sm'
+                      : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300'
                       }`}
                   >
                     <p className="text-xs font-bold">{tr(v.label)}</p>
@@ -624,8 +647,8 @@ function ItemModal({ item, inCart, existingNotes, liked, onToggleLike, onAddWith
                             type="button"
                             onClick={() => toggleMod(g, m.id)}
                             className={`px-3 py-1.5 rounded-xl text-xs font-medium border transition-all ${picked
-                                ? 'bg-gray-900 text-white border-gray-900 shadow-sm'
-                                : 'bg-white text-gray-700 border-gray-200 hover:border-gray-300'
+                              ? 'bg-gray-900 text-white border-gray-900 shadow-sm'
+                              : 'bg-white text-gray-700 border-gray-200 hover:border-gray-300'
                               }`}
                           >
                             {tr(m.name)} {delta > 0 ? `(+$${delta.toFixed(2)})` : ''}
@@ -914,6 +937,7 @@ export default function DigitalMenu() {
   const [showPromos, setShowPromos] = useState(false);
 
   // Sync dynamic backend menu strings into cached translations when language != 'en'
+  // Prioritizes visible category & headers first and streams batches live as they complete.
   useEffect(() => {
     if (lang === 'en' || !autoTranslate || categories.length === 0) {
       setTranslating(false);
@@ -921,60 +945,73 @@ export default function DigitalMenu() {
     }
 
     const texts: string[] = [];
+    const pushItemTexts = (item: ApiMenuItem) => {
+      texts.push(item.name);
+      if (item.description) texts.push(item.description);
+      if (item.price_rule_label) texts.push(item.price_rule_label);
+      for (const a of item.allergens_list ?? []) texts.push(a);
+      for (const v of item.variants ?? []) texts.push(v.label);
+      for (const mg of item.modifier_groups ?? []) {
+        texts.push(mg.name);
+        for (const m of mg.modifiers) texts.push(m.name);
+      }
+    };
+
+    // Priority 1: Header/tabs/status + active category items (or first category)
     if (activeSchedule?.menu_name) texts.push(activeSchedule.menu_name);
-    for (const nm of namedMenus) texts.push(nm.name);
+    for (const cat of categories) {
+      texts.push(cat.name);
+      if (cat.description) texts.push(cat.description);
+    }
     for (const p of promotions) texts.push(p.name);
+    for (const nm of namedMenus) texts.push(nm.name);
+
+    const priorityCat = activeCategory !== null
+      ? categories.find(c => c.id === activeCategory)
+      : categories[0];
+    if (priorityCat) {
+      for (const item of priorityCat.items) pushItemTexts(item);
+    }
+
+    // Priority 2: Combos & remaining categories
     for (const c of combos) {
       texts.push(c.name);
       for (const cp of c.components) texts.push(cp.item_name);
     }
     for (const cat of categories) {
-      texts.push(cat.name);
-      if (cat.description) texts.push(cat.description);
-      for (const item of cat.items) {
-        texts.push(item.name);
-        if (item.description) texts.push(item.description);
-        if (item.price_rule_label) texts.push(item.price_rule_label);
-        for (const a of item.allergens_list ?? []) texts.push(a);
-        for (const v of item.variants ?? []) texts.push(v.label);
-        for (const mg of item.modifier_groups ?? []) {
-          texts.push(mg.name);
-          for (const m of mg.modifiers) texts.push(m.name);
-        }
-      }
+      if (priorityCat && cat.id === priorityCat.id) continue;
+      for (const item of cat.items) pushItemTexts(item);
     }
 
     const controller = new AbortController();
     setTranslating(true);
-    translateMissingTexts(texts, lang, txCacheRef.current, controller.signal)
-      .then(newEntries => {
+    translateMissingTexts(texts, lang, txCacheRef.current, {
+      signal: controller.signal,
+      onBatch: batchEntries => {
         if (controller.signal.aborted) return;
-        const keys = Object.keys(newEntries);
-        if (keys.length > 0) {
-          setTxCache(prev => {
-            const next = {
-              ...prev,
-              [lang]: { ...(prev[lang] ?? {}), ...newEntries },
-            };
-            saveTxCache(next);
-            return next;
-          });
-        }
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setTranslating(false);
-      });
+        setTxCache(prev => {
+          const next = {
+            ...prev,
+            [lang]: { ...(prev[lang] ?? {}), ...batchEntries },
+          };
+          saveTxCache(next);
+          return next;
+        });
+      },
+    }).finally(() => {
+      if (!controller.signal.aborted) setTranslating(false);
+    });
 
     return () => controller.abort();
-  }, [lang, autoTranslate, categories, combos, promotions, namedMenus, activeSchedule]);
+  }, [lang, autoTranslate, activeCategory, categories, combos, promotions, namedMenus, activeSchedule]);
 
   useEffect(() => {
     api.fetchHotelSettings()
       .then(hs => setHotelInfo({
-        name:  hs.hotel_name || 'Bloom Addis Hotel',
+        name: hs.hotel_name || 'Bloom Addis Hotel',
         phone: hs.phone || '+251 11 123 4567',
       }))
-      .catch(() => {});
+      .catch(() => { });
   }, []);
 
   const closeInfo = () => {
@@ -1117,11 +1154,11 @@ export default function DigitalMenu() {
   const searchQ = search.trim().toLowerCase();
   const baseItems = searchQ
     ? allItems.filter(i =>
-        i.name.toLowerCase().includes(searchQ) ||
-        (i.description ?? '').toLowerCase().includes(searchQ) ||
-        tr(i.name).toLowerCase().includes(searchQ) ||
-        tr(i.description).toLowerCase().includes(searchQ)
-      )
+      i.name.toLowerCase().includes(searchQ) ||
+      (i.description ?? '').toLowerCase().includes(searchQ) ||
+      tr(i.name).toLowerCase().includes(searchQ) ||
+      tr(i.description).toLowerCase().includes(searchQ)
+    )
     : activeCategory !== null
       ? (categories.find(c => c.id === activeCategory)?.items ?? [])
       : allItems;
@@ -1222,6 +1259,45 @@ export default function DigitalMenu() {
 
       {/* ── Content ── */}
       <div className="max-w-2xl mx-auto px-4">
+        {/* 1-Tap Quick Language Strip (always accessible on menu face, zero popup) */}
+        {!search && (
+          <div
+            style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+            className="flex items-center gap-1.5 pt-2 pb-0.5 overflow-x-auto scrollbar-hide"
+            aria-label={t.selectLanguage}
+          >
+            <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-gray-400 shrink-0 pe-0.5">
+              <FaGlobe className="text-accent text-[11px]" />
+            </span>
+            {MENU_LANGUAGES.map(item => {
+              const active = item.code === lang;
+              return (
+                <button
+                  key={item.code}
+                  type="button"
+                  onClick={() => handleSelectLang(item.code)}
+                  className={`shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all border ${active
+                    ? 'text-white border-transparent shadow-sm'
+                    : 'bg-white text-gray-600 border-gray-200 hover:border-amber-300 hover:text-gray-900'
+                    }`}
+                  style={active ? { background: 'linear-gradient(135deg,#c9a84c,#e8c060)' } : {}}
+                >
+                  <span
+                    className={`w-4 h-4 rounded-full text-[9px] font-bold inline-flex items-center justify-center leading-none ${active
+                      ? 'bg-white/25 text-white'
+                      : 'bg-gray-100 text-gray-500'
+                      }`}
+                  >
+                    {item.scriptBadge}
+                  </span>
+                  <span>{item.nativeName}</span>
+                  {active && translating && <FaSpinner className="animate-spin text-[9px] ms-0.5" />}
+                </button>
+              );
+            })}
+          </div>
+        )}
+
         {/* Sleek 1-Line Kitchen Status + Schedule + Offers Strip */}
         {!search && (
           <div className="mt-1.5 rounded-xl px-3 py-1.5 text-white shadow-sm"
@@ -1288,8 +1364,8 @@ export default function DigitalMenu() {
               key={f.key}
               onClick={() => setDietFilter(f.key as typeof dietFilter)}
               className={`shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all border ${dietFilter === f.key
-                  ? 'bg-gray-900 text-white border-gray-900 shadow-sm'
-                  : 'bg-white text-gray-600 border-gray-200 hover:border-gray-300'
+                ? 'bg-gray-900 text-white border-gray-900 shadow-sm'
+                : 'bg-white text-gray-600 border-gray-200 hover:border-gray-300'
                 }`}
             >
               {f.label}
