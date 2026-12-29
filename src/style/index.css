@@ -7,7 +7,6 @@
 
   html {
     @apply scroll-smooth scroll-pt-6;
-    scrollbar-gutter: stable;
   }
 
   html::-webkit-scrollbar        { width: 6px; }
@@ -348,7 +347,7 @@
 
 /* 48px minimum touch targets (WCAG 2.5.5) on interactive elements */
 @media (pointer: coarse) {
-  .btn, button:not(.digital-menu-compact button), [role="button"] {
+  .btn, button:not(.digital-menu-compact button):not(.hero-dock button), [role="button"] {
     min-height: 44px;
   }
 }

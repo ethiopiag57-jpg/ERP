@@ -129,7 +129,7 @@ export default function HeroSlider() {
   return (
     <section
       aria-label="Bloom Addis Hotel showcase"
-      className="relative flex flex-col justify-between min-h-[600px] lg:min-h-[680px] lg:h-[86vh] lg:max-h-[860px] overflow-hidden bg-[#0f0c09]"
+      className="relative flex flex-col justify-between min-h-[540px] sm:min-h-[600px] lg:min-h-[680px] lg:h-[84vh] lg:max-h-[840px] overflow-hidden bg-[#0f0c09]"
     >
       {/* ── Background Media Layer ───────────────────────────────────────── */}
       <div className="absolute inset-0 z-0 overflow-hidden">
@@ -200,20 +200,20 @@ export default function HeroSlider() {
       )}
 
       {/* ── Centered Editorial Showcase ─────────────────────────────────── */}
-      <div className="relative z-20 flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 sm:pt-28 pb-6 flex items-center justify-center text-center">
+      <div className="relative z-20 flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 sm:pt-28 pb-4 sm:pb-6 flex items-center justify-center text-center">
         <div className="w-full max-w-3xl">
 
           {/* 4-Star & Location Crest */}
           <div
-            className={`inline-flex items-center justify-center gap-3 mb-5 transition-all duration-700 ${
+            className={`inline-flex items-center justify-center gap-2 sm:gap-3 mb-3.5 sm:mb-5 transition-all duration-700 ${
               showVideoLayer || animate ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'
             }`}
           >
             <span className="hidden sm:block w-8 h-px bg-accent/60" />
-            <div className="flex items-center gap-1 text-accent text-[10px]">
+            <div className="flex items-center gap-1 text-accent text-[9px] sm:text-[10px]">
               {[1, 2, 3, 4].map(s => <FaStar key={s} />)}
             </div>
-            <span className="font-tertiary tracking-[4px] text-[10px] sm:text-[11px] uppercase text-white/90">
+            <span className="font-tertiary tracking-[3px] sm:tracking-[4px] text-[9px] sm:text-[11px] uppercase text-white/90">
               Bloom Addis · Bole Road
             </span>
             <span className="hidden sm:block w-8 h-px bg-accent/60" />
@@ -221,7 +221,7 @@ export default function HeroSlider() {
 
           {/* Monumental Display Headline */}
           <h1
-            className={`font-primary text-[34px] sm:text-5xl lg:text-[64px] leading-[1.08] tracking-[-0.01em] text-white mb-5 drop-shadow-sm transition-all duration-700 ${
+            className={`font-primary text-[32px] sm:text-5xl lg:text-[64px] leading-[1.08] tracking-[-0.01em] text-white mb-3.5 sm:mb-5 drop-shadow-sm transition-all duration-700 ${
               showVideoLayer || animate ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'
             }`}
             style={{ transitionDelay: '90ms' }}
@@ -231,7 +231,7 @@ export default function HeroSlider() {
 
           {/* Concise Editorial Subtitle */}
           <p
-            className={`font-secondary text-white/85 text-sm sm:text-base lg:text-[17px] leading-relaxed mb-8 max-w-2xl mx-auto transition-all duration-700 ${
+            className={`font-secondary text-white/85 text-[13px] sm:text-base lg:text-[17px] leading-relaxed mb-6 sm:mb-8 max-w-xl sm:max-w-2xl mx-auto transition-all duration-700 ${
               showVideoLayer || animate ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'
             }`}
             style={{ transitionDelay: '160ms' }}
@@ -241,7 +241,7 @@ export default function HeroSlider() {
 
           {/* Clean Dual CTA Row */}
           <div
-            className={`flex flex-wrap items-center justify-center gap-3.5 transition-all duration-700 ${
+            className={`flex flex-wrap items-center justify-center gap-2.5 sm:gap-3.5 transition-all duration-700 ${
               showVideoLayer || animate ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'
             }`}
             style={{ transitionDelay: '230ms' }}
@@ -249,17 +249,17 @@ export default function HeroSlider() {
             <button
               type="button"
               onClick={() => navigate('/rooms')}
-              className="group inline-flex items-center justify-center gap-2.5 bg-accent hover:bg-accent-hover text-white font-tertiary uppercase tracking-[2.5px] text-[11px] px-8 py-4 rounded-full shadow-2xl shadow-black/40 transition-all duration-300"
+              className="group inline-flex items-center justify-center gap-2 bg-accent hover:bg-accent-hover text-white font-tertiary uppercase tracking-[2px] sm:tracking-[2.5px] text-[10px] sm:text-[11px] px-5 sm:px-8 py-3 sm:py-4 rounded-full shadow-2xl shadow-black/40 transition-all duration-300"
             >
               <span>{activeSlide.btnNext}</span>
-              <FaArrowRight className="text-[10px] group-hover:translate-x-1 transition-transform" />
+              <FaArrowRight className="text-[9px] sm:text-[10px] group-hover:translate-x-1 transition-transform" />
             </button>
 
             <Link
               to="/contact"
-              className="inline-flex items-center justify-center bg-white/10 hover:bg-white hover:text-primary backdrop-blur-md border border-white/30 text-white font-tertiary uppercase tracking-[2.5px] text-[11px] px-7 py-4 rounded-full transition-all duration-300"
+              className="inline-flex items-center justify-center bg-white/10 hover:bg-white hover:text-primary backdrop-blur-md border border-white/30 text-white font-tertiary uppercase tracking-[2px] sm:tracking-[2.5px] text-[10px] sm:text-[11px] px-5 sm:px-7 py-3 sm:py-4 rounded-full transition-all duration-300"
             >
-              Concierge &amp; Contact
+              Concierge
             </Link>
           </div>
 
@@ -270,13 +270,13 @@ export default function HeroSlider() {
         </div>
       </div>
 
-      {/* ── Sleek Bottom Bar (Sits cleanly above BookForm) ──────────────── */}
-      <div className="relative z-20 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-6 lg:pb-14">
-        <div className="flex flex-wrap items-center justify-center sm:justify-between gap-2.5 sm:gap-3">
+      {/* ── Sleek Single-Row Bottom Bar (Sits cleanly above BookForm) ────── */}
+      <div className="hero-dock relative z-20 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-5 lg:pb-14">
+        <div className="flex items-center justify-between gap-2">
 
-          {/* Left: Numbered Scene Selectors + Video Ready Cue */}
+          {/* Left: Compact Scene Selectors + Video Ready Cue */}
           <div className="flex items-center gap-2">
-            <div className="flex items-center gap-1.5 bg-black/40 backdrop-blur-md border border-white/15 rounded-full p-1">
+            <div className="flex items-center gap-0.5 sm:gap-1 bg-black/45 backdrop-blur-md border border-white/15 rounded-full p-0.5 sm:p-1">
               {sliderData.map((slide, idx) => {
                 const isSelected = !showVideoLayer && active === idx;
                 return (
@@ -285,7 +285,7 @@ export default function HeroSlider() {
                     type="button"
                     onClick={() => selectSlide(idx)}
                     aria-label={`View scene ${idx + 1}: ${slide.title}`}
-                    className={`px-3 py-1.5 rounded-full font-tertiary text-[10px] tracking-[2px] transition-colors ${
+                    className={`px-2 sm:px-3 py-1 sm:py-1.5 rounded-full font-tertiary text-[9px] sm:text-[10px] tracking-[1.5px] sm:tracking-[2px] transition-colors ${
                       isSelected
                         ? 'bg-accent text-white'
                         : 'text-white/65 hover:text-white'
@@ -298,7 +298,7 @@ export default function HeroSlider() {
             </div>
 
             {!videoReady && (
-              <span className="hidden sm:inline-flex items-center gap-1.5 bg-black/40 backdrop-blur-md border border-white/10 rounded-full px-3 py-1.5 font-tertiary uppercase tracking-[2px] text-[9px] text-white/60">
+              <span className="hidden md:inline-flex items-center gap-1.5 bg-black/40 backdrop-blur-md border border-white/10 rounded-full px-3 py-1.5 font-tertiary uppercase tracking-[2px] text-[9px] text-white/60">
                 <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
                 Preparing Video…
               </span>
@@ -306,68 +306,68 @@ export default function HeroSlider() {
           </div>
 
           {/* Right: Photos / Video Switcher + Playback / Arrows */}
-          <div className="flex items-center gap-2">
-            <div className="flex items-center bg-black/45 backdrop-blur-md border border-white/15 rounded-full p-1">
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            <div className="flex items-center bg-black/45 backdrop-blur-md border border-white/15 rounded-full p-0.5 sm:p-1">
               <button
                 type="button"
                 onClick={choosePhotoMode}
                 aria-label="Hero photo slider background"
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] font-tertiary uppercase tracking-[2px] transition-colors ${
+                className={`flex items-center gap-1 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full text-[9px] sm:text-[10px] font-tertiary uppercase tracking-[1.5px] sm:tracking-[2px] transition-colors ${
                   heroMode === 'slides' ? 'bg-accent text-white' : 'text-white/70 hover:text-white'
                 }`}
               >
-                <FaImages className="text-[10px]" />
+                <FaImages className="text-[9px] sm:text-[10px]" />
                 <span>Photos</span>
               </button>
               <button
                 type="button"
                 onClick={chooseVideoMode}
                 aria-label="Hero cinema video background"
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] font-tertiary uppercase tracking-[2px] transition-colors ${
+                className={`flex items-center gap-1 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full text-[9px] sm:text-[10px] font-tertiary uppercase tracking-[1.5px] sm:tracking-[2px] transition-colors ${
                   heroMode === 'video' ? 'bg-accent text-white' : 'text-white/70 hover:text-white'
                 }`}
               >
-                <FaFilm className="text-[10px]" />
-                <span>{videoReady ? 'Video' : 'Video…'}</span>
+                <FaFilm className="text-[9px] sm:text-[10px]" />
+                <span>{videoReady ? 'Video' : 'Video'}</span>
               </button>
             </div>
 
             {showVideoLayer ? (
-              <div className="flex items-center bg-black/45 backdrop-blur-md border border-white/15 rounded-full p-1 gap-1">
+              <div className="flex items-center bg-black/45 backdrop-blur-md border border-white/15 rounded-full p-0.5 sm:p-1 gap-0.5 sm:gap-1">
                 <button
                   type="button"
                   onClick={togglePlay}
                   aria-label={playing ? 'Pause hero video' : 'Play hero video'}
-                  className="w-8 h-8 rounded-full flex items-center justify-center text-white/80 hover:bg-accent hover:text-white transition-colors"
+                  className="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-white/80 hover:bg-accent hover:text-white transition-colors"
                 >
-                  {playing ? <FaPause className="text-[10px]" /> : <FaPlay className="text-[10px]" />}
+                  {playing ? <FaPause className="text-[9px] sm:text-[10px]" /> : <FaPlay className="text-[9px] sm:text-[10px]" />}
                 </button>
                 <button
                   type="button"
                   onClick={toggleMute}
                   aria-label={muted ? 'Unmute hero video' : 'Mute hero video'}
-                  className="w-8 h-8 rounded-full flex items-center justify-center text-white/80 hover:bg-accent hover:text-white transition-colors"
+                  className="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-white/80 hover:bg-accent hover:text-white transition-colors"
                 >
-                  {muted ? <FaVolumeMute className="text-xs" /> : <FaVolumeUp className="text-xs" />}
+                  {muted ? <FaVolumeMute className="text-[11px] sm:text-xs" /> : <FaVolumeUp className="text-[11px] sm:text-xs" />}
                 </button>
               </div>
             ) : (
-              <div className="flex items-center bg-black/45 backdrop-blur-md border border-white/15 rounded-full p-1 gap-1">
+              <div className="flex items-center bg-black/45 backdrop-blur-md border border-white/15 rounded-full p-0.5 sm:p-1 gap-0.5 sm:gap-1">
                 <button
                   type="button"
                   onClick={() => swiperRef.current?.slidePrev()}
                   aria-label="Previous slide"
-                  className="w-8 h-8 rounded-full flex items-center justify-center text-white/80 hover:bg-accent hover:text-white transition-colors"
+                  className="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-white/80 hover:bg-accent hover:text-white transition-colors"
                 >
-                  <FaChevronLeft className="text-[10px]" />
+                  <FaChevronLeft className="text-[9px] sm:text-[10px]" />
                 </button>
                 <button
                   type="button"
                   onClick={() => swiperRef.current?.slideNext()}
                   aria-label="Next slide"
-                  className="w-8 h-8 rounded-full flex items-center justify-center text-white/80 hover:bg-accent hover:text-white transition-colors"
+                  className="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-white/80 hover:bg-accent hover:text-white transition-colors"
                 >
-                  <FaChevronRight className="text-[10px]" />
+                  <FaChevronRight className="text-[9px] sm:text-[10px]" />
                 </button>
               </div>
             )}

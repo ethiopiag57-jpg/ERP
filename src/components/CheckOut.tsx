@@ -65,7 +65,7 @@ export default function CheckOut({
     <div ref={wrapperRef} className="relative flex items-center h-full w-full min-w-0">
       {/* Calendar icon — opens the picker */}
       <div
-        className="absolute right-2 z-10 cursor-pointer"
+        className="absolute right-1 top-1/2 -translate-y-1/2 z-10 cursor-pointer"
         onMouseDown={(e) => { e.preventDefault(); e.stopPropagation(); openCalendar(); }}
         role="button" tabIndex={0} aria-label="Open check-out calendar"
         onKeyDown={(e) => e.key === "Enter" && openCalendar()}

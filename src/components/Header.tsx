@@ -98,10 +98,10 @@ export default function Header() {
               ${isSolid ? 'border-accent/40' : 'border-white/50'}`}>
               <img src={LogoPhoto} alt="Bloom Addis Hotel" className="w-full h-full object-cover" loading="eager" />
             </div>
-            <div className="leading-tight hidden sm:block">
-              <p className={`font-primary text-[15px] tracking-wide transition-colors duration-300
+            <div className="leading-tight">
+              <p className={`font-primary text-sm sm:text-[15px] tracking-wide transition-colors duration-300
                 ${isSolid ? 'text-primary' : 'text-white'}`}>Bloom Addis</p>
-              <p className={`font-tertiary uppercase tracking-[3px] text-[8px] transition-colors duration-300
+              <p className={`font-tertiary uppercase tracking-[2.5px] sm:tracking-[3px] text-[7px] sm:text-[8px] transition-colors duration-300
                 ${isSolid ? 'text-accent' : 'text-white/70'}`}>Hotel · Addis Ababa</p>
             </div>
           </Link>

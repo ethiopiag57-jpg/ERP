@@ -67,25 +67,25 @@ export default function BookForm() {
 
           {/* Row 1 — dates */}
           <div className="grid grid-cols-2 divide-x divide-gray-100 border-b border-gray-100">
-            <MobileCell><CheckIn /></MobileCell>
-            <MobileCell><CheckOut /></MobileCell>
+            <MobileCell label="Check In"><CheckIn /></MobileCell>
+            <MobileCell label="Check Out"><CheckOut /></MobileCell>
           </div>
 
           {/* Row 2 — guests + CTA */}
-          <div className="grid grid-cols-3 divide-x divide-gray-100">
-            <MobileCell><AdultsDropdown /></MobileCell>
-            <MobileCell><KidsDropdown /></MobileCell>
+          <div className="grid grid-cols-3 divide-x divide-gray-100 items-stretch">
+            <MobileCell label="Adults"><AdultsDropdown /></MobileCell>
+            <MobileCell label="Children"><KidsDropdown /></MobileCell>
             <button
               type="submit"
               className="
-                h-[44px] rounded-br-2xl
+                min-h-[54px] rounded-br-2xl
                 bg-accent hover:bg-accent-hover active:scale-[0.97]
-                text-white font-tertiary uppercase tracking-[2px] text-[10px]
+                text-white font-tertiary uppercase tracking-[2px] text-[11px] font-semibold
                 transition-all duration-300
                 flex items-center justify-center
               "
             >
-              Check
+              Check Now
             </button>
           </div>
 
@@ -145,26 +145,31 @@ function DesktopField({
   );
 }
 
-/* ── Mobile cell ── simple 44px container ── */
-function MobileCell({ children }: { children: React.ReactNode }) {
+/* ── Mobile cell ── labeled stacked layout ── */
+function MobileCell({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="
-      h-[44px] flex items-center
-      [&_input]:bg-transparent
-      [&_input]:text-[12px] [&_input]:text-gray-700
-      [&_input]:placeholder:text-gray-400
-      [&_input]:font-tertiary
-      [&_input]:w-full [&_input]:h-full
-      [&_input]:px-3
-      [&_input]:outline-none [&_input]:border-0 [&_input]:ring-0
-      [&_.react-datepicker-wrapper]:px-0
-      [&_.dropdown-trigger]:px-2.5
-      [&_.dropdown-trigger]:text-xs
-      [&_.dropdown-trigger]:w-full
-      [&_.dropdown-trigger]:h-full
-      [&_.dropdown-trigger]:min-h-0
-    ">
-      {children}
+    <div className="flex flex-col justify-center px-3 py-2 min-h-[54px]">
+      <span className="font-tertiary uppercase tracking-[2px] text-[8px] text-gray-400 leading-none mb-1">
+        {label}
+      </span>
+      <div className="
+        h-[26px] flex items-center
+        [&_input]:bg-transparent
+        [&_input]:text-[12px] [&_input]:text-gray-800 [&_input]:font-medium
+        [&_input]:placeholder:text-gray-400
+        [&_input]:font-tertiary
+        [&_input]:w-full [&_input]:h-full
+        [&_input]:px-0
+        [&_input]:outline-none [&_input]:border-0 [&_input]:ring-0
+        [&_.react-datepicker-wrapper]:px-0 [&_.react-datepicker-wrapper]:w-full
+        [&_.dropdown-trigger]:px-0
+        [&_.dropdown-trigger]:text-[12px]
+        [&_.dropdown-trigger]:w-full
+        [&_.dropdown-trigger]:h-full
+        [&_.dropdown-trigger]:min-h-0
+      ">
+        {children}
+      </div>
     </div>
   );
 }
