@@ -88,8 +88,8 @@ export default function Header() {
     <>
       {/* ════════════════════════════════ HEADER BAR ════════════════════════════════ */}
       <header className={`fixed z-50 w-full transition-all duration-300
-        ${isSolid ? 'bg-white shadow-md' : 'bg-transparent'}`}>
-        <div className="container mx-auto max-w-7xl px-4 h-[68px] flex items-center justify-between gap-4">
+        ${isSolid ? 'bg-white/95 backdrop-blur-md shadow-md border-b border-gray-100' : 'bg-gradient-to-b from-black/75 via-black/35 to-transparent'}`}>
+        <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-[68px] flex items-center justify-between gap-4">
 
           {/* ── Logo ── */}
           <Link to="/" onClick={resetRoomFilterData}
@@ -212,15 +212,15 @@ export default function Header() {
               <>
                 <Link to="/guest/login"
                   className={`flex items-center gap-2 font-tertiary uppercase tracking-[2px] text-[11px]
-                    px-4 py-2.5 border transition-all rounded-sm
+                    px-4 py-2 border transition-all rounded-full
                     ${isSolid
-                      ? 'border-primary text-primary hover:bg-primary hover:text-white'
-                      : 'border-white/50 text-white hover:bg-white/10'}`}>
+                      ? 'border-gray-300 text-primary hover:border-primary hover:bg-primary hover:text-white'
+                      : 'border-white/40 text-white hover:bg-white/15'}`}>
                   <FaUser className="text-[10px]" /> Sign In
                 </Link>
                 <Link to="/rooms"
                   className="flex items-center gap-2 font-tertiary uppercase tracking-[2px] text-[11px]
-                    px-4 py-2.5 bg-accent text-white hover:bg-accent-hover transition-colors rounded-sm">
+                    px-5 py-2.5 bg-accent text-white hover:bg-accent-hover transition-colors rounded-full shadow-lg shadow-black/20">
                   Book Now <FaArrowRight className="text-[9px]" />
                 </Link>
               </>

@@ -18,8 +18,8 @@ export default function WhyChooseUs() {
   const ref = useReveal<HTMLElement>();
 
   return (
-    <section ref={ref} className="py-28 bg-white">
-      <div className="container mx-auto max-w-7xl px-4 lg:px-0">
+    <section ref={ref} className="py-16 sm:py-20 lg:py-24 bg-white">
+      <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid lg:grid-cols-2 gap-16 items-center">
 
           <div className="reveal-left">
@@ -40,12 +40,12 @@ export default function WhyChooseUs() {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {reasons.map(({ icon: Icon, title, desc }, i) => (
               <div key={title}
-                className={`reveal ${STAGGER[i]} p-6 border border-[#ede8e0]
-                  hover:border-accent/40 hover:shadow-lg transition-all duration-300 group`}>
-                <div className="w-10 h-10 bg-accent/8 flex items-center justify-center mb-4
+                className={`reveal ${STAGGER[i]} p-6 rounded-2xl border border-[#ede8e0] bg-[#faf7f2]/50
+                  hover:bg-white hover:border-accent/40 hover:shadow-lg transition-all duration-300 group`}>
+                <div className="w-10 h-10 rounded-xl bg-accent/10 flex items-center justify-center mb-4
                   group-hover:bg-accent transition-colors duration-300">
                   <Icon className="text-accent text-base group-hover:text-white transition-colors" />
                 </div>

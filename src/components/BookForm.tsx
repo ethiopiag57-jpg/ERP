@@ -20,9 +20,10 @@ export default function BookForm() {
     <form onSubmit={onSubmit} className="w-full bookform-dark">
       <div className="
         bg-white
-        lg:bg-[#0f0c09]/95 lg:backdrop-blur-sm
-        border-0 lg:border lg:border-white/[0.07]
-        shadow-lg lg:shadow-2xl
+        lg:bg-[#0f0c09]/95 lg:backdrop-blur-xl
+        border border-[#ede8e0] lg:border-accent/25
+        rounded-2xl overflow-hidden
+        shadow-xl lg:shadow-2xl
       ">
 
         {/* ── Desktop row ─────────────────────────────────────────── */}

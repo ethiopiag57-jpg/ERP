@@ -21,8 +21,8 @@ export default function Room({ room }: RoomProps) {
   const unavailable = isAvailable === false;
 
   return (
-    <article className={`group relative bg-white overflow-hidden flex flex-col
-      border border-gray-100 hover:border-accent/30
+    <article className={`group relative bg-white rounded-2xl overflow-hidden flex flex-col
+      border border-[#ede8e0] hover:border-accent/40
       shadow-sm hover:shadow-xl
       transition-all duration-300
       ${unavailable ? 'opacity-70' : ''}`}>
@@ -41,12 +41,12 @@ export default function Room({ room }: RoomProps) {
         />
 
         {/* Gradient overlay */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
 
-        {/* Top-left stats */}
+        {/* Top-left stats pill */}
         <div className="absolute top-4 left-4 flex items-center gap-2.5
-          bg-black/55 backdrop-blur-sm border border-white/15
-          px-3 py-1.5 text-white">
+          bg-black/55 backdrop-blur-md border border-white/15 rounded-full
+          px-3.5 py-1.5 text-white">
           <BsArrowsFullscreen className="text-accent text-[9px]" />
           <span className="font-tertiary text-[10px] tracking-[1px]">{size} m²</span>
           <span className="w-px h-3 bg-white/20" />
@@ -55,10 +55,10 @@ export default function Room({ room }: RoomProps) {
         </div>
 
         {/* Price badge — top right */}
-        <div className={`absolute top-4 right-4 px-4 py-2.5 shadow-xl
+        <div className={`absolute top-4 right-4 px-3.5 py-2 rounded-xl shadow-xl backdrop-blur-md border
           transition-transform duration-300 group-hover:-translate-y-0.5
-          ${unavailable ? 'bg-gray-600' : 'bg-accent'}`}>
-          <p className="font-primary text-white text-xl leading-none">${price}</p>
+          ${unavailable ? 'bg-gray-700/90 border-white/10' : 'bg-[#0f0c09]/85 border-accent/40'}`}>
+          <p className="font-primary text-accent text-xl leading-none">${price}</p>
           <p className="font-tertiary text-white/70 text-[8px] uppercase tracking-[2px] mt-0.5">per night</p>
         </div>
 
@@ -93,19 +93,12 @@ export default function Room({ room }: RoomProps) {
         {/* Unavailable overlay */}
         {unavailable && (
           <div className="absolute inset-0 bg-black/55 flex items-center justify-center">
-            <div className="bg-white/95 px-5 py-2.5 flex items-center gap-2 shadow-xl">
+            <div className="bg-white/95 px-5 py-2.5 rounded-full flex items-center gap-2 shadow-xl">
               <FaBan className="text-red-500 text-xs" />
               <span className="font-tertiary text-[10px] uppercase tracking-[3px] text-gray-700">Unavailable</span>
             </div>
           </div>
         )}
-
-        {/* Gold corner ribbon */}
-        <div className="absolute top-0 left-0 w-0 h-0
-          border-t-[40px] border-t-accent/70 border-r-[40px] border-r-transparent" />
-        <div className="absolute top-1.5 left-1 flex flex-col gap-px">
-          {[...Array(4)].map((_, i) => <FaStar key={i} className="text-white/80 text-[5px]" />)}
-        </div>
       </div>
 
       {/* ── Content ─────────────────────────────────────────────────── */}
@@ -151,8 +144,8 @@ export default function Room({ room }: RoomProps) {
         {/* Buttons */}
         <div className="flex gap-2.5">
           <Link to={`/room/${id}`}
-            className="flex items-center justify-center gap-2 px-4 py-3
-              border border-gray-200 text-gray-500
+            className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl
+              border border-[#e5dfd6] text-gray-600
               font-tertiary uppercase tracking-[2px] text-[10px]
               hover:border-accent hover:text-accent hover:bg-accent/5
               transition-all duration-200">
@@ -161,13 +154,13 @@ export default function Room({ room }: RoomProps) {
           </Link>
 
           {unavailable ? (
-            <div className="flex-1 flex items-center justify-center gap-2 py-3
+            <div className="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl
               bg-gray-100 text-gray-400 font-tertiary uppercase tracking-[2px] text-[10px] cursor-not-allowed">
               <FaBan className="text-[9px]" /> Unavailable
             </div>
           ) : (
             <Link to={`/book/${id}`}
-              className="flex-1 flex items-center justify-center gap-2 py-3
+              className="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl
                 bg-accent text-white font-tertiary uppercase tracking-[2px] text-[10px]
                 hover:bg-accent-hover transition-colors duration-200
                 group/book relative overflow-hidden">

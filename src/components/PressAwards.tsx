@@ -31,13 +31,15 @@ const FALLBACK_PRESS: ApiPressAward[] = [
 
 const STAGGER = ['stagger-1','stagger-2','stagger-3','stagger-4','stagger-5','stagger-6'];
 
+const API_BASE = import.meta.env.VITE_API_BASE_URL ?? '/api/v1';
+
 export default function PressAwards() {
   const ref = useReveal<HTMLElement>();
   const [items,   setItems]   = useState<ApiPressAward[]>([]);
   const [apiOk,   setApiOk]   = useState(false);
 
   useEffect(() => {
-    fetch('/api/v1/config/press-awards/')
+    fetch(`${API_BASE}/config/press-awards/`)
       .then(r => r.ok ? r.json() : null)
       .then((data: ApiPressAward[] | { results?: ApiPressAward[] } | null) => {
         if (!data) return;
@@ -55,8 +57,8 @@ export default function PressAwards() {
   const press  = apiOk && dbPress.length  > 0 ? dbPress  : FALLBACK_PRESS;
 
   return (
-    <section ref={ref} className="py-28 bg-white">
-      <div className="container mx-auto max-w-7xl px-4 lg:px-0">
+    <section ref={ref} className="py-16 sm:py-20 lg:py-24 bg-[#faf7f2]">
+      <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
 
         <div className="reveal text-center mb-14">
           <span className="section-label">Recognition</span>
@@ -74,9 +76,9 @@ export default function PressAwards() {
               const Icon = ICON_MAP[icon] ?? FaAward;
               return (
                 <div key={title + year + i}
-                  className={`reveal ${STAGGER[i % STAGGER.length]} flex gap-5 p-6 border border-[#ede8e0]
+                  className={`reveal ${STAGGER[i % STAGGER.length]} flex gap-5 p-6 rounded-2xl bg-white border border-[#ede8e0]
                     hover:border-accent/40 hover:shadow-md transition-all duration-300 group`}>
-                  <div className={`w-12 h-12 border border-[#ede8e0] flex items-center justify-center shrink-0
+                  <div className={`w-12 h-12 rounded-xl border border-[#ede8e0] flex items-center justify-center shrink-0
                     group-hover:border-accent group-hover:bg-accent/5 transition-all ${color}`}>
                     <Icon className="text-xl group-hover:scale-110 transition-transform" />
                   </div>

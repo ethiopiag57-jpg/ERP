@@ -109,8 +109,8 @@ export default function LocationSection() {
   const ref = useReveal<HTMLElement>();
 
   return (
-    <section ref={ref} className="py-28 bg-[#faf8f5] overflow-hidden">
-      <div className="container mx-auto max-w-7xl px-4 lg:px-0">
+    <section ref={ref} className="py-16 sm:py-20 lg:py-24 bg-white overflow-hidden">
+      <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
 
         {/* Section header */}
         <div className="reveal text-center mb-14">
@@ -132,7 +132,7 @@ export default function LocationSection() {
           <div className="reveal-left">
 
             {/* ── Real Google Maps embed ── */}
-            <div className="relative shadow-2xl overflow-hidden" style={{ height: 420 }}>
+            <div className="relative rounded-2xl shadow-xl overflow-hidden border border-[#ede8e0]" style={{ height: 400 }}>
               <iframe
                 title="Bloom Addis Hotel Location — Bole Road, Addis Ababa"
                 src={MAPS_EMBED_URL}
@@ -149,7 +149,7 @@ export default function LocationSection() {
             </div>
 
             {/* ── Address card ── */}
-            <div className="bg-white shadow-lg border-l-4 border-accent p-5 mt-0 flex flex-col sm:flex-row sm:items-center gap-5">
+            <div className="bg-[#faf7f2] rounded-2xl shadow-sm border border-[#ede8e0] p-5 mt-4 flex flex-col sm:flex-row sm:items-center gap-5">
               <div className="flex items-start gap-3 flex-1">
                 <div className="w-10 h-10 bg-accent/10 flex items-center justify-center shrink-0 mt-0.5">
                   <FaMapMarkerAlt className="text-accent text-lg" />
@@ -218,9 +218,9 @@ export default function LocationSection() {
                   href={mapsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`reveal ${STAGGER[i]} flex items-center gap-4 bg-white px-5 py-4 shadow-sm
-                    hover:shadow-md transition-all duration-300 group border-l-2 border-transparent
-                    hover:border-accent cursor-pointer`}
+                  className={`reveal ${STAGGER[i]} flex items-center gap-4 bg-[#faf7f2]/70 hover:bg-white px-5 py-4 rounded-xl border border-[#ede8e0]
+                    hover:shadow-md transition-all duration-300 group
+                    hover:border-accent/40 cursor-pointer`}
                 >
                   {/* Icon */}
                   <div className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0
@@ -248,7 +248,7 @@ export default function LocationSection() {
             </div>
 
             {/* Bottom CTA */}
-            <div className="reveal mt-8 bg-primary p-6 flex items-center justify-between gap-4">
+            <div className="reveal mt-6 bg-primary rounded-2xl p-6 flex items-center justify-between gap-4">
               <div>
                 <p className="font-tertiary uppercase tracking-[4px] text-[10px] text-accent mb-1">Bloom Addis Hotel</p>
                 <p className="font-primary text-white text-lg leading-tight">Plan your journey</p>
@@ -258,7 +258,7 @@ export default function LocationSection() {
                 href={DIRECTIONS_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-2 bg-accent text-white font-tertiary uppercase tracking-[3px] text-xs px-6 py-3 hover:bg-accent-hover transition-colors whitespace-nowrap shrink-0"
+                className="flex items-center gap-2 bg-accent text-white font-tertiary uppercase tracking-[3px] text-xs px-6 py-3 rounded-full hover:bg-accent-hover transition-colors whitespace-nowrap shrink-0"
               >
                 Navigate <FaArrowRight className="text-[9px]" />
               </a>

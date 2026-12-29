@@ -84,8 +84,8 @@ export default function ExperienceSection() {
   };
 
   return (
-    <section ref={ref} className="py-28 bg-white overflow-hidden">
-      <div className="container mx-auto max-w-7xl px-4 lg:px-0">
+    <section ref={ref} className="py-16 sm:py-20 lg:py-24 bg-white overflow-hidden">
+      <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
 
         {/* Header */}
         <div className="reveal flex flex-col lg:flex-row lg:items-end justify-between mb-14 gap-6">
@@ -102,7 +102,7 @@ export default function ExperienceSection() {
         </div>
 
         {/* Large feature panels */}
-        <div className="reveal flex flex-col lg:flex-row h-auto lg:h-[560px] overflow-hidden shadow-xl">
+        <div className="reveal flex flex-col lg:flex-row h-auto lg:h-[520px] rounded-2xl overflow-hidden shadow-xl border border-[#ede8e0]">
           {EXPERIENCES.map((exp, i) => (
             <div
               key={exp.title}
@@ -142,14 +142,14 @@ export default function ExperienceSection() {
         </div>
 
         {/* Video CTA */}
-        <div className="reveal mt-10 flex flex-col sm:flex-row items-center justify-between gap-6 bg-[#faf8f5] border border-[#e8e0d4] p-8">
+        <div className="reveal mt-8 flex flex-col sm:flex-row items-center justify-between gap-6 bg-[#faf7f2] border border-[#e8e0d4] rounded-2xl p-6 sm:p-8">
           <div>
             <h3 className="font-primary text-2xl mb-1">See Bloom Addis in Action</h3>
             <p className="text-gray-500 text-sm">Take a virtual tour of our rooms, dining venues, and spa facilities.</p>
           </div>
           <button
             onClick={() => setShowVideo(true)}
-            className="flex items-center gap-3 bg-primary text-white font-tertiary uppercase tracking-[3px] text-xs px-7 py-4 hover:bg-accent transition-colors shrink-0 group"
+            className="flex items-center gap-3 bg-primary text-white font-tertiary uppercase tracking-[3px] text-xs px-7 py-4 rounded-full hover:bg-accent transition-colors shrink-0 group"
           >
             <div className="w-8 h-8 rounded-full border border-white/30 flex items-center justify-center group-hover:border-white transition-colors">
               <FaPlay className="text-[10px] ml-0.5" />

@@ -52,6 +52,8 @@ const GALLERY = [
 const STAGGER = ['stagger-1','stagger-2','stagger-3','stagger-4',
                  'stagger-5','stagger-1','stagger-2','stagger-3'];
 
+const API_BASE = import.meta.env.VITE_API_BASE_URL ?? '/api/v1';
+
 export default function InstagramFeed() {
   const ref = useReveal<HTMLElement>();
 
@@ -67,8 +69,8 @@ export default function InstagramFeed() {
 
   useEffect(() => {
     // Social links
-    fetch('/api/v1/config/hotel-settings/')
-      .then(r => r.json())
+    fetch(`${API_BASE}/config/hotel-settings/`)
+      .then(r => (r.ok ? r.json() : {}))
       .then((d: Partial<SocialLinks>) => {
         setLinks({
           instagram_url: d.instagram_url || '#',
@@ -82,16 +84,16 @@ export default function InstagramFeed() {
       .catch(() => {});
 
     // Live Instagram posts (proxied + cached by backend)
-    fetch('/api/v1/config/social-feed/posts/')
-      .then(r => r.json())
+    fetch(`${API_BASE}/config/social-feed/posts/`)
+      .then(r => (r.ok ? r.json() : {}))
       .then((data: { instagram?: LivePost[] }) => {
         setLivePosts(data.instagram ?? []);
       })
       .catch(() => {});
 
     // Admin-managed story posts
-    fetch('/api/v1/config/story-posts/')
-      .then(r => r.json())
+    fetch(`${API_BASE}/config/story-posts/`)
+      .then(r => (r.ok ? r.json() : []))
       .then((data: StoryPost[] | { results?: StoryPost[] }) => {
         setStoryPosts(Array.isArray(data) ? data : (data.results ?? []));
       })

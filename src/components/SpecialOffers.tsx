@@ -4,6 +4,8 @@ import { FaArrowRight, FaTag, FaSpinner } from 'react-icons/fa';
 import type { ApiPackage } from '../api';
 import { useReveal } from '../hooks/useReveal';
 
+const API_BASE = import.meta.env.VITE_API_BASE_URL ?? '/api/v1';
+
 export default function SpecialOffers() {
   const ref = useReveal<HTMLElement>();
   const [packages, setPackages] = useState<ApiPackage[]>([]);
@@ -12,8 +14,8 @@ export default function SpecialOffers() {
 
   useEffect(() => {
     // Use plain fetch so we bypass the JWT auth layer entirely — packages is public
-    fetch('/api/v1/packages/')
-      .then(r => r.json())
+    fetch(`${API_BASE}/packages/`)
+      .then(r => (r.ok ? r.json() : []))
       .then((data: ApiPackage[] | { results: ApiPackage[] }) => {
         const list: ApiPackage[] = Array.isArray(data) ? data : (data?.results ?? []);
         // Normalise image URLs through the Vite /media proxy
@@ -35,8 +37,8 @@ export default function SpecialOffers() {
   if (!loading && packages.length === 0 && !error) return null;
 
   return (
-    <section ref={ref} className="py-28 bg-[#faf8f5]">
-      <div className="container mx-auto max-w-7xl px-4 lg:px-0">
+    <section ref={ref} className="py-16 sm:py-20 lg:py-24 bg-[#faf7f2]">
+      <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
 
         {/* Section heading */}
         <div className="reveal text-center mb-14">
@@ -61,7 +63,7 @@ export default function SpecialOffers() {
             {packages.map((pkg, i) => (
               <div
                 key={pkg.id}
-                className="group relative flex flex-col overflow-hidden border border-[#ede8e0] shadow-lg bg-white hover:shadow-xl transition-shadow duration-300 animate-fade-up"
+                className="group relative flex flex-col rounded-2xl overflow-hidden border border-[#ede8e0] shadow-md bg-white hover:shadow-xl hover:border-accent/40 transition-all duration-300 animate-fade-up"
                 style={{ animationDelay: `${i * 120}ms`, animationFillMode: 'both' }}
               >
                 {/* Image */}

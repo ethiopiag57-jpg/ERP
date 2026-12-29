@@ -39,7 +39,7 @@ export default function Newsletter() {
       <div className="absolute bottom-0 right-0 w-80 h-80 opacity-10"
         style={{ backgroundImage: 'radial-gradient(white 1.5px, transparent 1.5px)', backgroundSize: '16px 16px' }} />
 
-      <div className="container mx-auto max-w-7xl px-4 lg:px-0 relative z-10">
+      <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="grid lg:grid-cols-2 items-center gap-10 reveal">
 
           {/* Text */}
@@ -66,19 +66,19 @@ export default function Newsletter() {
                 </div>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="space-y-0">
+              <form onSubmit={handleSubmit} className="rounded-2xl overflow-hidden border border-white/20 shadow-xl">
                 {/* Optional name field */}
-                <div className="flex items-center bg-white/10 border border-white/20 px-5 gap-3 mb-0 focus-within:bg-white/20 transition-colors">
+                <div className="flex items-center bg-white/10 px-5 gap-3 focus-within:bg-white/20 transition-colors border-b border-white/15">
                   <input
                     type="text"
                     value={name}
                     onChange={e => setName(e.target.value)}
                     placeholder="Your name (optional)"
-                    className="flex-1 bg-transparent text-white placeholder:text-white/30 font-tertiary text-sm py-3 outline-none border-b border-white/10"
+                    className="flex-1 bg-transparent text-white placeholder:text-white/40 font-tertiary text-sm py-3.5 outline-none"
                   />
                 </div>
                 <div className="flex flex-col sm:flex-row gap-0">
-                  <div className="flex-1 flex items-center bg-white/15 border border-white/20 border-t-0 sm:border-t px-5 gap-3 focus-within:bg-white/20 transition-colors">
+                  <div className="flex-1 flex items-center bg-white/15 px-5 gap-3 focus-within:bg-white/20 transition-colors">
                     <FaEnvelope className="text-white/40 text-sm shrink-0" />
                     <input
                       type="email"

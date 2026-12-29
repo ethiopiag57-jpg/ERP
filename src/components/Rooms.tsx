@@ -12,8 +12,8 @@ export default function Rooms() {
   const navigate = useNavigate();
 
   return (
-    <section className="py-20 sm:py-24 lg:py-28 bg-gradient-to-b from-white via-gray-50/30 to-white">
-      <div className="container mx-auto max-w-7xl px-4 lg:px-0">
+    <section className="py-16 sm:py-20 lg:py-24 bg-[#faf7f2]">
+      <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Enhanced Header */}
         <div className="text-center mb-16">
           {/* Decorative top element */}
@@ -59,7 +59,7 @@ export default function Rooms() {
         {/* Room Count Badge (when loaded) */}
         {!loading && rooms.length > 0 && (
           <div className="flex items-center justify-center mb-10">
-            <div className="backdrop-blur-sm bg-accent/5 border border-accent/20 px-6 py-2.5 inline-flex items-center gap-3">
+            <div className="backdrop-blur-sm bg-white border border-accent/25 rounded-full px-6 py-2 shadow-sm inline-flex items-center gap-3">
               <span className="font-primary text-2xl text-accent">{rooms.length}</span>
               <div className="w-px h-5 bg-accent/30" />
               <span className="font-tertiary text-[10px] uppercase tracking-[3px] text-gray-600">
@@ -107,11 +107,11 @@ export default function Rooms() {
             <button
               type="button"
               onClick={() => navigate('/rooms')}
-              className="group flex items-center gap-3 px-10 py-4 bg-accent text-white
-                font-tertiary uppercase tracking-[3px] text-[12px]
+              className="group flex items-center gap-3 px-10 py-4 rounded-full bg-accent text-white
+                font-tertiary uppercase tracking-[3px] text-[12px] shadow-lg shadow-accent/20
                 hover:bg-accent-hover transition-all duration-300"
             >
-              Check Now
+              View All Rooms
               <FaArrowRight className="text-[10px] group-hover:translate-x-1 transition-transform duration-200" />
             </button>
           </div>

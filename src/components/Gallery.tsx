@@ -182,6 +182,8 @@ function Lightbox({
   );
 }
 
+const API_BASE = import.meta.env.VITE_API_BASE_URL ?? '/api/v1';
+
 // ── Main Gallery ──────────────────────────────────────────────────────────────
 export default function Gallery() {
   const ref = useReveal<HTMLElement>();
@@ -192,7 +194,7 @@ export default function Gallery() {
 
   // Fetch story posts from the DB
   useEffect(() => {
-    fetch('/api/v1/config/story-posts/')
+    fetch(`${API_BASE}/config/story-posts/`)
       .then(r => r.ok ? r.json() : null)
       .then((data: StoryPost[] | { results?: StoryPost[] } | null) => {
         if (!data) return;
@@ -226,7 +228,7 @@ export default function Gallery() {
   const nextLb  = useCallback(() => setLbIndex(p => p !== null ? (p + 1) % filtered.length : 0),                  [filtered.length]);
 
   return (
-    <section ref={ref} className="py-28 bg-[#0f0c09] relative overflow-hidden">
+    <section ref={ref} className="py-16 sm:py-20 lg:py-24 bg-[#0f0c09] relative overflow-hidden">
 
       {/* ── Ambient glow orbs ──────────────────────────────────────────── */}
       <div className="absolute top-0 left-0 w-96 h-96 rounded-full bg-accent/5 blur-[120px] pointer-events-none" />
@@ -235,7 +237,7 @@ export default function Gallery() {
       <div className="absolute inset-0 opacity-[0.03] pointer-events-none"
         style={{ backgroundImage: 'radial-gradient(#c9a86c 1px, transparent 1px)', backgroundSize: '24px 24px' }} />
 
-      <div className="container mx-auto max-w-7xl px-4 lg:px-0 relative z-10">
+      <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
 
         {/* ── Section header ─────────────────────────────────────────────── */}
         <div className="reveal flex flex-col lg:flex-row lg:items-end justify-between mb-12 gap-6">

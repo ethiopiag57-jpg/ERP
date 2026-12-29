@@ -21,8 +21,8 @@ export default function FAQSection() {
   const ref = useReveal<HTMLElement>();
 
   return (
-    <section ref={ref} className="py-28 bg-[#faf8f5]">
-      <div className="container mx-auto max-w-7xl px-4 lg:px-0">
+    <section ref={ref} className="py-16 sm:py-20 lg:py-24 bg-white">
+      <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid lg:grid-cols-3 gap-16 items-start">
 
           {/* Left sticky header */}
@@ -35,7 +35,7 @@ export default function FAQSection() {
               Everything you need to know about staying at Bloom Addis Hotel. Cannot find your answer?
             </p>
             <Link to="/contact"
-              className="inline-flex items-center gap-2 bg-accent text-white font-tertiary uppercase tracking-[3px] text-xs px-6 py-3 hover:bg-accent-hover transition-colors">
+              className="inline-flex items-center gap-2 bg-accent text-white font-tertiary uppercase tracking-[3px] text-xs px-6 py-3 rounded-full hover:bg-accent-hover transition-colors">
               Ask a Question <FaArrowRight className="text-[9px]" />
             </Link>
 
@@ -57,8 +57,8 @@ export default function FAQSection() {
           <div className="reveal lg:col-span-2 space-y-2">
             {FAQS.map(({ q, a }, i) => (
               <div key={i}
-                className={`border transition-all duration-300
-                  ${open === i ? 'border-accent/40 shadow-sm bg-white' : 'border-[#ede8e0] bg-white hover:border-[#d4c4b0]'}`}>
+                className={`border rounded-2xl overflow-hidden transition-all duration-300
+                  ${open === i ? 'border-accent/40 shadow-sm bg-[#faf7f2]/60' : 'border-[#ede8e0] bg-white hover:border-[#d4c4b0]'}`}>
                 <button
                   onClick={() => setOpen(open === i ? null : i)}
                   className="w-full flex items-center justify-between px-6 py-5 text-left gap-4 group"

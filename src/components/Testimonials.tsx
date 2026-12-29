@@ -16,8 +16,8 @@ export default function Testimonials() {
   const ref = useReveal<HTMLElement>();
 
   return (
-    <section ref={ref} className="py-28 bg-[#faf8f5] overflow-hidden">
-      <div className="container mx-auto max-w-7xl px-4 lg:px-0">
+    <section ref={ref} className="py-16 sm:py-20 lg:py-24 bg-[#faf7f2] overflow-hidden">
+      <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
 
         <div className="reveal text-center mb-16">
           <span className="section-label">Guest Reviews</span>
@@ -35,8 +35,8 @@ export default function Testimonials() {
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
           {testimonials.map(({ name, role, initials, rating, quote }, i) => (
             <div key={name}
-              className={`reveal ${STAGGER[i]} bg-white p-8 relative flex flex-col border border-[#ede8e0]
-                hover:border-accent/30 hover:shadow-lg transition-all duration-400 group card-shimmer`}>
+              className={`reveal ${STAGGER[i]} bg-white p-8 rounded-2xl relative flex flex-col border border-[#ede8e0]
+                hover:border-accent/40 hover:shadow-xl transition-all duration-400 group card-shimmer`}>
               <FaQuoteLeft className="absolute top-5 right-5 text-5xl text-accent/6 group-hover:text-accent/12 transition-colors" />
               <div className="flex gap-1 mb-5">
                 {[...Array(rating)].map((_, i) => <FaStar key={i} className="text-accent text-sm" />)}

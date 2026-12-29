@@ -21,6 +21,8 @@ interface RecommendedRoom {
   tier:         string;
 }
 
+const API_BASE = import.meta.env.VITE_API_BASE_URL ?? '/api/v1';
+
 export default function RecommendedRooms({ limit = 3, title = 'Recommended for You' }: {
   limit?: number;
   title?: string;
@@ -29,7 +31,7 @@ export default function RecommendedRooms({ limit = 3, title = 'Recommended for Y
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch('/api/v1/config/recommended-rooms/')
+    fetch(`${API_BASE}/config/recommended-rooms/`)
       .then(r => r.ok ? r.json() : null)
       .then(data => {
         if (data?.rooms?.length) {
@@ -43,8 +45,8 @@ export default function RecommendedRooms({ limit = 3, title = 'Recommended for Y
   if (loading || rooms.length === 0) return null;
 
   return (
-    <section className="py-16 bg-white">
-      <div className="container mx-auto max-w-7xl px-4 lg:px-0">
+    <section className="py-14 bg-white">
+      <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="flex items-center justify-between mb-8">
           <div>
@@ -69,8 +71,8 @@ export default function RecommendedRooms({ limit = 3, title = 'Recommended for Y
 
             return (
               <div key={room.id}
-                className="group bg-white border border-gray-100 overflow-hidden
-                  hover:border-accent/30 hover:shadow-xl transition-all duration-300
+                className="group bg-white rounded-2xl border border-[#ede8e0] overflow-hidden
+                  hover:border-accent/40 hover:shadow-xl transition-all duration-300
                   snap-start shrink-0 w-[78vw] sm:w-[46vw] lg:w-auto"
                 style={{ animationDelay: `${i * 80}ms` }}>
                 <div className="relative h-52 overflow-hidden bg-gray-100">
@@ -80,11 +82,11 @@ export default function RecommendedRooms({ limit = 3, title = 'Recommended for Y
                   ) : (
                     <div className="w-full h-full bg-gray-100" />
                   )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent" />
 
                   {/* Price */}
-                  <div className="absolute top-3 right-3 bg-accent px-3 py-2">
-                    <p className="font-primary text-white text-lg leading-none">${price}</p>
+                  <div className="absolute top-3 right-3 bg-[#0f0c09]/85 backdrop-blur-md border border-accent/40 rounded-xl px-3 py-1.5">
+                    <p className="font-primary text-accent text-lg leading-none">${price}</p>
                     <p className="font-tertiary text-white/70 text-[7px] uppercase tracking-[1.5px]">/ night</p>
                   </div>
 
@@ -106,7 +108,7 @@ export default function RecommendedRooms({ limit = 3, title = 'Recommended for Y
                     </span>
                   </div>
                   <Link to={`/book/${room.id}`}
-                    className="flex items-center gap-1.5 bg-accent text-white font-tertiary uppercase tracking-[2px] text-[9px] px-4 py-2 hover:bg-accent-hover transition-colors group/btn">
+                    className="flex items-center gap-1.5 bg-accent text-white font-tertiary uppercase tracking-[2px] text-[9px] px-4 py-2 rounded-xl hover:bg-accent-hover transition-colors group/btn">
                     Reserve
                     <FaArrowRight className="text-[8px] group-hover/btn:translate-x-0.5 transition-transform" />
                   </Link>

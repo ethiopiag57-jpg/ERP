@@ -39,7 +39,7 @@ export default function Footer() {
 
       {/* ── CTA Strip ── */}
       <div className="border-b border-white/10 bg-white/5">
-        <div className="container mx-auto max-w-7xl px-4 py-8 flex flex-col md:flex-row items-center justify-between gap-6">
+        <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 flex flex-col md:flex-row items-center justify-between gap-6">
           <div>
             <p className="font-tertiary uppercase tracking-[4px] text-accent text-xs mb-1">
               Bloom Addis Hotel · Addis Ababa
@@ -50,11 +50,11 @@ export default function Footer() {
           </div>
           <div className="flex gap-3 shrink-0">
             <Link to="/rooms"
-              className="flex items-center gap-2 bg-accent text-white font-tertiary uppercase tracking-[3px] text-xs px-6 py-3 hover:bg-accent-hover transition-colors">
+              className="flex items-center gap-2 bg-accent text-white font-tertiary uppercase tracking-[3px] text-xs px-6 py-3 rounded-full hover:bg-accent-hover transition-colors">
               Book a Room <FaArrowRight className="text-[9px]" />
             </Link>
             <Link to="/contact"
-              className="flex items-center gap-2 border border-white/20 text-white font-tertiary uppercase tracking-[3px] text-xs px-6 py-3 hover:border-accent hover:text-accent transition-colors">
+              className="flex items-center gap-2 border border-white/20 text-white font-tertiary uppercase tracking-[3px] text-xs px-6 py-3 rounded-full hover:border-accent hover:text-accent transition-colors">
               Contact Us
             </Link>
           </div>
@@ -62,7 +62,7 @@ export default function Footer() {
       </div>
 
       {/* ── Main Footer Grid ── */}
-      <div className="container mx-auto max-w-7xl px-4 pt-14 pb-10">
+      <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-14 pb-10">
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-white/10">
 
           {/* Brand column */}
@@ -91,7 +91,7 @@ export default function Footer() {
             <div className="flex gap-2">
               {socials.map(({ icon: Icon, label, href }) => (
                 <a key={label} href={href} aria-label={label} target="_blank" rel="noreferrer"
-                  className="w-9 h-9 border border-white/15 flex items-center justify-center text-white/40 hover:border-accent hover:text-accent transition-colors">
+                  className="w-9 h-9 rounded-xl border border-white/15 flex items-center justify-center text-white/40 hover:border-accent hover:text-accent transition-colors">
                   <Icon className="text-xs" />
                 </a>
               ))}
@@ -155,9 +155,9 @@ export default function Footer() {
             </ul>
 
             {/* Portal links */}
-            <div className="space-y-2">
+            <div className="space-y-2.5">
               <Link to="/guest/login"
-                className="flex items-center gap-2.5 px-4 py-3 border border-white/10 text-white/50 hover:border-accent hover:text-accent transition-colors group">
+                className="flex items-center gap-2.5 px-4 py-3 rounded-xl border border-white/10 text-white/60 hover:border-accent hover:text-accent transition-colors group">
                 <div className="w-7 h-7 rounded-full bg-accent/20 flex items-center justify-center group-hover:bg-accent transition-colors">
                   <FaUser className="text-[10px] text-accent group-hover:text-white transition-colors" />
                 </div>
@@ -167,7 +167,7 @@ export default function Footer() {
                 </div>
               </Link>
               <Link to="/admin/login"
-                className="flex items-center gap-2.5 px-4 py-3 border border-white/10 text-white/50 hover:border-yellow-500/50 hover:text-yellow-400 transition-colors group">
+                className="flex items-center gap-2.5 px-4 py-3 rounded-xl border border-white/10 text-white/60 hover:border-yellow-500/50 hover:text-yellow-400 transition-colors group">
                 <div className="w-7 h-7 rounded-full bg-yellow-500/10 flex items-center justify-center group-hover:bg-yellow-500/20 transition-colors">
                   <FaUserShield className="text-[10px] text-yellow-500" />
                 </div>

@@ -43,8 +43,8 @@ function Stat({ icon: Icon, end, decimals, suffix, label }: typeof STATS[0]) {
         relative after:absolute after:right-0 after:top-[20%] after:h-[60%]
         after:w-px after:bg-white/[0.07] last:after:hidden"
     >
-      {/* Icon — small square */}
-      <div className="shrink-0 w-8 h-8 border border-accent/30 flex items-center justify-center
+      {/* Icon — rounded luxury tile */}
+      <div className="shrink-0 w-9 h-9 rounded-xl border border-accent/35 bg-accent/10 flex items-center justify-center
         group-hover:bg-accent group-hover:border-accent transition-all duration-300">
         <Icon className="text-accent text-xs group-hover:text-white transition-colors duration-300" />
       </div>
@@ -65,7 +65,7 @@ export default function StatsStrip() {
   return (
     <section aria-label="Hotel statistics" className="bg-[#0f0c09]">
       <div className="h-[2px] bg-gradient-to-r from-transparent via-accent/40 to-transparent" />
-      <div className="container mx-auto max-w-7xl">
+      <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-2 lg:grid-cols-4 divide-x divide-y lg:divide-y-0 divide-white/[0.06]">
           {STATS.map(s => <Stat key={s.label} {...s} />)}
         </div>
