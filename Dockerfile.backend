@@ -1,0 +1,33 @@
+# ── Backend Dockerfile ────────────────────────────────────────────────────────
+FROM python:3.12-slim
+
+# System deps (Pillow needs libjpeg, etc.)
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libpq-dev gcc libjpeg-dev zlib1g-dev libwebp-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+# Install Python dependencies
+COPY backend/requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt psycopg2-binary
+
+# Copy backend source
+COPY backend/ .
+
+# Create media + static + logs directories
+RUN mkdir -p media staticfiles logs
+
+# Collect static files (requires SECRET_KEY — use dummy for build)
+ENV DJANGO_SETTINGS_MODULE=hotel_backend.settings_production
+ENV SECRET_KEY=build-time-dummy-key-replace-at-runtime
+
+RUN python manage.py collectstatic --noinput 2>/dev/null || true
+
+# Non-root user for security
+RUN useradd -m appuser && chown -R appuser /app
+USER appuser
+
+EXPOSE 8000
+
+CMD ["gunicorn", "-c", "gunicorn.conf.py", "hotel_backend.wsgi:application"]

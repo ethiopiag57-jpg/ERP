@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- SEO: Primary meta -->
+    <title>Bloom Addis Hotel — 4-Star Luxury Hotel in Addis Ababa, Ethiopia</title>
+    <meta name="description" content="Bloom Addis Hotel — Addis Ababa's premier 4-star luxury destination. Book rooms & suites, enjoy world-class dining, a wellness spa, and state-of-the-art meeting venues in the heart of Ethiopia." />
+    <meta name="keywords" content="Bloom Addis Hotel, Addis Ababa hotel, luxury hotel Ethiopia, 4-star hotel, hotel booking, rooms suites, Bole Road, Ethiopia accommodation" />
+    <meta name="author" content="Bloom Addis Hotel" />
+    <!-- Favicon / icon -->
+    <link rel="icon" type="image/jpeg" href="/logo.jpg" />
+    <link rel="apple-touch-icon" href="/logo.jpg" />
+    <!-- Open Graph (social / preview) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Bloom Addis Hotel — 4-Star Luxury, Addis Ababa" />
+    <meta property="og:description" content="Addis Ababa's premier 4-star luxury hotel. Rooms, suites, spa, dining, and meetings on Bole Road." />
+    <meta property="og:image" content="/logo.jpg" />
+    <meta property="og:site_name" content="Bloom Addis Hotel" />
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Bloom Addis Hotel — Addis Ababa" />
+    <meta name="twitter:description" content="4-star luxury hotel in the heart of Addis Ababa, Ethiopia." />
+    <meta name="twitter:image" content="/logo.jpg" />
+    <!-- Theme -->
+    <meta name="theme-color" content="#aa8453" />
+    <link rel="preload" href="/fonts/gilda-display-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/barlow-500.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/barlow-600.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/barlow-condensed-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/barlow-condensed-600.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/barlow-condensed-700.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- Fonts preloaded for instant render -->
+  </head>
+  <body>
+    <!-- ── Splash / loading screen — visible before React mounts ── -->
+    <div id="splash" aria-hidden="true" style="
+      position:fixed;inset:0;z-index:99999;
+      display:flex;flex-direction:column;align-items:center;justify-content:center;
+      background:#0f0c09;
+      transition:opacity .55s ease, visibility .55s ease;
+    ">
+      <!-- Gold ring spinner -->
+      <div style="position:relative;width:72px;height:72px;margin-bottom:28px;">
+        <svg viewBox="0 0 72 72" width="72" height="72"
+          style="position:absolute;inset:0;animation:splash-spin 1.4s linear infinite;">
+          <circle cx="36" cy="36" r="30"
+            fill="none" stroke="#c9a84c" stroke-width="3"
+            stroke-dasharray="94 100" stroke-linecap="round"/>
+        </svg>
+        <!-- Hotel initial -->
+        <div style="
+          position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+          font-family:Georgia,serif;font-size:22px;font-weight:900;color:#f5d07a;
+          letter-spacing:1px;
+        ">B</div>
+      </div>
+      <!-- Hotel name -->
+      <p style="
+        font-family:Georgia,serif;font-size:15px;font-weight:700;
+        letter-spacing:6px;text-transform:uppercase;
+        color:#f5d07a;margin-bottom:4px;
+      ">BLOOM ADDIS</p>
+      <p style="
+        font-family:Arial,sans-serif;font-size:9px;font-weight:400;
+        letter-spacing:3px;text-transform:uppercase;
+        color:#c9a84c88;
+      ">HOTEL · ADDIS ABABA</p>
+      <!-- Thin gold line -->
+      <div style="
+        width:48px;height:1px;background:linear-gradient(90deg,transparent,#c9a84c,transparent);
+        margin-top:20px;opacity:.6;
+      "></div>
+    </div>
+
+    <style>
+      @keyframes splash-spin {
+        to { transform: rotate(360deg); }
+      }
+      #splash.hidden {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+    </style>
+
+    <script>
+      // Remove splash once React has painted its first frame
+      window.__hideSplash = function() {
+        var el = document.getElementById('splash');
+        if (!el) return;
+        el.classList.add('hidden');
+        setTimeout(function() { el && el.remove(); }, 600);
+      };
+      // Absolute safety net — hide after 4s even if React fails
+      setTimeout(window.__hideSplash, 4000);
+    </script>
+
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,44 @@
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  CRON JOBS for cPanel
+  Setup in: cPanel → Advanced → Cron Jobs
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. DAILY CHECK-IN REMINDER EMAILS (runs every day at 9:00 AM)
+   ──────────────────────────────────────────────────────────
+   Minute:  0
+   Hour:    9
+   Day:     *
+   Month:   *
+   Weekday: *
+
+   Command:
+   DJANGO_SETTINGS_MODULE=hotel_backend.settings_cpanel \
+   ~/virtualenv/addisbloom_backend/3.11/bin/python \
+   ~/addisbloom_backend/manage.py send_checkin_reminders \
+   >> ~/addisbloom_backend/logs/cron.log 2>&1
+
+   (Single line for cPanel — paste as one line):
+   DJANGO_SETTINGS_MODULE=hotel_backend.settings_cpanel ~/virtualenv/addisbloom_backend/3.11/bin/python ~/addisbloom_backend/manage.py send_checkin_reminders >> ~/addisbloom_backend/logs/cron.log 2>&1
+
+
+2. CLEAN EXPIRED JWT TOKENS (runs every Sunday at 2:00 AM)
+   ──────────────────────────────────────────────────────────
+   Minute:  0
+   Hour:    2
+   Day:     *
+   Month:   *
+   Weekday: 0  (Sunday)
+
+   Command (single line):
+   DJANGO_SETTINGS_MODULE=hotel_backend.settings_cpanel ~/virtualenv/addisbloom_backend/3.11/bin/python ~/addisbloom_backend/manage.py flushexpiredtokens >> ~/addisbloom_backend/logs/cron.log 2>&1
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+NOTES:
+• Replace '3.11' with the Python version your cPanel app uses
+  (check in cPanel → Setup Python App → your app's Python version)
+• Replace 'medicodigitals' (embedded in ~/virtualenv/...) with
+  your actual cPanel username if different
+• The log file ~/addisbloom_backend/logs/cron.log is created
+  automatically. Check it to verify cron jobs run correctly.
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

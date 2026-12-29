@@ -1,0 +1,137 @@
+name: Deploy — Bloom Addis Hotel
+
+on:
+  push:
+    branches: [main]
+
+# Only run one deployment at a time
+concurrency:
+  group: production
+  cancel-in-progress: false
+
+jobs:
+  # ── 1. Build & Type-check ──────────────────────────────────────────────────
+  build:
+    name: Build Frontend
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type-check
+        run: npx tsc --noEmit
+
+      - name: Build production bundle
+        env:
+          VITE_API_BASE_URL: https://aurarestuarant.medicodigitals.com/api/v1
+          VITE_SITE_URL: https://bloomhotel.medicodigitals.com
+          VITE_GOOGLE_CLIENT_ID: ${{ secrets.VITE_GOOGLE_CLIENT_ID }}
+        run: npm run build
+
+      - name: Upload dist artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-dist
+          path: dist/
+          retention-days: 1
+
+  # ── 2. Deploy to Server ────────────────────────────────────────────────────
+  deploy:
+    name: Deploy to Production
+    runs-on: ubuntu-latest
+    needs: build
+    environment: production   # requires manual approval if configured
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download frontend dist
+        uses: actions/download-artifact@v4
+        with:
+          name: frontend-dist
+          path: dist/
+
+      # ── Backend update ────────────────────────────────────────────────────
+      - name: Deploy backend
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host:     ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key:      ${{ secrets.SERVER_SSH_KEY }}
+          timeout:  120s
+          script: |
+            set -e
+            cd /var/www/addisbloom/repo
+            git pull origin main
+
+            # Sync backend files (preserve .env and media)
+            rsync -a --delete /var/www/addisbloom/repo/backend/ /var/www/addisbloom/backend/ \
+                --exclude=".env" --exclude="db.sqlite3" \
+                --exclude="__pycache__" --exclude="*.pyc" \
+                --exclude="staticfiles/" --exclude="media/"
+
+            # Install any new Python packages
+            /var/www/addisbloom/venv/bin/pip install -r /var/www/addisbloom/backend/requirements.txt -q
+
+            # Run migrations + collect static
+            cd /var/www/addisbloom/backend
+            export DJANGO_SETTINGS_MODULE=hotel_backend.settings_production
+            /var/www/addisbloom/venv/bin/python manage.py migrate --noinput
+            /var/www/addisbloom/venv/bin/python manage.py collectstatic --noinput --clear
+
+            # Restart Gunicorn
+            systemctl restart addisbloom-backend
+            sleep 2
+            systemctl is-active addisbloom-backend
+            echo "✓ Backend deployed"
+
+      # ── Frontend upload ────────────────────────────────────────────────────
+      - name: Upload frontend dist to server
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host:     ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key:      ${{ secrets.SERVER_SSH_KEY }}
+          source:   "dist/"
+          target:   "/var/www/addisbloom/frontend/"
+          strip_components: 1
+
+      # ── Nginx reload ──────────────────────────────────────────────────────
+      - name: Fix permissions and reload Nginx
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host:     ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key:      ${{ secrets.SERVER_SSH_KEY }}
+          script: |
+            chown -R www-data:www-data /var/www/addisbloom/frontend/dist
+            nginx -t && systemctl reload nginx
+            echo "✓ Frontend live"
+
+      # ── Smoke test ────────────────────────────────────────────────────────
+      - name: Smoke test
+        run: |
+          sleep 5
+          echo "Testing API health..."
+          curl -sf https://aurarestuarant.medicodigitals.com/health/ || exit 1
+          echo "Testing frontend..."
+          curl -sf -o /dev/null https://bloomhotel.medicodigitals.com/ || exit 1
+          echo "✓ Both endpoints responding"
+
+  # ── 3. Notify on failure ──────────────────────────────────────────────────
+  notify-failure:
+    name: Notify on failure
+    runs-on: ubuntu-latest
+    needs: [build, deploy]
+    if: failure()
+    steps:
+      - name: Deployment failed
+        run: |
+          echo "::error::Deployment to production FAILED. Check logs above."

@@ -1,0 +1,78 @@
+version: "3.9"
+
+# ── Bloom Addis Hotel — Docker Compose (Production) ───────────────────────────
+# Usage:
+#   cp backend/.env.production backend/.env
+#   docker compose up -d --build
+#
+# Domains are handled by your host Nginx reverse proxy or Cloudflare Tunnel.
+# This compose runs the app on internal ports:
+#   backend  → port 8000 (internal)
+#   frontend → port 3000 (internal)
+#   postgres → port 5432 (internal)
+
+services:
+
+  # ── PostgreSQL ──────────────────────────────────────────────────────────────
+  db:
+    image: postgres:16-alpine
+    container_name: addisbloom_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB:       ${DB_NAME:-addisbloom_db}
+      POSTGRES_USER:     ${DB_USER:-addisbloom_user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-addisbloom_user}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── Django Backend ──────────────────────────────────────────────────────────
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: addisbloom_backend
+    restart: unless-stopped
+    env_file:
+      - backend/.env
+    environment:
+      DB_HOST: db
+      DJANGO_SETTINGS_MODULE: hotel_backend.settings_production
+    volumes:
+      - media_files:/app/media
+      - static_files:/app/staticfiles
+      - backend_logs:/app/logs
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    command: >
+      sh -c "python manage.py migrate --noinput &&
+             python manage.py collectstatic --noinput --clear &&
+             python manage.py seed_menu 2>/dev/null || true &&
+             python manage.py set_cdn_images 2>/dev/null || true &&
+             gunicorn -c gunicorn.conf.py hotel_backend.wsgi:application"
+
+  # ── React Frontend ──────────────────────────────────────────────────────────
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+      args:
+        VITE_API_BASE_URL: https://aurarestuarant.medicodigitals.com/api/v1
+        VITE_SITE_URL:     https://bloomhotel.medicodigitals.com
+    container_name: addisbloom_frontend
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:80"
+
+volumes:
+  postgres_data:
+  media_files:
+  static_files:
+  backend_logs:

@@ -1,0 +1,25 @@
+{
+  "name": "Bloom Addis Restaurant",
+  "short_name": "Bloom Menu",
+  "description": "Bloom Addis Hotel — Digital Menu",
+  "start_url": "/restaurant/table/1",
+  "scope": "/restaurant/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#c9a84c",
+  "icons": [
+    {
+      "src": "/logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  ENVIRONMENT VARIABLES — Copy these into cPanel → Setup Python App
+  For: aurarestuarant.medicodigitals.com
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Variable Name                Value
+─────────────────────────────────────────────────────────────
+DJANGO_SETTINGS_MODULE       hotel_backend.settings_cpanel
+DJANGO_SECRET_KEY            [generate with: python3 -c "import secrets; print(secrets.token_hex(50))"]
+ALLOWED_HOSTS                aurarestuarant.medicodigitals.com,localhost
+DB_NAME                      [cpanelusername]_addisbloom
+DB_USER                      [cpanelusername]_abhuser
+DB_PASSWORD                  [your strong db password]
+DB_HOST                      localhost
+DB_PORT                      3306
+CORS_ALLOWED_ORIGINS         https://bloomhotel.medicodigitals.com,https://aurarestuarant.medicodigitals.com
+RESTAURANT_BASE_URL          https://bloomhotel.medicodigitals.com
+EMAIL_HOST_USER              mulukencs16@gmail.com
+EMAIL_HOST_PASSWORD          [gmail app password from myaccount.google.com/apppasswords]
+HOTEL_STAFF_EMAIL            mulukencs16@gmail.com
+─────────────────────────────────────────────────────────────
+
+NOTES:
+• Replace [cpanelusername] with your actual cPanel username
+  (visible in cPanel top-right corner, e.g. "medicodigitals")
+• Generate SECRET_KEY in cPanel Terminal:
+    python3 -c "import secrets; print(secrets.token_hex(50))"
+• Gmail App Password: NOT your real Gmail password.
+  Generate at: https://myaccount.google.com/apppasswords
+  (requires 2-Factor Authentication enabled on Gmail)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

@@ -1,0 +1,48 @@
+[Unit]
+Description=Bloom Addis Hotel — Django/Gunicorn Backend
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+Type=notify
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/addisbloom/backend
+
+# Load environment variables from .env (python-decouple reads this automatically)
+EnvironmentFile=/var/www/addisbloom/backend/.env
+
+# Ensure the log directory exists before starting
+ExecStartPre=/bin/mkdir -p /var/log/gunicorn
+ExecStartPre=/bin/chown www-data:www-data /var/log/gunicorn
+
+# Start Gunicorn with config file
+ExecStart=/var/www/addisbloom/venv/bin/gunicorn \
+    --config /var/www/addisbloom/backend/gunicorn.conf.py \
+    hotel_backend.wsgi:application
+
+# Graceful reload on SIGHUP (used by systemctl reload)
+ExecReload=/bin/kill -s HUP $MAINPID
+
+# Cleanup
+KillMode=mixed
+TimeoutStopSec=30
+
+# Security hardening
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectSystem=full
+ProtectHome=true
+
+# Restart policy
+Restart=on-failure
+RestartSec=5
+StartLimitIntervalSec=60
+StartLimitBurst=3
+
+# Logging — systemd captures stdout/stderr
+StandardOutput=append:/var/log/gunicorn/addisbloom_error.log
+StandardError=append:/var/log/gunicorn/addisbloom_error.log
+
+[Install]
+WantedBy=multi-user.target
