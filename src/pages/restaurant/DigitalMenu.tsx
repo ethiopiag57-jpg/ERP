@@ -48,9 +48,48 @@ const STATUS_INDEX: Record<string, number> = {
 };
 
 // ─── Language Selector ────────────────────────────────────────────────────────
-function LanguageSelector({
+function LanguageDropdownButton({
+  lang,
+  open,
+  onToggle,
+  translating,
+  t,
+}: {
+  lang: MenuLang;
+  open: boolean;
+  onToggle: () => void;
+  translating: boolean;
+  t: MenuStrings;
+}) {
+  const current = getLangMeta(lang);
+
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-haspopup="listbox"
+      aria-expanded={open}
+      title={t.selectLanguage}
+      className={`h-7 px-2.5 rounded-full inline-flex items-center gap-1.5 text-[10px] font-bold border transition-all shrink-0 ${open || lang !== 'en'
+        ? 'bg-amber-50 border-amber-300 text-amber-800 shadow-sm'
+        : 'bg-gray-100 border-gray-200/80 text-gray-700 hover:bg-gray-200/80'
+        }`}
+    >
+      {translating ? (
+        <FaSpinner className="animate-spin text-[10px] text-accent shrink-0" />
+      ) : (
+        <FaGlobe className="text-[11px] text-accent shrink-0" />
+      )}
+      <span className="leading-none tracking-wide">{current.short}</span>
+      <FaChevronDown className={`text-[8px] opacity-60 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
+    </button>
+  );
+}
+
+function LanguageDropdownPanel({
   lang,
   onSelect,
+  onClose,
   autoTranslate,
   onToggleAutoTranslate,
   translating,
@@ -58,165 +97,135 @@ function LanguageSelector({
 }: {
   lang: MenuLang;
   onSelect: (l: MenuLang) => void;
+  onClose: () => void;
   autoTranslate: boolean;
   onToggleAutoTranslate: () => void;
   translating: boolean;
   t: MenuStrings;
 }) {
-  const [open, setOpen] = useState(false);
-  const current = getLangMeta(lang);
-
   useEffect(() => {
-    if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
+      if (e.key === 'Escape') onClose();
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [open]);
+  }, [onClose]);
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        aria-haspopup="dialog"
-        aria-expanded={open}
-        title={t.selectLanguage}
-        className={`h-7 px-2.5 rounded-full inline-flex items-center gap-1.5 text-[10px] font-bold border transition-all shrink-0 ${open || lang !== 'en'
-          ? 'bg-amber-50 border-amber-300 text-amber-800 shadow-sm'
-          : 'bg-gray-100 border-gray-200/80 text-gray-700 hover:bg-gray-200/80'
-          }`}
+      <div
+        className="fixed inset-0 z-40 bg-black/15 backdrop-blur-[1px]"
+        onClick={onClose}
+        aria-hidden="true"
+      />
+      <div
+        role="listbox"
+        aria-label={t.selectLanguage}
+        onClick={e => e.stopPropagation()}
+        className="absolute inset-x-3 top-full mt-2 sm:inset-x-auto sm:end-4 sm:w-[340px] z-50 bg-white/95 backdrop-blur-xl rounded-2xl shadow-[0_20px_50px_-12px_rgba(15,12,9,0.28)] border border-gray-200/80 overflow-hidden animate-[scaleIn_0.16s_ease-out]"
       >
-        {translating ? (
-          <FaSpinner className="animate-spin text-[10px] text-accent shrink-0" />
-        ) : (
-          <FaGlobe className="text-[11px] text-accent shrink-0" />
-        )}
-        <span className="leading-none tracking-wide">{current.short}</span>
-        <FaChevronDown className={`text-[8px] opacity-60 transition-transform ${open ? 'rotate-180' : ''}`} />
-      </button>
-
-      {open && (
-        <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-label={t.selectLanguage}
-          onClick={() => setOpen(false)}
-        >
-          <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" />
-
-          <div
-            onClick={e => e.stopPropagation()}
-            className="relative z-10 w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl border border-gray-100 overflow-hidden max-h-[88vh] flex flex-col"
-          >
-            {/* Mobile drag handle */}
-            <div className="flex justify-center pt-2.5 pb-1 sm:hidden shrink-0">
-              <div className="w-10 h-1 bg-gray-200 rounded-full" />
-            </div>
-
-            {/* Header */}
-            <div className="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between gap-3 shrink-0">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div
-                  className="w-8 h-8 rounded-xl flex items-center justify-center text-white shadow-sm shrink-0"
-                  style={{ background: 'linear-gradient(135deg,#c9a84c,#e8c060)' }}
-                >
-                  <FaGlobe className="text-sm" />
-                </div>
-                <div className="min-w-0">
-                  <h3 className="font-bold text-sm text-gray-900 leading-tight truncate">{t.selectLanguage}</h3>
-                  {translating && (
-                    <p className="text-[10px] font-medium text-accent flex items-center gap-1 mt-0.5">
-                      <FaSpinner className="animate-spin text-[9px]" /> {t.translatingMenu}
-                    </p>
-                  )}
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setOpen(false)}
-                className="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-500 flex items-center justify-center transition-colors shrink-0"
-              >
-                <FaTimes className="text-xs" />
-              </button>
-            </div>
-
-            {/* Responsive Language Grid */}
-            <div className="p-4 overflow-y-auto">
-              <div className="grid grid-cols-1 min-[340px]:grid-cols-2 gap-2">
-                {MENU_LANGUAGES.map(item => {
-                  const active = item.code === lang;
-                  return (
-                    <button
-                      key={item.code}
-                      type="button"
-                      onClick={() => {
-                        onSelect(item.code);
-                        setOpen(false);
-                      }}
-                      className={`group flex items-center justify-between gap-2.5 p-2.5 rounded-2xl border text-start transition-all ${active
-                        ? 'bg-amber-50/90 border-amber-300 shadow-sm ring-1 ring-amber-200/70'
-                        : 'bg-white border-gray-200/80 hover:border-amber-200 hover:bg-gray-50/80'
-                        }`}
-                    >
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <span
-                          className={`w-8 h-8 rounded-xl flex items-center justify-center text-xs font-bold shrink-0 transition-colors ${active
-                            ? 'text-white shadow-sm'
-                            : 'bg-gray-100 text-gray-700 group-hover:bg-amber-100/70 group-hover:text-amber-900'
-                            }`}
-                          style={active ? { background: 'linear-gradient(135deg,#c9a84c,#e8c060)' } : {}}
-                        >
-                          {item.scriptBadge}
-                        </span>
-                        <div className="min-w-0">
-                          <p className="text-xs font-bold text-gray-900 leading-tight truncate">{item.nativeName}</p>
-                          <div className="flex items-center gap-1 mt-0.5">
-                            <span className="text-[10px] text-gray-400 leading-tight truncate">{item.englishName}</span>
-                            {item.dir === 'rtl' && (
-                              <span className="text-[8px] font-bold uppercase px-1 py-0.2 rounded bg-gray-100 text-gray-500 shrink-0">
-                                RTL
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                      {active && (
-                        <span className="w-5 h-5 rounded-full bg-accent text-white flex items-center justify-center shrink-0">
-                          <FaCheck className="text-[9px]" />
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Auto-translate Toggle */}
-            {lang !== 'en' && (
-              <div className="px-5 py-3 border-t border-gray-100 bg-gray-50/80 shrink-0">
-                <button
-                  type="button"
-                  onClick={onToggleAutoTranslate}
-                  className="w-full flex items-center justify-between gap-3 text-start"
-                >
-                  <span className="text-xs font-medium text-gray-600 leading-snug">
-                    {t.autoTranslateDishes}
-                  </span>
-                  <span
-                    className={`w-9 h-5 rounded-full transition-colors shrink-0 inline-flex items-center p-0.5 ${autoTranslate ? 'bg-accent justify-end' : 'bg-gray-300 justify-start'
-                      }`}
-                  >
-                    <span className="w-4 h-4 rounded-full bg-white shadow" />
-                  </span>
-                </button>
-              </div>
+        {/* Dropdown Header */}
+        <div className="px-3.5 py-2.5 bg-gray-50/90 border-b border-gray-100 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <span
+              className="w-6 h-6 rounded-lg flex items-center justify-center text-white shrink-0 shadow-sm"
+              style={{ background: 'linear-gradient(135deg,#c9a84c,#e8c060)' }}
+            >
+              <FaGlobe className="text-[11px]" />
+            </span>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-gray-700 truncate">
+              {t.selectLanguage}
+            </span>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            {translating && (
+              <span className="text-[10px] font-semibold text-accent flex items-center gap-1">
+                <FaSpinner className="animate-spin text-[9px]" /> {t.translatingMenu}
+              </span>
             )}
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close"
+              className="w-6 h-6 rounded-full bg-gray-200/70 hover:bg-gray-200 text-gray-500 flex items-center justify-center transition-colors"
+            >
+              <FaTimes className="text-[10px]" />
+            </button>
           </div>
         </div>
-      )}
+
+        {/* Responsive 2-column Dropdown Grid */}
+        <div className="p-2.5 grid grid-cols-2 gap-1.5 max-h-[65vh] overflow-y-auto">
+          {MENU_LANGUAGES.map(item => {
+            const active = item.code === lang;
+            return (
+              <button
+                key={item.code}
+                type="button"
+                role="option"
+                aria-selected={active}
+                onClick={() => {
+                  onSelect(item.code);
+                  onClose();
+                }}
+                className={`group flex items-center justify-between gap-1.5 p-2 rounded-xl border text-start transition-all ${active
+                  ? 'bg-amber-50/90 border-amber-300 shadow-sm ring-1 ring-amber-200/60'
+                  : 'bg-white border-gray-100 hover:border-amber-200 hover:bg-gray-50'
+                  }`}
+              >
+                <div className="flex items-center gap-2 min-w-0">
+                  <span
+                    className={`w-7 h-7 rounded-lg flex items-center justify-center text-[11px] font-bold shrink-0 transition-colors ${active
+                      ? 'text-white shadow-sm'
+                      : 'bg-gray-100 text-gray-700 group-hover:bg-amber-100/70 group-hover:text-amber-900'
+                      }`}
+                    style={active ? { background: 'linear-gradient(135deg,#c9a84c,#e8c060)' } : {}}
+                  >
+                    {item.scriptBadge}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-gray-900 leading-tight truncate">{item.nativeName}</p>
+                    <div className="flex items-center gap-1 mt-0.5">
+                      <span className="text-[10px] text-gray-400 leading-tight truncate">{item.englishName}</span>
+                      {item.dir === 'rtl' && (
+                        <span className="text-[8px] font-bold uppercase px-1 rounded bg-gray-100 text-gray-500 shrink-0">
+                          RTL
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+                {active && (
+                  <span className="w-4 h-4 rounded-full bg-accent text-white flex items-center justify-center shrink-0">
+                    <FaCheck className="text-[8px]" />
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Auto-translate Toggle */}
+        {lang !== 'en' && (
+          <div className="px-3.5 py-2.5 border-t border-gray-100 bg-gray-50/70">
+            <button
+              type="button"
+              onClick={onToggleAutoTranslate}
+              className="w-full flex items-center justify-between gap-2 text-start"
+            >
+              <span className="text-[11px] font-medium text-gray-600 leading-snug">
+                {t.autoTranslateDishes}
+              </span>
+              <span
+                className={`w-8 h-[18px] rounded-full transition-colors shrink-0 inline-flex items-center p-0.5 ${autoTranslate ? 'bg-accent justify-end' : 'bg-gray-300 justify-start'
+                  }`}
+              >
+                <span className="w-3.5 h-3.5 rounded-full bg-white shadow" />
+              </span>
+            </button>
+          </div>
+        )}
+      </div>
     </>
   );
 }
@@ -893,6 +902,7 @@ export default function DigitalMenu() {
   const txCacheRef = useRef(txCache);
   txCacheRef.current = txCache;
   const [translating, setTranslating] = useState(false);
+  const [langMenuOpen, setLangMenuOpen] = useState(false);
 
   const langMeta = getLangMeta(lang);
   const isRtl = langMeta.dir === 'rtl';
@@ -1193,7 +1203,7 @@ export default function DigitalMenu() {
 
       {/* ── Sticky header ── */}
       <div className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-gray-100">
-        <div className="flex items-center justify-between gap-2 px-4 py-1.5 max-w-2xl mx-auto">
+        <div className="relative flex items-center justify-between gap-2 px-4 py-1.5 max-w-2xl mx-auto">
           <div className="flex items-center gap-2 min-w-0">
             <div className="w-7 h-7 rounded-lg flex items-center justify-center shadow-sm shrink-0" style={{ background: 'linear-gradient(135deg,#c9a84c,#f5d07a)' }}>
               <FaUtensils className="text-white text-[11px]" />
@@ -1206,11 +1216,10 @@ export default function DigitalMenu() {
             </div>
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
-            <LanguageSelector
+            <LanguageDropdownButton
               lang={lang}
-              onSelect={handleSelectLang}
-              autoTranslate={autoTranslate}
-              onToggleAutoTranslate={handleToggleAutoTranslate}
+              open={langMenuOpen}
+              onToggle={() => setLangMenuOpen(o => !o)}
               translating={translating}
               t={t}
             />
@@ -1230,6 +1239,17 @@ export default function DigitalMenu() {
               {cartCount > 0 && <span className="absolute -top-1 -end-1 sm:hidden w-4 h-4 bg-red-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center">{cartCount}</span>}
             </button>
           </div>
+          {langMenuOpen && (
+            <LanguageDropdownPanel
+              lang={lang}
+              onSelect={handleSelectLang}
+              onClose={() => setLangMenuOpen(false)}
+              autoTranslate={autoTranslate}
+              onToggleAutoTranslate={handleToggleAutoTranslate}
+              translating={translating}
+              t={t}
+            />
+          )}
         </div>
 
         {searchOpen && (
