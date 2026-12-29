@@ -26,12 +26,38 @@ export default class ErrorBoundary extends Component<Props, State> {
     return { error };
   }
 
+  private static isChunkLoadError(error: Error): boolean {
+    const msg = error?.message || '';
+    return (
+      error?.name === 'ChunkLoadError' ||
+      msg.includes('Failed to fetch dynamically imported module') ||
+      msg.includes('Importing a module script failed') ||
+      msg.includes('Loading chunk')
+    );
+  }
+
   componentDidCatch(error: Error, info: ErrorInfo) {
     // Log to the console (replace with your error reporting service if needed)
     console.error('[ErrorBoundary]', error, info.componentStack);
+
+    // After a new Vercel deploy, an already-open tab may request an old chunk hash;
+    // reload once automatically so the browser fetches the new index.html & chunks.
+    if (ErrorBoundary.isChunkLoadError(error)) {
+      const key = 'abh_chunk_reload';
+      if (!sessionStorage.getItem(key)) {
+        sessionStorage.setItem(key, '1');
+        window.location.reload();
+      }
+    }
   }
 
-  reset = () => this.setState({ error: null });
+  reset = () => {
+    if (this.state.error && ErrorBoundary.isChunkLoadError(this.state.error)) {
+      window.location.reload();
+      return;
+    }
+    this.setState({ error: null });
+  };
 
   render() {
     const { error } = this.state;
