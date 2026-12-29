@@ -22,23 +22,23 @@ export const kidsList: { name: string }[] = [
 export const sliderData: SliderSlide[] = [
   {
     id: 1,
-    title: 'Welcome to Bloom Addis Hotel',
-    description: 'Experience the finest Ethiopian hospitality in the heart of Addis Ababa. Luxury rooms, world-class dining, and unforgettable moments await you.',
-    bg: images.Slider1,
+    title: 'Ethiopian Elegance, Modern Luxury',
+    description: 'Discover serene 4-star suites, rooftop dining, and bespoke hospitality in the heart of Bole Road, Addis Ababa.',
+    bg: images.Room8ImgLg,
     btnNext: 'Explore Our Rooms',
   },
   {
     id: 2,
-    title: 'A 4-Star Luxury Experience in Addis Ababa',
-    description: 'Indulge in premium comfort with breathtaking city views, a rejuvenating spa, and curated experiences that celebrate the rich culture of Ethiopia.',
-    bg: images.Slider2,
-    btnNext: 'Book Your Stay',
+    title: 'A Sanctuary Above Addis Ababa',
+    description: 'Architectural suites, restorative wellness at Bloom Spa, and private concierge care tailored to every stay.',
+    bg: images.Room1ImgLg,
+    btnNext: 'Reserve Your Stay',
   },
   {
     id: 3,
-    title: 'Where Ethiopian Elegance Meets World-Class Comfort',
-    description: 'From our signature suites to our rooftop restaurant, every detail is crafted to make your stay extraordinary. Your journey begins here.',
-    bg: images.Slider3,
+    title: 'Timeless Comfort on Bole Road',
+    description: 'From executive suites to curated culinary experiences, every moment at Bloom Addis is designed to linger.',
+    bg: images.Slider1,
     btnNext: 'Discover More',
   },
 ];
