@@ -37,11 +37,11 @@ export default function SpecialOffers() {
   if (!loading && packages.length === 0 && !error) return null;
 
   return (
-    <section ref={ref} className="py-16 sm:py-20 lg:py-24 bg-[#faf7f2]">
+    <section ref={ref} className="py-12 sm:py-16 lg:py-20 bg-[#faf7f2]">
       <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
 
         {/* Section heading */}
-        <div className="reveal text-center mb-14">
+        <div className="reveal text-center mb-8 sm:mb-10">
           <span className="section-label">Limited Time</span>
           <h2 className="font-primary text-3xl sm:text-4xl lg:text-[45px]">Special Offers</h2>
           <div className="title-divider" />

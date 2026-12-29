@@ -228,7 +228,7 @@ export default function Gallery() {
   const nextLb  = useCallback(() => setLbIndex(p => p !== null ? (p + 1) % filtered.length : 0),                  [filtered.length]);
 
   return (
-    <section ref={ref} className="py-16 sm:py-20 lg:py-24 bg-[#0f0c09] relative overflow-hidden">
+    <section ref={ref} className="py-12 sm:py-16 lg:py-20 bg-[#0f0c09] relative overflow-hidden">
 
       {/* ── Ambient glow orbs ──────────────────────────────────────────── */}
       <div className="absolute top-0 left-0 w-96 h-96 rounded-full bg-accent/5 blur-[120px] pointer-events-none" />
@@ -240,7 +240,7 @@ export default function Gallery() {
       <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
 
         {/* ── Section header ─────────────────────────────────────────────── */}
-        <div className="reveal flex flex-col lg:flex-row lg:items-end justify-between mb-12 gap-6">
+        <div className="reveal flex flex-col lg:flex-row lg:items-end justify-between mb-8 sm:mb-10 gap-4 sm:gap-6">
           <div>
             <div className="flex items-center gap-3 mb-3">
               <div className="w-8 h-px bg-accent" />

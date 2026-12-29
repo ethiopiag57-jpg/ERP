@@ -84,11 +84,11 @@ export default function ExperienceSection() {
   };
 
   return (
-    <section ref={ref} className="py-16 sm:py-20 lg:py-24 bg-white overflow-hidden">
+    <section ref={ref} className="py-12 sm:py-16 lg:py-20 bg-white overflow-hidden">
       <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
 
         {/* Header */}
-        <div className="reveal flex flex-col lg:flex-row lg:items-end justify-between mb-14 gap-6">
+        <div className="reveal flex flex-col lg:flex-row lg:items-end justify-between mb-8 sm:mb-10 gap-4 sm:gap-6">
           <div>
             <span className="section-label">Curated Experiences</span>
             <h2 className="font-primary text-[32px] sm:text-[38px] lg:text-[45px] leading-tight">

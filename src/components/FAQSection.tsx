@@ -21,9 +21,9 @@ export default function FAQSection() {
   const ref = useReveal<HTMLElement>();
 
   return (
-    <section ref={ref} className="py-16 sm:py-20 lg:py-24 bg-white">
+    <section ref={ref} className="py-12 sm:py-16 lg:py-20 bg-white">
       <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid lg:grid-cols-3 gap-16 items-start">
+        <div className="grid lg:grid-cols-3 gap-10 lg:gap-16 items-start">
 
           {/* Left sticky header */}
           <div className="reveal-left lg:col-span-1 lg:sticky lg:top-24">

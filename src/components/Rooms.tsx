@@ -12,19 +12,19 @@ export default function Rooms() {
   const navigate = useNavigate();
 
   return (
-    <section className="py-16 sm:py-20 lg:py-24 bg-[#faf7f2]">
+    <section className="py-10 sm:py-14 lg:py-20 bg-[#faf7f2]">
       <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Enhanced Header */}
-        <div className="text-center mb-16">
+        <div className="text-center mb-6 sm:mb-10">
           {/* Decorative top element */}
-          <div className="flex items-center justify-center gap-3 mb-4">
-            <div className="w-16 h-[1px] bg-gradient-to-r from-transparent to-accent/40" />
-            <FaHotel className="text-accent text-lg" />
-            <div className="w-16 h-[1px] bg-gradient-to-l from-transparent to-accent/40" />
+          <div className="flex items-center justify-center gap-3 mb-2.5">
+            <div className="w-12 sm:w-16 h-[1px] bg-gradient-to-r from-transparent to-accent/40" />
+            <FaHotel className="text-accent text-base sm:text-lg" />
+            <div className="w-12 sm:w-16 h-[1px] bg-gradient-to-l from-transparent to-accent/40" />
           </div>
 
           {/* Subtitle */}
-          <p className="font-tertiary uppercase text-[11px] sm:text-[13px] tracking-[5px] sm:tracking-[7px] text-gray-400 mb-3">
+          <p className="font-tertiary uppercase text-[10px] sm:text-[12px] tracking-[4px] sm:tracking-[6px] text-gray-400 mb-2">
             Bloom Addis Hotel · Addis Ababa
           </p>
 
@@ -33,15 +33,15 @@ export default function Rooms() {
             <h2 className="font-primary text-3xl sm:text-4xl lg:text-[52px] text-gray-900 mb-1 relative z-10">
               Rooms &amp; Suites
             </h2>
-            <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-24 h-1 bg-accent/30" />
-            <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-12 h-1 bg-accent" />
+            <div className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-24 h-1 bg-accent/30" />
+            <div className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-12 h-1 bg-accent" />
           </div>
 
           {/* 4-Star Badge */}
-          <div className="flex items-center justify-center gap-2 mt-6">
+          <div className="flex items-center justify-center gap-2 mt-4">
             <div className="flex items-center gap-1">
               {[...Array(4)].map((_, i) => (
-                <FaStar key={i} className="text-accent text-sm" />
+                <FaStar key={i} className="text-accent text-xs sm:text-sm" />
               ))}
             </div>
             <span className="font-tertiary text-[10px] uppercase tracking-[3px] text-gray-400">
@@ -50,7 +50,7 @@ export default function Rooms() {
           </div>
 
           {/* Description */}
-          <p className="mt-6 max-w-2xl mx-auto text-gray-500 text-sm sm:text-base leading-relaxed">
+          <p className="mt-3.5 max-w-2xl mx-auto text-gray-500 text-sm sm:text-base leading-relaxed">
             Discover our thoughtfully designed rooms and suites, each offering a unique blend of 
             modern luxury, authentic Ethiopian hospitality, and world-class amenities.
           </p>
@@ -58,11 +58,11 @@ export default function Rooms() {
 
         {/* Room Count Badge (when loaded) */}
         {!loading && rooms.length > 0 && (
-          <div className="flex items-center justify-center mb-10">
-            <div className="backdrop-blur-sm bg-white border border-accent/25 rounded-full px-6 py-2 shadow-sm inline-flex items-center gap-3">
-              <span className="font-primary text-2xl text-accent">{rooms.length}</span>
-              <div className="w-px h-5 bg-accent/30" />
-              <span className="font-tertiary text-[10px] uppercase tracking-[3px] text-gray-600">
+          <div className="flex items-center justify-center mb-6 sm:mb-8">
+            <div className="backdrop-blur-sm bg-white border border-accent/25 rounded-full px-5 py-1.5 shadow-sm inline-flex items-center gap-3">
+              <span className="font-primary text-xl sm:text-2xl text-accent">{rooms.length}</span>
+              <div className="w-px h-4 bg-accent/30" />
+              <span className="font-tertiary text-[10px] uppercase tracking-[2.5px] text-gray-600">
                 Available Room Types
               </span>
             </div>

@@ -22,7 +22,7 @@ export default function About() {
   const ref = useReveal<HTMLElement>();
 
   return (
-    <section ref={ref} className="py-14 sm:py-16 lg:py-24 bg-white overflow-hidden">
+    <section ref={ref} className="py-10 sm:py-14 lg:py-20 bg-white overflow-hidden">
       <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid lg:grid-cols-12 gap-10 lg:gap-14 items-center">
 

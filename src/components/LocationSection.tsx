@@ -109,11 +109,11 @@ export default function LocationSection() {
   const ref = useReveal<HTMLElement>();
 
   return (
-    <section ref={ref} className="py-16 sm:py-20 lg:py-24 bg-white overflow-hidden">
+    <section ref={ref} className="py-12 sm:py-16 lg:py-20 bg-white overflow-hidden">
       <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
 
         {/* Section header */}
-        <div className="reveal text-center mb-14">
+        <div className="reveal text-center mb-8 sm:mb-10">
           <span className="section-label">Our Location</span>
           <h2 className="font-primary text-3xl sm:text-4xl lg:text-[45px] leading-tight">
             In the Heart of <span className="text-gold">Addis Ababa</span>

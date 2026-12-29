@@ -18,9 +18,9 @@ export default function WhyChooseUs() {
   const ref = useReveal<HTMLElement>();
 
   return (
-    <section ref={ref} className="py-16 sm:py-20 lg:py-24 bg-white">
+    <section ref={ref} className="py-12 sm:py-16 lg:py-20 bg-white">
       <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid lg:grid-cols-2 gap-16 items-center">
+        <div className="grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
 
           <div className="reveal-left">
             <span className="section-label">Why Bloom Addis</span>

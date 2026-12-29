@@ -16,10 +16,10 @@ export default function Testimonials() {
   const ref = useReveal<HTMLElement>();
 
   return (
-    <section ref={ref} className="py-16 sm:py-20 lg:py-24 bg-[#faf7f2] overflow-hidden">
+    <section ref={ref} className="py-12 sm:py-16 lg:py-20 bg-[#faf7f2] overflow-hidden">
       <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
 
-        <div className="reveal text-center mb-16">
+        <div className="reveal text-center mb-8 sm:mb-10">
           <span className="section-label">Guest Reviews</span>
           <h2 className="font-primary text-3xl sm:text-4xl lg:text-[45px]">What Our Guests Say</h2>
           <div className="title-divider" />

@@ -57,10 +57,10 @@ export default function PressAwards() {
   const press  = apiOk && dbPress.length  > 0 ? dbPress  : FALLBACK_PRESS;
 
   return (
-    <section ref={ref} className="py-16 sm:py-20 lg:py-24 bg-[#faf7f2]">
+    <section ref={ref} className="py-12 sm:py-16 lg:py-20 bg-[#faf7f2]">
       <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
 
-        <div className="reveal text-center mb-14">
+        <div className="reveal text-center mb-8 sm:mb-10">
           <span className="section-label">Recognition</span>
           <h2 className="font-primary text-[32px] sm:text-[38px] lg:text-[45px]">Awards &amp; Press</h2>
           <div className="title-divider" />
