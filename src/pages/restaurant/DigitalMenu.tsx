@@ -122,40 +122,38 @@ function LanguageDropdownPanel({
         role="listbox"
         aria-label={t.selectLanguage}
         onClick={e => e.stopPropagation()}
-        className="absolute inset-x-3 top-full mt-2 sm:inset-x-auto sm:end-4 sm:w-[340px] z-50 bg-white/95 backdrop-blur-xl rounded-2xl shadow-[0_20px_50px_-12px_rgba(15,12,9,0.28)] border border-gray-200/80 overflow-hidden animate-[scaleIn_0.16s_ease-out]"
+        className="absolute end-3 sm:end-4 top-full mt-1.5 w-[235px] sm:w-[255px] z-50 bg-white/95 backdrop-blur-xl rounded-xl shadow-[0_16px_40px_-10px_rgba(15,12,9,0.28)] border border-gray-200/80 overflow-hidden animate-[scaleIn_0.16s_ease-out]"
       >
-        {/* Dropdown Header */}
-        <div className="px-3.5 py-2.5 bg-gray-50/90 border-b border-gray-100 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0">
+        {/* Compact Dropdown Header */}
+        <div className="px-2.5 py-1.5 bg-gray-50/90 border-b border-gray-100 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5 min-w-0">
             <span
-              className="w-6 h-6 rounded-lg flex items-center justify-center text-white shrink-0 shadow-sm"
+              className="w-5 h-5 rounded-md flex items-center justify-center text-white shrink-0 shadow-sm"
               style={{ background: 'linear-gradient(135deg,#c9a84c,#e8c060)' }}
             >
-              <FaGlobe className="text-[11px]" />
+              <FaGlobe className="text-[9px]" />
             </span>
-            <span className="text-[11px] font-bold uppercase tracking-wider text-gray-700 truncate">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-gray-700 truncate">
               {t.selectLanguage}
             </span>
           </div>
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 shrink-0">
             {translating && (
-              <span className="text-[10px] font-semibold text-accent flex items-center gap-1">
-                <FaSpinner className="animate-spin text-[9px]" /> {t.translatingMenu}
-              </span>
+              <FaSpinner className="animate-spin text-[9px] text-accent" title={t.translatingMenu} />
             )}
             <button
               type="button"
               onClick={onClose}
               aria-label="Close"
-              className="w-6 h-6 rounded-full bg-gray-200/70 hover:bg-gray-200 text-gray-500 flex items-center justify-center transition-colors"
+              className="w-5 h-5 rounded-full bg-gray-200/70 hover:bg-gray-200 text-gray-500 flex items-center justify-center transition-colors"
             >
-              <FaTimes className="text-[10px]" />
+              <FaTimes className="text-[9px]" />
             </button>
           </div>
         </div>
 
-        {/* Responsive 2-column Dropdown Grid */}
-        <div className="p-2.5 grid grid-cols-2 gap-1.5 max-h-[65vh] overflow-y-auto">
+        {/* Compact 2-column Dropdown Grid */}
+        <div className="p-2 grid grid-cols-2 gap-1 max-h-[55vh] overflow-y-auto">
           {MENU_LANGUAGES.map(item => {
             const active = item.code === lang;
             return (
@@ -168,14 +166,14 @@ function LanguageDropdownPanel({
                   onSelect(item.code);
                   onClose();
                 }}
-                className={`group flex items-center justify-between gap-1.5 p-2 rounded-xl border text-start transition-all ${active
+                className={`group flex items-center justify-between gap-1 px-2 py-1.5 rounded-lg border text-start transition-all ${active
                   ? 'bg-amber-50/90 border-amber-300 shadow-sm ring-1 ring-amber-200/60'
                   : 'bg-white border-gray-100 hover:border-amber-200 hover:bg-gray-50'
                   }`}
               >
-                <div className="flex items-center gap-2 min-w-0">
+                <div className="flex items-center gap-1.5 min-w-0">
                   <span
-                    className={`w-7 h-7 rounded-lg flex items-center justify-center text-[11px] font-bold shrink-0 transition-colors ${active
+                    className={`w-5 h-5 rounded-md flex items-center justify-center text-[9px] font-bold shrink-0 transition-colors ${active
                       ? 'text-white shadow-sm'
                       : 'bg-gray-100 text-gray-700 group-hover:bg-amber-100/70 group-hover:text-amber-900'
                       }`}
@@ -183,21 +181,18 @@ function LanguageDropdownPanel({
                   >
                     {item.scriptBadge}
                   </span>
-                  <div className="min-w-0">
-                    <p className="text-xs font-bold text-gray-900 leading-tight truncate">{item.nativeName}</p>
-                    <div className="flex items-center gap-1 mt-0.5">
-                      <span className="text-[10px] text-gray-400 leading-tight truncate">{item.englishName}</span>
-                      {item.dir === 'rtl' && (
-                        <span className="text-[8px] font-bold uppercase px-1 rounded bg-gray-100 text-gray-500 shrink-0">
-                          RTL
-                        </span>
-                      )}
-                    </div>
+                  <div className="min-w-0 flex items-center gap-1">
+                    <p className="text-[11px] font-semibold text-gray-900 leading-tight truncate">{item.nativeName}</p>
+                    {item.dir === 'rtl' && (
+                      <span className="text-[7px] font-bold uppercase px-1 rounded bg-gray-100 text-gray-500 shrink-0">
+                        RTL
+                      </span>
+                    )}
                   </div>
                 </div>
                 {active && (
-                  <span className="w-4 h-4 rounded-full bg-accent text-white flex items-center justify-center shrink-0">
-                    <FaCheck className="text-[8px]" />
+                  <span className="w-3.5 h-3.5 rounded-full bg-accent text-white flex items-center justify-center shrink-0">
+                    <FaCheck className="text-[7px]" />
                   </span>
                 )}
               </button>
@@ -205,22 +200,22 @@ function LanguageDropdownPanel({
           })}
         </div>
 
-        {/* Auto-translate Toggle */}
+        {/* Compact Auto-translate Toggle */}
         {lang !== 'en' && (
-          <div className="px-3.5 py-2.5 border-t border-gray-100 bg-gray-50/70">
+          <div className="px-2.5 py-1.5 border-t border-gray-100 bg-gray-50/70">
             <button
               type="button"
               onClick={onToggleAutoTranslate}
               className="w-full flex items-center justify-between gap-2 text-start"
             >
-              <span className="text-[11px] font-medium text-gray-600 leading-snug">
+              <span className="text-[10px] font-medium text-gray-600 leading-tight truncate">
                 {t.autoTranslateDishes}
               </span>
               <span
-                className={`w-8 h-[18px] rounded-full transition-colors shrink-0 inline-flex items-center p-0.5 ${autoTranslate ? 'bg-accent justify-end' : 'bg-gray-300 justify-start'
+                className={`w-7 h-4 rounded-full transition-colors shrink-0 inline-flex items-center p-0.5 ${autoTranslate ? 'bg-accent justify-end' : 'bg-gray-300 justify-start'
                   }`}
               >
-                <span className="w-3.5 h-3.5 rounded-full bg-white shadow" />
+                <span className="w-3 h-3 rounded-full bg-white shadow" />
               </span>
             </button>
           </div>
