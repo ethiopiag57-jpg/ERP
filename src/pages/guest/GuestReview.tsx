@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useBooking } from '../../context/BookingContext';
 import { useRoomContext } from '../../context/RoomContext';
@@ -27,6 +27,13 @@ export default function GuestReview() {
   );
 
   const [selectedBooking, setSelectedBooking] = useState(bookings[0]?.id ?? '');
+
+  // Keep selectedBooking synced when guest bookings finish loading asynchronously
+  useEffect(() => {
+    if (!selectedBooking && bookings.length > 0) {
+      setSelectedBooking(bookings[0].id);
+    }
+  }, [bookings, selectedBooking]);
   const [ratings, setRatings] = useState<Record<string, number>>(
     Object.fromEntries(CATEGORIES.map(c => [c.key, 0]))
   );
@@ -47,7 +54,7 @@ export default function GuestReview() {
   // Rounded value used only for star display
   const overallRatingRounded = Math.round(overallRating);
 
-  const canSubmit = title.trim() && body.trim() && overallRating > 0 && !submitting;
+  const canSubmit = !!selectedBooking && !isNaN(parseInt(selectedBooking, 10)) && title.trim() && body.trim() && overallRating > 0 && !submitting;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

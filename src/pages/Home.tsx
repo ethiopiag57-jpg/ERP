@@ -16,7 +16,6 @@ const WhyChooseUs       = lazy(() => import('../components/WhyChooseUs'));
 const PressAwards       = lazy(() => import('../components/PressAwards'));
 const LocationSection   = lazy(() => import('../components/LocationSection'));
 const Testimonials      = lazy(() => import('../components/Testimonials'));
-const ReviewsSection    = lazy(() => import('../components/ReviewsSection'));
 const FAQSection        = lazy(() => import('../components/FAQSection'));
 const Newsletter        = lazy(() => import('../components/Newsletter'));
 
@@ -103,17 +102,12 @@ export default function Home() {
         <LocationSection />
       </Suspense>
 
-      {/* 13 — Guest Testimonials */}
+      {/* 13 — Guest Reviews (live verified reviews + Write a Review CTA) */}
       <Suspense fallback={<SectionFallback />}>
         <Testimonials />
       </Suspense>
 
-      {/* 14 — Verified Guest Reviews (renders when DB reviews exist) */}
-      <Suspense fallback={null}>
-        <ReviewsSection />
-      </Suspense>
-
-      {/* 15 — FAQ */}
+      {/* 14 — FAQ */}
       <Suspense fallback={<SectionFallback />}>
         <FAQSection />
       </Suspense>
