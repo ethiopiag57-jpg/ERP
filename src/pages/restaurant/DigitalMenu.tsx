@@ -122,38 +122,38 @@ function LanguageDropdownPanel({
         role="listbox"
         aria-label={t.selectLanguage}
         onClick={e => e.stopPropagation()}
-        className="absolute end-3 sm:end-4 top-full mt-1.5 w-[235px] sm:w-[255px] z-50 bg-white/95 backdrop-blur-xl rounded-xl shadow-[0_16px_40px_-10px_rgba(15,12,9,0.28)] border border-gray-200/80 overflow-hidden animate-[scaleIn_0.16s_ease-out]"
+        className="absolute end-3 sm:end-4 top-full mt-2 w-[min(310px,calc(100vw-24px))] z-50 bg-white/95 backdrop-blur-xl rounded-2xl shadow-[0_20px_50px_-12px_rgba(15,12,9,0.28)] border border-gray-200/80 overflow-hidden animate-[scaleIn_0.16s_ease-out]"
       >
-        {/* Compact Dropdown Header */}
-        <div className="px-2.5 py-1.5 bg-gray-50/90 border-b border-gray-100 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5 min-w-0">
+        {/* Dropdown Header */}
+        <div className="px-3.5 py-2.5 bg-gray-50/90 border-b border-gray-100 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
             <span
-              className="w-5 h-5 rounded-md flex items-center justify-center text-white shrink-0 shadow-sm"
+              className="w-6 h-6 rounded-lg flex items-center justify-center text-white shrink-0 shadow-sm"
               style={{ background: 'linear-gradient(135deg,#c9a84c,#e8c060)' }}
             >
-              <FaGlobe className="text-[9px]" />
+              <FaGlobe className="text-[11px]" />
             </span>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-gray-700 truncate">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-gray-700 truncate">
               {t.selectLanguage}
             </span>
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
             {translating && (
-              <FaSpinner className="animate-spin text-[9px] text-accent" title={t.translatingMenu} />
+              <FaSpinner className="animate-spin text-[10px] text-accent" title={t.translatingMenu} />
             )}
             <button
               type="button"
               onClick={onClose}
               aria-label="Close"
-              className="w-5 h-5 rounded-full bg-gray-200/70 hover:bg-gray-200 text-gray-500 flex items-center justify-center transition-colors"
+              className="w-6 h-6 rounded-full bg-gray-200/70 hover:bg-gray-200 text-gray-500 flex items-center justify-center transition-colors"
             >
-              <FaTimes className="text-[9px]" />
+              <FaTimes className="text-[10px]" />
             </button>
           </div>
         </div>
 
-        {/* Compact 2-column Dropdown Grid */}
-        <div className="p-2 grid grid-cols-2 gap-1 max-h-[55vh] overflow-y-auto">
+        {/* Comfortable 2-column Dropdown Grid */}
+        <div className="p-2.5 grid grid-cols-2 gap-1.5 max-h-[60vh] overflow-y-auto">
           {MENU_LANGUAGES.map(item => {
             const active = item.code === lang;
             return (
@@ -166,14 +166,14 @@ function LanguageDropdownPanel({
                   onSelect(item.code);
                   onClose();
                 }}
-                className={`group flex items-center justify-between gap-1 px-2 py-1.5 rounded-lg border text-start transition-all ${active
+                className={`group flex items-center justify-between gap-1.5 px-2.5 py-2 rounded-xl border text-start transition-all ${active
                   ? 'bg-amber-50/90 border-amber-300 shadow-sm ring-1 ring-amber-200/60'
                   : 'bg-white border-gray-100 hover:border-amber-200 hover:bg-gray-50'
                   }`}
               >
-                <div className="flex items-center gap-1.5 min-w-0">
+                <div className="flex items-center gap-2 min-w-0">
                   <span
-                    className={`w-5 h-5 rounded-md flex items-center justify-center text-[9px] font-bold shrink-0 transition-colors ${active
+                    className={`w-6 h-6 rounded-lg flex items-center justify-center text-[10px] font-bold shrink-0 transition-colors ${active
                       ? 'text-white shadow-sm'
                       : 'bg-gray-100 text-gray-700 group-hover:bg-amber-100/70 group-hover:text-amber-900'
                       }`}
@@ -181,18 +181,21 @@ function LanguageDropdownPanel({
                   >
                     {item.scriptBadge}
                   </span>
-                  <div className="min-w-0 flex items-center gap-1">
-                    <p className="text-[11px] font-semibold text-gray-900 leading-tight truncate">{item.nativeName}</p>
-                    {item.dir === 'rtl' && (
-                      <span className="text-[7px] font-bold uppercase px-1 rounded bg-gray-100 text-gray-500 shrink-0">
-                        RTL
-                      </span>
-                    )}
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold text-gray-900 leading-tight truncate">{item.nativeName}</p>
+                    <div className="flex items-center gap-1 mt-0.5">
+                      <span className="text-[9px] text-gray-400 leading-tight truncate">{item.englishName}</span>
+                      {item.dir === 'rtl' && (
+                        <span className="text-[7px] font-bold uppercase px-1 rounded bg-gray-100 text-gray-500 shrink-0">
+                          RTL
+                        </span>
+                      )}
+                    </div>
                   </div>
                 </div>
                 {active && (
-                  <span className="w-3.5 h-3.5 rounded-full bg-accent text-white flex items-center justify-center shrink-0">
-                    <FaCheck className="text-[7px]" />
+                  <span className="w-4 h-4 rounded-full bg-accent text-white flex items-center justify-center shrink-0">
+                    <FaCheck className="text-[8px]" />
                   </span>
                 )}
               </button>
@@ -200,22 +203,22 @@ function LanguageDropdownPanel({
           })}
         </div>
 
-        {/* Compact Auto-translate Toggle */}
+        {/* Auto-translate Toggle */}
         {lang !== 'en' && (
-          <div className="px-2.5 py-1.5 border-t border-gray-100 bg-gray-50/70">
+          <div className="px-3.5 py-2 border-t border-gray-100 bg-gray-50/70">
             <button
               type="button"
               onClick={onToggleAutoTranslate}
               className="w-full flex items-center justify-between gap-2 text-start"
             >
-              <span className="text-[10px] font-medium text-gray-600 leading-tight truncate">
+              <span className="text-[11px] font-medium text-gray-600 leading-tight">
                 {t.autoTranslateDishes}
               </span>
               <span
-                className={`w-7 h-4 rounded-full transition-colors shrink-0 inline-flex items-center p-0.5 ${autoTranslate ? 'bg-accent justify-end' : 'bg-gray-300 justify-start'
+                className={`w-8 h-[18px] rounded-full transition-colors shrink-0 inline-flex items-center p-0.5 ${autoTranslate ? 'bg-accent justify-end' : 'bg-gray-300 justify-start'
                   }`}
               >
-                <span className="w-3 h-3 rounded-full bg-white shadow" />
+                <span className="w-3.5 h-3.5 rounded-full bg-white shadow" />
               </span>
             </button>
           </div>
@@ -738,8 +741,8 @@ function MenuCard({ item, inCart, liked, onToggleLike, onAdd, onRemove, onOpen, 
       <div className="relative">
         <button onClick={onOpen} className="relative block w-full">
           {item.image_url
-            ? <img src={item.image_url} alt={itemName} className="w-full h-28 object-cover" loading="lazy" />
-            : <div className="w-full h-28 flex items-center justify-center" style={{ background: 'linear-gradient(135deg,#fef3c7,#fde68a)' }}><FaUtensils className="text-2xl text-yellow-300" /></div>}
+            ? <img src={item.image_url} alt={itemName} className="w-full h-28 sm:h-32 object-cover" loading="lazy" />
+            : <div className="w-full h-28 sm:h-32 flex items-center justify-center" style={{ background: 'linear-gradient(135deg,#fef3c7,#fde68a)' }}><FaUtensils className="text-2xl text-yellow-300" /></div>}
           {item.is_featured && <div className="absolute top-2 start-2 flex items-center gap-1 bg-orange-500 text-white text-[8px] font-bold uppercase px-2 py-0.5 rounded-full shadow"><FaFire className="text-[7px]" /> {t.popular}</div>}
           {item.prep_time && available && (
             <div className="absolute bottom-2 start-2 bg-black/60 backdrop-blur-sm text-white text-[9px] font-medium px-2 py-0.5 rounded-full flex items-center gap-1">
@@ -757,27 +760,27 @@ function MenuCard({ item, inCart, liked, onToggleLike, onAdd, onRemove, onOpen, 
           <FaHeart className={`text-[11px] ${liked ? 'text-red-500' : 'text-gray-300'}`} />
         </button>
       </div>
-      <div className="p-2.5 flex flex-col flex-1">
+      <div className="p-3 flex flex-col flex-1">
         <button onClick={onOpen} className="block w-full text-start mb-1.5">
           <h4 className="font-semibold text-gray-900 text-sm leading-tight line-clamp-1">{itemName}</h4>
-          {itemDesc && <p className="text-[11px] text-gray-400 mt-0.5 line-clamp-2 leading-relaxed">{itemDesc}</p>}
+          {itemDesc && <p className="text-[11px] text-gray-400 mt-1 line-clamp-2 leading-relaxed">{itemDesc}</p>}
         </button>
         <Badges item={item} size="xs" hidePopular t={t} />
-        <div className="flex items-center justify-between mt-auto pt-2.5">
+        <div className="flex items-center justify-between mt-auto pt-3">
           <div className="flex items-baseline gap-1.5">
-            <span className="text-accent font-bold">${parseFloat(item.effective_price ?? item.price).toFixed(2)}</span>
+            <span className="text-accent font-bold text-sm sm:text-base">${parseFloat(item.effective_price ?? item.price).toFixed(2)}</span>
             {item.effective_price && parseFloat(item.effective_price) < parseFloat(item.price) && (
               <span className="text-[10px] text-gray-400 line-through">${parseFloat(item.price).toFixed(2)}</span>
             )}
           </div>
           {available && (inCart > 0 ? (
             <div className="flex items-center gap-1.5">
-              <button onClick={onRemove} className="w-6 h-6 rounded-full border-2 border-accent/40 text-accent flex items-center justify-center"><FaMinus className="text-[8px]" /></button>
+              <button onClick={onRemove} className="w-7 h-7 rounded-full border-2 border-accent/40 text-accent flex items-center justify-center"><FaMinus className="text-[9px]" /></button>
               <span className="text-sm font-bold text-accent w-4 text-center">{inCart}</span>
-              <button onClick={onAdd} className="w-6 h-6 rounded-full bg-accent text-white flex items-center justify-center shadow-md shadow-accent/30"><FaPlus className="text-[8px]" /></button>
+              <button onClick={onAdd} className="w-7 h-7 rounded-full bg-accent text-white flex items-center justify-center shadow-md shadow-accent/30"><FaPlus className="text-[9px]" /></button>
             </div>
           ) : (
-            <button onClick={onOpen} className="w-7 h-7 rounded-full bg-accent text-white flex items-center justify-center shadow-md shadow-accent/30 active:scale-90" title={t.chooseOptionsAdd}><FaPlus className="text-xs" /></button>
+            <button onClick={onOpen} className="w-8 h-8 rounded-full bg-accent text-white flex items-center justify-center shadow-md shadow-accent/30 active:scale-90" title={t.chooseOptionsAdd}><FaPlus className="text-xs" /></button>
           ))}
         </div>
       </div>
@@ -1198,7 +1201,7 @@ export default function DigitalMenu() {
 
       {/* ── Sticky header ── */}
       <div className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-gray-100">
-        <div className="relative flex items-center justify-between gap-2 px-4 py-1.5 max-w-2xl mx-auto">
+        <div className="relative flex items-center justify-between gap-2 px-4 py-2 max-w-2xl mx-auto">
           <div className="flex items-center gap-2 min-w-0">
             <div className="w-7 h-7 rounded-lg flex items-center justify-center shadow-sm shrink-0" style={{ background: 'linear-gradient(135deg,#c9a84c,#f5d07a)' }}>
               <FaUtensils className="text-white text-[11px]" />
@@ -1257,13 +1260,13 @@ export default function DigitalMenu() {
         )}
 
         {!search && (
-          <div ref={tabsRef} style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }} className="flex gap-1.5 px-4 pb-1.5 overflow-x-auto scrollbar-hide max-w-2xl mx-auto">
+          <div ref={tabsRef} style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }} className="flex gap-1.5 px-4 pb-2 overflow-x-auto scrollbar-hide max-w-2xl mx-auto">
             <button data-cat="all" onClick={() => selectCategory(null)}
-              className={`shrink-0 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide transition-all ${activeCategory === null ? 'text-white shadow-sm' : 'bg-gray-100 text-gray-500'}`}
+              className={`shrink-0 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wide transition-all ${activeCategory === null ? 'text-white shadow-sm' : 'bg-gray-100 text-gray-500'}`}
               style={activeCategory === null ? { background: 'linear-gradient(135deg,#c9a84c,#e8c060)' } : {}}>{t.all}</button>
             {categories.map(cat => (
               <button key={cat.id} data-cat={cat.id} onClick={() => selectCategory(cat.id)}
-                className={`shrink-0 flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide transition-all ${activeCategory === cat.id ? 'text-white shadow-sm' : 'bg-gray-100 text-gray-500'}`}
+                className={`shrink-0 flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wide transition-all ${activeCategory === cat.id ? 'text-white shadow-sm' : 'bg-gray-100 text-gray-500'}`}
                 style={activeCategory === cat.id ? { background: 'linear-gradient(135deg,#c9a84c,#e8c060)' } : {}}>
                 {cat.icon && <span>{cat.icon}</span>}{tr(cat.name)}
               </button>
@@ -1274,48 +1277,9 @@ export default function DigitalMenu() {
 
       {/* ── Content ── */}
       <div className="max-w-2xl mx-auto px-4">
-        {/* 1-Tap Quick Language Strip (always accessible on menu face, zero popup) */}
-        {!search && (
-          <div
-            style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
-            className="flex items-center gap-1.5 pt-2 pb-0.5 overflow-x-auto scrollbar-hide"
-            aria-label={t.selectLanguage}
-          >
-            <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-gray-400 shrink-0 pe-0.5">
-              <FaGlobe className="text-accent text-[11px]" />
-            </span>
-            {MENU_LANGUAGES.map(item => {
-              const active = item.code === lang;
-              return (
-                <button
-                  key={item.code}
-                  type="button"
-                  onClick={() => handleSelectLang(item.code)}
-                  className={`shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all border ${active
-                    ? 'text-white border-transparent shadow-sm'
-                    : 'bg-white text-gray-600 border-gray-200 hover:border-amber-300 hover:text-gray-900'
-                    }`}
-                  style={active ? { background: 'linear-gradient(135deg,#c9a84c,#e8c060)' } : {}}
-                >
-                  <span
-                    className={`w-4 h-4 rounded-full text-[9px] font-bold inline-flex items-center justify-center leading-none ${active
-                      ? 'bg-white/25 text-white'
-                      : 'bg-gray-100 text-gray-500'
-                      }`}
-                  >
-                    {item.scriptBadge}
-                  </span>
-                  <span>{item.nativeName}</span>
-                  {active && translating && <FaSpinner className="animate-spin text-[9px] ms-0.5" />}
-                </button>
-              );
-            })}
-          </div>
-        )}
-
         {/* Sleek 1-Line Kitchen Status + Schedule + Offers Strip */}
         {!search && (
-          <div className="mt-1.5 rounded-xl px-3 py-1.5 text-white shadow-sm"
+          <div className="mt-2.5 rounded-xl px-3.5 py-2 text-white shadow-sm"
             style={{ background: 'linear-gradient(135deg, #1c1917 0%, #292524 65%, #78551a 100%)' }}>
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 min-w-0">
@@ -1365,7 +1329,7 @@ export default function DigitalMenu() {
         )}
 
         {/* Single Clean Filter & Menu/Sort Row */}
-        <div style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }} className="flex items-center gap-1.5 pt-2 pb-1 overflow-x-auto scrollbar-hide">
+        <div style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }} className="flex items-center gap-2 pt-2.5 pb-1.5 overflow-x-auto scrollbar-hide">
           {[
             { key: 'all', label: t.all },
             { key: 'popular', label: `🔥 ${t.popular}` },
@@ -1378,7 +1342,7 @@ export default function DigitalMenu() {
             <button
               key={f.key}
               onClick={() => setDietFilter(f.key as typeof dietFilter)}
-              className={`shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all border ${dietFilter === f.key
+              className={`shrink-0 px-3 py-1.5 rounded-full text-[11px] font-semibold transition-all border ${dietFilter === f.key
                 ? 'bg-gray-900 text-white border-gray-900 shadow-sm'
                 : 'bg-white text-gray-600 border-gray-200 hover:border-gray-300'
                 }`}
@@ -1390,7 +1354,7 @@ export default function DigitalMenu() {
             <select
               value={selectedMenuId ?? ''}
               onChange={e => { setSelectedMenuId(e.target.value ? Number(e.target.value) : null); setActiveCategory(null); }}
-              className="shrink-0 bg-white border border-gray-200 rounded-full px-2.5 py-1 text-[11px] font-semibold text-gray-600 focus:outline-none focus:border-accent"
+              className="shrink-0 bg-white border border-gray-200 rounded-full px-3 py-1.5 text-[11px] font-semibold text-gray-600 focus:outline-none focus:border-accent"
             >
               <option value="">{t.allMenus}</option>
               {namedMenus.map(nm => <option key={nm.id} value={nm.id}>{tr(nm.name)}</option>)}
@@ -1399,7 +1363,7 @@ export default function DigitalMenu() {
           <select
             value={sortBy}
             onChange={e => setSortBy(e.target.value as typeof sortBy)}
-            className="ms-auto shrink-0 bg-white border border-gray-200 rounded-full px-2.5 py-1 text-[11px] font-semibold text-gray-600 focus:outline-none focus:border-accent"
+            className="ms-auto shrink-0 bg-white border border-gray-200 rounded-full px-3 py-1.5 text-[11px] font-semibold text-gray-600 focus:outline-none focus:border-accent"
           >
             <option value="default">{t.sort}</option>
             <option value="price_asc">{t.priceAsc}</option>
@@ -1463,7 +1427,7 @@ export default function DigitalMenu() {
           </div>
         )}
 
-        <div className="pt-2 pb-1.5">
+        <div className="pt-2.5 pb-2">
           {search
             ? <p className="text-gray-600 text-xs"><strong>{visibleItems.length}</strong> {visibleItems.length !== 1 ? t.resultPlural : t.resultSingular} {t.resultsFor} <strong className="text-accent">"{search}"</strong></p>
             : activeCategory !== null
@@ -1475,14 +1439,14 @@ export default function DigitalMenu() {
         {categories.length === 0
           ? <div className="flex flex-col items-center justify-center py-24 text-center"><div className="w-20 h-20 rounded-3xl flex items-center justify-center mb-4" style={{ background: 'linear-gradient(135deg,#fef3c7,#fde68a)' }}><FaUtensils className="text-4xl text-yellow-400" /></div><p className="font-semibold text-gray-500 text-lg">{t.menuComingSoon}</p><p className="text-gray-400 text-sm mt-1">{t.askStaffSpecials}</p></div>
           : search || activeCategory !== null || dietFilter !== 'all' || sortBy !== 'default'
-            ? <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pb-4">{visibleItems.length === 0 ? <div className="col-span-2 sm:col-span-3 text-center py-16 text-gray-400 text-sm">{t.noDishesMatch}</div> : visibleItems.map(item => <MenuCard key={item.id} item={item} inCart={cart.find(c => c.item.id === item.id)?.quantity ?? 0} liked={favorites.includes(item.id)} onToggleLike={() => toggleFavorite(item.id)} onAdd={() => addToCart(item)} onRemove={() => removeFromCart(item.id)} onOpen={() => setModalItem(item)} t={t} tr={tr} />)}</div>
+            ? <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-3.5 pb-4">{visibleItems.length === 0 ? <div className="col-span-2 sm:col-span-3 text-center py-16 text-gray-400 text-sm">{t.noDishesMatch}</div> : visibleItems.map(item => <MenuCard key={item.id} item={item} inCart={cart.find(c => c.item.id === item.id)?.quantity ?? 0} liked={favorites.includes(item.id)} onToggleLike={() => toggleFavorite(item.id)} onAdd={() => addToCart(item)} onRemove={() => removeFromCart(item.id)} onOpen={() => setModalItem(item)} t={t} tr={tr} />)}</div>
             : <div className="space-y-8 pb-4">{categories.map(cat => cat.items.length === 0 ? null : (
               <section key={cat.id}>
                 <div className="flex items-center justify-between mb-3">
                   <div className="flex items-center gap-2">{cat.icon && <span className="text-lg">{cat.icon}</span>}<h3 className="font-primary text-xl text-gray-900">{tr(cat.name)}</h3><span className="text-gray-400 text-xs">({cat.items.length})</span></div>
                   <button onClick={() => selectCategory(cat.id)} className="flex items-center gap-1 text-accent text-xs font-bold hover:underline">{t.seeAll} <FaChevronRight className={`text-[9px] ${isRtl ? 'rotate-180' : ''}`} /></button>
                 </div>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">{cat.items.slice(0, 4).map(item => <MenuCard key={item.id} item={item} inCart={cart.find(c => c.item.id === item.id)?.quantity ?? 0} liked={favorites.includes(item.id)} onToggleLike={() => toggleFavorite(item.id)} onAdd={() => addToCart(item)} onRemove={() => removeFromCart(item.id)} onOpen={() => setModalItem(item)} t={t} tr={tr} />)}</div>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-3.5">{cat.items.slice(0, 4).map(item => <MenuCard key={item.id} item={item} inCart={cart.find(c => c.item.id === item.id)?.quantity ?? 0} liked={favorites.includes(item.id)} onToggleLike={() => toggleFavorite(item.id)} onAdd={() => addToCart(item)} onRemove={() => removeFromCart(item.id)} onOpen={() => setModalItem(item)} t={t} tr={tr} />)}</div>
                 {cat.items.length > 4 && <button onClick={() => selectCategory(cat.id)} className="mt-3 w-full py-2.5 rounded-2xl border border-gray-200 text-gray-500 text-xs font-bold uppercase tracking-wide hover:border-accent hover:text-accent transition-colors flex items-center justify-center gap-2">+{cat.items.length - 4} {t.moreInCategory} {tr(cat.name)} <FaChevronRight className={`text-[9px] ${isRtl ? 'rotate-180' : ''}`} /></button>}
               </section>
             ))}</div>
