@@ -8,12 +8,20 @@ import {
   FaUser, FaBed, FaCalendarAlt, FaCreditCard,
   FaCopy, FaCircle, FaMoneyBillWave, FaLock, FaSpinner,
   FaExclamationTriangle, FaPhone, FaEnvelope,
-  FaConciergeBell, FaShieldAlt, FaGlobe,
+  FaConciergeBell, FaShieldAlt, FaGlobe, FaUniversity, FaUpload, FaTimes,
 } from 'react-icons/fa';
 import { createStripeCheckoutSession, verifyStripeSession } from '../api';
 import type { Booking } from '../types';
 
-type PaymentMethod = 'pay_now' | 'pay_on_arrival';
+type PaymentMethod = 'pay_now' | 'local_payment' | 'pay_on_arrival';
+
+const LOCAL_PROVIDERS = [
+  { key: 'CBE',       label: 'CBE (Commercial Bank)', account: '1000 1234 5678 9', holder: 'Bloom Addis Hotel PLC' },
+  { key: 'Telebirr',  label: 'Telebirr Wallet',       account: '+251 91 100 0000', holder: 'Bloom Addis Hotel' },
+  { key: 'Abyssinia', label: 'Bank of Abyssinia',     account: '2000 9876 5432 1', holder: 'Bloom Addis Hotel PLC' },
+  { key: 'Awash',     label: 'Awash Bank',            account: '0130 4567 8901 0', holder: 'Bloom Addis Hotel PLC' },
+  { key: 'Dashen',    label: 'Dashen Bank',           account: '5011 2233 4455 6', holder: 'Bloom Addis Hotel PLC' },
+];
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 function daysBetween(a: string, b: string) {
@@ -60,7 +68,12 @@ function LiveConfirmation({
   }, []);
 
   const isComplete = stepsReached >= CONFIRMATION_STEPS.length;
-  const payLabel = paymentMethod === 'pay_now' ? 'Paid by card' : 'Pay on arrival';
+  const payLabel =
+    paymentMethod === 'pay_now'
+      ? 'Paid by card (Stripe)'
+      : paymentMethod === 'local_payment'
+      ? 'Local payment submitted (pending verification)'
+      : 'Pay on arrival';
 
   const copyCode = () => {
     if (!booking) return;
@@ -170,6 +183,11 @@ function LiveConfirmation({
           <div className="mt-6 pt-4 border-t border-accent/10 text-xs text-gray-400 text-center">
             A confirmation email with your booking details has been sent to{' '}
             <strong className="text-gray-600">{email}</strong>
+            {paymentMethod === 'local_payment' && (
+              <p className="mt-1 text-emerald-700">
+                Our front office team will verify your FT / transaction reference and confirm your booking shortly.
+              </p>
+            )}
             {paymentMethod === 'pay_on_arrival' && (
               <p className="mt-1 text-amber-600">
                 Present your confirmation code at check-in to complete payment.
@@ -288,6 +306,11 @@ export default function BookingPage() {
   const [requests,       setRequests]       = useState('');
   const [errors,         setErrors]         = useState<Record<string, string>>({});
   const [paymentMethod,  setPaymentMethod]  = useState<PaymentMethod>('pay_now');
+  const [localProvider,  setLocalProvider]  = useState('CBE');
+  const [ftRef,          setFtRef]          = useState('');
+  const [receiptFile,    setReceiptFile]    = useState<File | null>(null);
+  const [receiptPreview, setReceiptPreview] = useState<string | null>(null);
+  const [copiedAcct,     setCopiedAcct]     = useState(false);
   const [submitting,     setSubmitting]     = useState(false);
   const [verifyingStripe, setVerifyingStripe] = useState(false);
   const [stripeNotice,   setStripeNotice]   = useState<string | null>(null);
@@ -422,7 +445,9 @@ export default function BookingPage() {
       if (!phone.trim())          e.phone = 'Required';
     }
     if (step === 2) {
-      // Stripe Hosted Checkout collects card details securely on Stripe's PCI-DSS page
+      if (paymentMethod === 'local_payment') {
+        if (!ftRef.trim()) e.ftRef = 'Please enter the FT / transaction reference number';
+      }
     }
     setErrors(e);
     return Object.keys(e).length === 0;
@@ -443,7 +468,13 @@ export default function BookingPage() {
       setBookingError(null);
       setStripeNotice(null);
       try {
-        // Always create booking as 'unpaid' first; Stripe webhook/verify marks it 'paid'
+        const localPayNote =
+          paymentMethod === 'local_payment'
+            ? `[LOCAL PAY: ${localProvider} | FT/REF: ${ftRef.trim()}${receiptFile ? ` | RECEIPT: ${receiptFile.name}` : ''}]`
+            : '';
+        const mergedRequests = [localPayNote, requests.trim()].filter(Boolean).join('\n');
+
+        // Always create booking as 'unpaid' first; Stripe or Front Office verification marks it 'paid'
         const b = await createBooking({
           roomId: room.id, roomName: room.name, roomImage: room.imageLg,
           pricePerNight: room.price, checkIn, checkOut, nights, totalPrice: total,
@@ -452,7 +483,7 @@ export default function BookingPage() {
           guestName:       name,
           guestEmail:      email,
           guestPhone:      phone,
-          specialRequests: requests,
+          specialRequests: mergedRequests,
           paymentStatus:   'unpaid',
         });
         const isLocal = b.confirmationCode.startsWith('ABH-LOCAL-');
@@ -650,12 +681,12 @@ export default function BookingPage() {
         <p className="text-[10px] font-tertiary uppercase tracking-[2px] text-gray-500 mb-3">
           Select Payment Method
         </p>
-        <div className="grid sm:grid-cols-2 gap-4">
-          {/* Pay Now */}
+        <div className="grid sm:grid-cols-3 gap-3">
+          {/* Pay Now — International Card */}
           <button
             type="button"
             onClick={() => setPaymentMethod('pay_now')}
-            className={`flex flex-col items-start gap-2 p-5 border-2 text-left transition-all
+            className={`flex flex-col items-start gap-2 p-4 rounded-xl border-2 text-left transition-all
               ${paymentMethod === 'pay_now'
                 ? 'border-accent bg-accent/5'
                 : 'border-gray-200 hover:border-gray-300 bg-white'}`}
@@ -665,12 +696,38 @@ export default function BookingPage() {
               <FaCreditCard className="text-sm" />
             </div>
             <div>
-              <p className="font-primary text-base leading-tight">Pay Now</p>
-              <p className="text-gray-400 text-xs mt-0.5">
-                Secure card payment. Booking confirmed instantly.
+              <p className="font-primary text-base leading-tight">International Card</p>
+              <p className="text-gray-400 text-[11px] mt-0.5">
+                Visa, Mastercard, Apple Pay via Stripe.
               </p>
             </div>
             {paymentMethod === 'pay_now' && (
+              <span className="text-[10px] font-tertiary uppercase tracking-[2px] text-accent flex items-center gap-1">
+                <FaCheck className="text-[9px]" /> Selected
+              </span>
+            )}
+          </button>
+
+          {/* Local Payment — Bank / Telebirr */}
+          <button
+            type="button"
+            onClick={() => setPaymentMethod('local_payment')}
+            className={`flex flex-col items-start gap-2 p-4 rounded-xl border-2 text-left transition-all
+              ${paymentMethod === 'local_payment'
+                ? 'border-accent bg-accent/5'
+                : 'border-gray-200 hover:border-gray-300 bg-white'}`}
+          >
+            <div className={`w-9 h-9 rounded-full flex items-center justify-center
+              ${paymentMethod === 'local_payment' ? 'bg-accent text-white' : 'bg-gray-100 text-gray-400'}`}>
+              <FaUniversity className="text-sm" />
+            </div>
+            <div>
+              <p className="font-primary text-base leading-tight">Local Payment</p>
+              <p className="text-gray-400 text-[11px] mt-0.5">
+                Telebirr / CBE / Bank + FT &amp; receipt.
+              </p>
+            </div>
+            {paymentMethod === 'local_payment' && (
               <span className="text-[10px] font-tertiary uppercase tracking-[2px] text-accent flex items-center gap-1">
                 <FaCheck className="text-[9px]" /> Selected
               </span>
@@ -681,7 +738,7 @@ export default function BookingPage() {
           <button
             type="button"
             onClick={() => setPaymentMethod('pay_on_arrival')}
-            className={`flex flex-col items-start gap-2 p-5 border-2 text-left transition-all
+            className={`flex flex-col items-start gap-2 p-4 rounded-xl border-2 text-left transition-all
               ${paymentMethod === 'pay_on_arrival'
                 ? 'border-accent bg-accent/5'
                 : 'border-gray-200 hover:border-gray-300 bg-white'}`}
@@ -692,8 +749,8 @@ export default function BookingPage() {
             </div>
             <div>
               <p className="font-primary text-base leading-tight">Pay on Arrival</p>
-              <p className="text-gray-400 text-xs mt-0.5">
-                Reserve now, pay in cash or card at check-in.
+              <p className="text-gray-400 text-[11px] mt-0.5">
+                Reserve now, pay at check-in.
               </p>
             </div>
             {paymentMethod === 'pay_on_arrival' && (
@@ -752,6 +809,133 @@ export default function BookingPage() {
           </p>
         </div>
       )}
+
+      {/* Local Payment — Bank / Telebirr + FT ref + Receipt upload */}
+      {paymentMethod === 'local_payment' && (() => {
+        const prov = LOCAL_PROVIDERS.find(p => p.key === localProvider) ?? LOCAL_PROVIDERS[0];
+        return (
+          <div className="rounded-2xl border border-[#e5dfd6] bg-[#faf7f2] p-5 sm:p-6 space-y-4">
+            <div className="flex items-center justify-between flex-wrap gap-2">
+              <div className="flex items-center gap-2 text-xs text-gray-700 font-tertiary uppercase tracking-[2px] font-semibold">
+                <FaUniversity className="text-[11px] text-accent" />
+                <span>Local Bank / Telebirr Transfer</span>
+              </div>
+              <span className="text-[10px] font-tertiary uppercase tracking-[1.5px] text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-full">
+                Manual Verification
+              </span>
+            </div>
+
+            {/* Provider selector */}
+            <div className="flex flex-wrap gap-2">
+              {LOCAL_PROVIDERS.map(p => (
+                <button
+                  key={p.key}
+                  type="button"
+                  onClick={() => { setLocalProvider(p.key); setCopiedAcct(false); }}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-medium border transition-colors ${
+                    localProvider === p.key
+                      ? 'bg-accent border-accent text-white shadow-sm'
+                      : 'bg-white border-gray-200 text-gray-600 hover:border-accent/40'
+                  }`}
+                >
+                  {p.key}
+                </button>
+              ))}
+            </div>
+
+            {/* Account details */}
+            <div className="bg-white rounded-xl border border-[#ede8e0] p-4 flex items-center justify-between gap-3 flex-wrap">
+              <div>
+                <p className="text-[10px] font-tertiary uppercase tracking-[2px] text-gray-400">{prov.label}</p>
+                <p className="font-mono text-base font-bold text-gray-900 mt-0.5">{prov.account}</p>
+                <p className="text-xs text-gray-500">{prov.holder}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  navigator.clipboard?.writeText(prov.account.replace(/\s+/g, '')).catch(() => {});
+                  setCopiedAcct(true);
+                  setTimeout(() => setCopiedAcct(false), 1800);
+                }}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-200 text-xs font-tertiary uppercase tracking-[1.5px] text-gray-600 hover:border-accent hover:text-accent transition-colors"
+              >
+                {copiedAcct ? <><FaCheck className="text-emerald-600 text-[10px]" /> Copied</> : <><FaCopy className="text-[10px]" /> Copy</>}
+              </button>
+            </div>
+
+            {/* FT / Transaction Reference */}
+            <div>
+              <label className="block text-[10px] font-tertiary uppercase tracking-[2px] text-gray-600 mb-1.5">
+                FT / Transaction Reference Number *
+              </label>
+              <input
+                value={ftRef}
+                onChange={e => { setFtRef(e.target.value); setErrors(prev => ({ ...prev, ftRef: '' })); }}
+                placeholder="e.g. FT27001ABC123 or Telebirr Transaction ID"
+                className={inputCls('ftRef') + ' rounded-xl bg-white'}
+              />
+              <Err field="ftRef" />
+            </div>
+
+            {/* Receipt upload */}
+            <div>
+              <label className="block text-[10px] font-tertiary uppercase tracking-[2px] text-gray-600 mb-1.5">
+                Upload Payment Receipt / Screenshot (optional)
+              </label>
+              {!receiptFile ? (
+                <label className="flex flex-col items-center justify-center gap-2 border-2 border-dashed border-gray-300 hover:border-accent bg-white rounded-xl p-5 cursor-pointer transition-colors text-center">
+                  <FaUpload className="text-accent text-lg" />
+                  <span className="text-xs font-medium text-gray-700">Click to attach receipt image or PDF</span>
+                  <span className="text-[10px] text-gray-400">JPG, PNG, or PDF up to 5 MB</span>
+                  <input
+                    type="file"
+                    accept="image/*,.pdf"
+                    className="hidden"
+                    onChange={e => {
+                      const f = e.target.files?.[0];
+                      if (!f) return;
+                      setReceiptFile(f);
+                      if (f.type.startsWith('image/')) {
+                        const reader = new FileReader();
+                        reader.onload = () => setReceiptPreview(String(reader.result));
+                        reader.readAsDataURL(f);
+                      } else {
+                        setReceiptPreview(null);
+                      }
+                    }}
+                  />
+                </label>
+              ) : (
+                <div className="flex items-center gap-3 bg-white border border-emerald-200 rounded-xl p-3">
+                  {receiptPreview ? (
+                    <img src={receiptPreview} alt="Receipt preview" className="w-14 h-14 object-cover rounded-lg border border-gray-200 shrink-0" />
+                  ) : (
+                    <div className="w-14 h-14 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center text-xs font-bold shrink-0">
+                      PDF
+                    </div>
+                  )}
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs font-semibold text-gray-800 truncate">{receiptFile.name}</p>
+                    <p className="text-[10px] text-emerald-600">{(receiptFile.size / 1024).toFixed(1)} KB · Attached</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => { setReceiptFile(null); setReceiptPreview(null); }}
+                    className="w-8 h-8 rounded-full bg-gray-100 hover:bg-red-50 text-gray-500 hover:text-red-500 flex items-center justify-center"
+                    aria-label="Remove receipt"
+                  >
+                    <FaTimes className="text-xs" />
+                  </button>
+                </div>
+              )}
+            </div>
+
+            <p className="text-[11px] text-gray-500">
+              After submitting, our front office will verify your FT reference and update your booking to <strong>Paid &amp; Confirmed</strong>.
+            </p>
+          </div>
+        );
+      })()}
 
       {/* Pay on arrival info banner */}
       {paymentMethod === 'pay_on_arrival' && (
@@ -894,6 +1078,8 @@ export default function BookingPage() {
                       <>{step === 2
                         ? paymentMethod === 'pay_now'
                           ? 'Pay Securely with Stripe'
+                          : paymentMethod === 'local_payment'
+                          ? 'Submit Payment Proof'
                           : 'Confirm Reservation'
                         : 'Continue'} <FaArrowRight className="text-xs" /></>
                     )}
