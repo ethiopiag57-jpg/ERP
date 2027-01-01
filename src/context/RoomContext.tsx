@@ -81,16 +81,18 @@ const STATIC_ROOMS: Room[] = [
 
 // ── API mapper ────────────────────────────────────────────────────────────────
 function apiToRoom(r: RoomListItem): Room {
+  const fallback = STATIC_ROOMS.find(s => s.id === r.id);
+  const apiDesc = (r as { description?: string }).description;
   return {
     id:          r.id,
     name:        r.name,
-    description: '',
+    description: apiDesc || fallback?.description || '',
     facilities:  [],
     size:        r.size,
     maxPerson:   r.max_person,
     price:       parseFloat(r.price),
-    image:       normaliseImageUrl(r.image)    ?? '',
-    imageLg:     normaliseImageUrl(r.image_lg) ?? '',
+    image:       normaliseImageUrl(r.image)    ?? fallback?.image   ?? '',
+    imageLg:     normaliseImageUrl(r.image_lg) ?? fallback?.imageLg ?? '',
     images:      undefined,
     isAvailable: r.is_available,
     quantity:    r.quantity ?? 1,
@@ -104,9 +106,11 @@ async function loadRoomsFromApi(params?: Parameters<typeof fetchRooms>[0]): Prom
     const result = await fetchRooms(params ?? {});
     const items  = (result as { results?: RoomListItem[] }).results
                 ?? (result as unknown as RoomListItem[]);
-    if (Array.isArray(items) && items.length > 0) return items.map(apiToRoom);
-    // API returned empty — always fall back to static rooms when no filter is applied
-    return STATIC_ROOMS;
+    if (Array.isArray(items)) {
+      if (items.length > 0) return items.map(apiToRoom);
+      return noFilter ? STATIC_ROOMS : [];
+    }
+    return noFilter ? STATIC_ROOMS : [];
   } catch {
     return noFilter ? STATIC_ROOMS : [];
   }
@@ -161,15 +165,16 @@ export function RoomContext({ children }: { children: ReactNode }) {
 
   const handleCheck = (e: React.FormEvent) => {
     e.preventDefault();
+    const totalAdults = parseInt(adults, 10) || 1;
+    const totalKids   = parseInt(kids, 10) || 0;
     setLoading(true);
     loadRoomsFromApi({
-      adults:    +adults[0],
-      kids:      +kids[0],
+      adults:    totalAdults,
+      kids:      totalKids,
       check_in:  checkIn,
       check_out: checkOut,
     }).then(data => {
-      // If filtered search returns nothing, keep showing all rooms
-      setRooms(data.length > 0 ? data : STATIC_ROOMS);
+      setRooms(data);
       setLoading(false);
     });
   };

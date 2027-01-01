@@ -9,12 +9,20 @@ import { FaArrowRight } from 'react-icons/fa';
  * On submit: filters available rooms in context then navigates to /rooms.
  */
 export default function BookForm() {
-  const { handleCheck } = useRoomContext();
+  const { handleCheck, checkIn, checkOut, adults, kids } = useRoomContext();
   const navigate = useNavigate();
 
   const onSubmit = (e: React.FormEvent) => {
     handleCheck(e);
-    navigate('/rooms');
+    const a = parseInt(adults, 10) || 1;
+    const k = parseInt(kids, 10) || 0;
+    const params = new URLSearchParams({
+      check_in: checkIn,
+      check_out: checkOut,
+      adults: String(a),
+      kids: String(k),
+    });
+    navigate(`/rooms?${params.toString()}`);
   };
 
   return (

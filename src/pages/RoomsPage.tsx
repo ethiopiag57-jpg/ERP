@@ -1,18 +1,31 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { BookForm, ScrollToTop, Room, RoomFilter, RoomSkeleton } from '../components';
 import { useRoomContext } from '../context/RoomContext';
-import { FaBalanceScale, FaArrowRight, FaConciergeBell } from 'react-icons/fa';
+import { FaBalanceScale, FaArrowRight, FaConciergeBell, FaCalendarCheck, FaUsers, FaUndo } from 'react-icons/fa';
 import type { Room as RoomType } from '../types';
 
 // Stagger delay map for grid cards
 const DELAYS = ['0ms','80ms','160ms','240ms','320ms','400ms','480ms','560ms'];
 
 export default function RoomsPage() {
-  const { rooms, loading } = useRoomContext();
+  const { rooms, loading, checkIn, checkOut, adults, kids, resetRoomFilterData } = useRoomContext();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [filtered, setFiltered] = useState<RoomType[] | null>(null);
   const displayRooms = filtered ?? rooms;
   const availCount   = rooms.filter(r => r.isAvailable !== false).length;
+
+  const hasSearch = Boolean(searchParams.get('check_in') || searchParams.get('check_out') || searchParams.get('adults'));
+  const nights = (() => {
+    if (!checkIn || !checkOut) return 1;
+    const diff = (new Date(checkOut + 'T00:00:00').getTime() - new Date(checkIn + 'T00:00:00').getTime()) / 86400000;
+    return diff > 0 ? Math.round(diff) : 1;
+  })();
+
+  // Clear local sidebar filter whenever a new BookForm search updates rooms
+  useEffect(() => {
+    setFiltered(null);
+  }, [rooms]);
 
   return (
     <div className="bg-white overflow-x-hidden">
@@ -126,6 +139,39 @@ export default function RoomsPage() {
 
           {/* RIGHT — room grid */}
           <div className="flex-1 min-w-0">
+
+            {/* Active Availability Search Banner */}
+            {hasSearch && !loading && (
+              <div className="mb-5 bg-[#faf7f2] border border-accent/30 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+                  <span className="inline-flex items-center gap-1.5 text-gray-800 font-semibold">
+                    <FaCalendarCheck className="text-accent text-[11px]" />
+                    {checkIn} → {checkOut}
+                    <span className="text-accent font-tertiary uppercase tracking-[1px] text-[10px]">
+                      ({nights} night{nights !== 1 ? 's' : ''})
+                    </span>
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 text-gray-600">
+                    <FaUsers className="text-accent text-[11px]" />
+                    {adults}{kids && kids !== '0 Kid' ? `, ${kids}` : ''}
+                  </span>
+                  <span className="text-emerald-700 font-semibold">
+                    {availCount} available
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchParams({});
+                    resetRoomFilterData();
+                    setFiltered(null);
+                  }}
+                  className="inline-flex items-center gap-1.5 text-[10px] font-tertiary uppercase tracking-[1.5px] text-gray-500 hover:text-accent transition-colors"
+                >
+                  <FaUndo className="text-[9px]" /> Reset Search
+                </button>
+              </div>
+            )}
 
             {/* Result count bar */}
             {!loading && (
