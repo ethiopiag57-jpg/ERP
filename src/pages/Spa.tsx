@@ -1,118 +1,129 @@
+import { Link } from 'react-router-dom';
 import { ScrollToTop } from '../components';
 import {
   FaSpa,
   FaLeaf,
+  FaClock,
   FaPhoneAlt,
-  FaHeartbeat,
+  FaArrowRight,
   FaWater,
   FaYinYang,
 } from 'react-icons/fa';
-import { MdOutlinePool, MdHotTub, MdSelfImprovement } from 'react-icons/md';
-import { Link } from 'react-router-dom';
+import { MdHotTub, MdSelfImprovement } from 'react-icons/md';
 
-const facilities = [
-  { icon: MdHotTub, name: 'Jacuzzi & Hot Pools', desc: 'Heated hydrotherapy pools with mineral-infused water and jet massage systems.' },
-  { icon: MdOutlinePool, name: 'Indoor Swimming Pool', desc: '25m temperature-controlled heated indoor pool, open 6:00 AM – 10:00 PM.' },
-  { icon: FaWater, name: 'Steam Room & Sauna', desc: 'Finnish dry sauna and a traditional steam room infused with eucalyptus and lavender oils.' },
-  { icon: FaYinYang, name: 'Meditation Garden', desc: 'An open-air garden sanctuary designed for quiet reflection, meditation, and gentle stretching.' },
-  { icon: MdSelfImprovement, name: 'Rooftop Yoga Pavilion', desc: 'An elevated open-air pavilion offering daily sunrise and sunset yoga classes with panoramic city views.' },
-  { icon: FaSpa, name: 'Treatment Suites', desc: '8 private treatment rooms including 2 couples suites, each with heated tables and in-room shower facilities.' },
+const UPCOMING_EXPERIENCES = [
+  {
+    icon: FaSpa,
+    title: 'Signature Massages',
+    desc: 'Swedish, deep tissue, hot stone, aromatherapy, and private couples suites.',
+  },
+  {
+    icon: MdHotTub,
+    title: 'Hydrotherapy & Sauna',
+    desc: 'Heated mineral pools, Finnish dry sauna, and eucalyptus steam rooms.',
+  },
+  {
+    icon: MdSelfImprovement,
+    title: 'Yoga & Meditation',
+    desc: 'Peaceful rooftop pavilion and open-air garden sanctuary for daily mindfulness.',
+  },
+  {
+    icon: FaLeaf,
+    title: 'Ethiopian Botanicals',
+    desc: 'Holistic treatments crafted with natural, locally sourced organic oils.',
+  },
 ];
 
 export default function Spa() {
   return (
-    <section>
+    <section className="bg-[#f9f7f4] min-h-screen">
       <ScrollToTop />
 
-      {/* Hero */}
-      <div className="bg-room h-[480px] relative flex justify-center items-center bg-cover bg-center">
-        <div className="absolute w-full h-full hero-overlay" />
-        <div className="z-20 text-center text-white">
-          <p className="font-tertiary uppercase tracking-[6px] text-sm mb-4">Wellness & Relaxation</p>
-          <h1 className="font-primary text-5xl lg:text-6xl">Bloom Spa & Wellness</h1>
+      {/* ── Luxury Hero Banner ── */}
+      <div className="bg-room min-h-[300px] sm:min-h-[340px] relative flex items-center justify-center bg-cover bg-center pt-20 pb-10">
+        <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/60 to-[#0f0c09]" />
+        <div className="relative z-10 text-center text-white px-4 max-w-2xl mx-auto">
+          <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-accent/20 border border-accent/40 text-accent font-tertiary uppercase tracking-[3px] text-[10px] font-semibold mb-4">
+            <FaClock className="text-[10px]" /> Coming Soon
+          </span>
+          <p className="font-tertiary uppercase tracking-[6px] text-white/60 text-xs mb-2">
+            Wellness &amp; Relaxation
+          </p>
+          <h1 className="font-primary text-4xl sm:text-5xl lg:text-6xl leading-tight mb-3">
+            Bloom Spa &amp; Wellness
+          </h1>
+          <p className="text-white/70 text-sm sm:text-base leading-relaxed max-w-lg mx-auto">
+            Our sanctuary of calm and holistic renewal is currently in preparation and will welcome guests soon.
+          </p>
         </div>
       </div>
 
-      <div className="container mx-auto max-w-7xl py-20 px-4 lg:px-0">
+      {/* ── Coming Soon Content ── */}
+      <div className="container mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+        {/* Status Card */}
+        <div className="bg-white rounded-2xl border border-[#ede8e0] shadow-sm p-7 sm:p-10 text-center mb-10">
+          <div className="w-14 h-14 rounded-2xl bg-accent/10 border border-accent/20 flex items-center justify-center mx-auto mb-5">
+            <FaYinYang className="text-2xl text-accent" />
+          </div>
+          <p className="font-tertiary uppercase tracking-[5px] text-[10px] text-accent mb-2">
+            Bloom Addis Hotel
+          </p>
+          <h2 className="font-primary text-3xl sm:text-4xl text-gray-900 mb-3">
+            Opening Soon
+          </h2>
+          <p className="text-gray-500 text-sm sm:text-base leading-relaxed max-w-xl mx-auto mb-7">
+            We are putting the finishing touches on our spa suites, thermal relaxation areas, and botanical treatment menu to deliver an unforgettable wellness experience.
+          </p>
 
-        {/* Intro */}
-        <div className="grid lg:grid-cols-2 gap-12 items-center mb-20">
-          <div>
-            <p className="font-tertiary uppercase tracking-[6px] text-accent text-sm mb-3">Massage</p>
-            <h2 className="font-primary text-4xl lg:text-[45px] mb-6">Relax. Restore. Reconnect.</h2>
-            <p className="text-gray-600 leading-relaxed mb-6">
-              Experience a peaceful massage at Bloom Spa & Wellness, designed to release tension, calm the mind, and restore your body.
-            </p>
-            <p className="text-gray-600 leading-relaxed mb-6">
-              Choose from relaxing Swedish massage, deep tissue therapy, hot stone treatments, aromatherapy, or a private couples massage. Each treatment is delivered by our professional therapists in a calm and comfortable environment.
-            </p>
-            <div className="flex flex-wrap gap-6">
-              {[
-                { icon: FaHeartbeat, label: 'Ethiopian Botanicals' },
-                { icon: FaLeaf, label: 'Organic Products' },
-                { icon: FaYinYang, label: 'Holistic Wellness' },
-              ].map(({ icon: Icon, label }) => (
-                <div key={label} className="flex items-center gap-2 text-accent font-tertiary uppercase tracking-[2px] text-sm">
-                  <Icon className="text-xl" /> {label}
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+            <Link
+              to="/rooms"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-accent hover:bg-accent-hover text-white font-tertiary uppercase tracking-[2.5px] text-xs transition-colors shadow-md shadow-accent/20"
+            >
+              <span>Explore Rooms &amp; Suites</span>
+              <FaArrowRight className="text-[10px]" />
+            </Link>
+            <Link
+              to="/contact"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl border border-gray-200 hover:border-accent text-gray-700 hover:text-accent font-tertiary uppercase tracking-[2.5px] text-xs transition-colors bg-white"
+            >
+              <FaPhoneAlt className="text-[10px] text-accent" />
+              <span>Contact Concierge</span>
+            </Link>
+          </div>
+        </div>
+
+        {/* Upcoming Highlights Preview */}
+        <div className="mb-8">
+          <div className="flex items-center justify-center gap-3 mb-6">
+            <div className="h-px w-12 bg-accent/30" />
+            <span className="font-tertiary uppercase tracking-[4px] text-[10px] text-gray-400 flex items-center gap-1.5">
+              <FaWater className="text-accent" /> What&apos;s Coming
+            </span>
+            <div className="h-px w-12 bg-accent/30" />
+          </div>
+
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {UPCOMING_EXPERIENCES.map(({ icon: Icon, title, desc }) => (
+              <div
+                key={title}
+                className="bg-white rounded-2xl border border-[#ede8e0] p-5 flex flex-col justify-between"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-3">
+                    <div className="w-10 h-10 rounded-xl bg-accent/10 flex items-center justify-center text-accent">
+                      <Icon className="text-lg" />
+                    </div>
+                    <span className="text-[9px] font-tertiary uppercase tracking-[1.5px] px-2.5 py-1 rounded-full bg-[#faf7f2] border border-[#ede8e0] text-gray-500">
+                      Soon
+                    </span>
+                  </div>
+                  <h3 className="font-primary text-lg text-gray-900 mb-1.5">{title}</h3>
+                  <p className="text-gray-500 text-xs leading-relaxed">{desc}</p>
                 </div>
-              ))}
-            </div>
-          </div>
-          <div className="grid grid-cols-2 gap-4">
-            {[
-              { value: '8', label: 'Treatment Rooms' },
-              { value: '20+', label: 'Treatments' },
-              { value: '6', label: 'Spa Facilities' },
-              { value: '5★', label: 'Guest Rating' },
-            ].map(({ value, label }) => (
-              <div key={label} className="bg-accent/10 p-8 text-center">
-                <p className="font-primary text-4xl mb-1">{value}</p>
-                <p className="font-tertiary uppercase tracking-[2px] text-xs text-gray-500">{label}</p>
               </div>
             ))}
           </div>
-        </div>
-
-        {/* Spa & Massage Experience */}
-        <div className="mb-20 bg-gray-50 p-12">
-          <div className="text-center mb-8">
-            <p className="font-tertiary uppercase tracking-[6px] text-accent text-sm mb-3">Spa & Massage Experience</p>
-            <h2 className="font-primary text-3xl mb-4">Complete Wellness Experience</h2>
-            <p className="text-gray-600 leading-relaxed max-w-3xl mx-auto">
-              Relax in our wellness facilities before or after your treatment, including the sauna, steam room, jacuzzi, swimming pool, and quiet relaxation areas.
-            </p>
-          </div>
-        </div>
-
-        {/* Facilities */}
-        <div className="mb-20">
-          <div className="text-center mb-12">
-            <p className="font-tertiary uppercase tracking-[6px] text-accent text-sm mb-3">Our Facilities</p>
-            <h2 className="font-primary text-4xl">Wellness Facilities</h2>
-          </div>
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {facilities.map(({ icon: Icon, name, desc }) => (
-              <div key={name} className="p-8 border border-gray-100 shadow-md hover:shadow-lg transition-shadow">
-                <Icon className="text-4xl text-accent mb-4" />
-                <h3 className="font-primary text-xl mb-2">{name}</h3>
-                <p className="text-gray-500 text-sm leading-relaxed">{desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Booking CTA */}
-        <div className="bg-primary text-white p-12 text-center">
-          <h3 className="font-primary text-3xl mb-4">Book Your Massage</h3>
-          <p className="text-white/70 mb-6 max-w-2xl mx-auto">
-            Reserve your preferred treatment and time in advance for the best experience.
-          </p>
-          <p className="flex items-center justify-center gap-2 text-lg text-white mb-8">
-            <FaPhoneAlt className="text-accent" /> +251 11 551 7777 | Ext. 3
-          </p>
-          <Link to="/contact" className="btn btn-primary btn-lg px-12">
-            Book Now
-          </Link>
         </div>
       </div>
     </section>
