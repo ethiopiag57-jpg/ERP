@@ -19,112 +19,104 @@ export default function RoomsPage() {
       <ScrollToTop />
 
       {/* ── Hero ──────────────────────────────────────────────────────────── */}
-      <div className="bg-room min-h-[480px] lg:min-h-[560px] relative flex flex-col justify-end bg-cover bg-center pt-24">
+      <div className="bg-room min-h-[280px] sm:min-h-[320px] lg:min-h-[350px] relative flex flex-col justify-end bg-cover bg-center pt-20">
         {/* Layered overlays */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-black/10" />
-        <div className="absolute inset-0 bg-gradient-to-r from-black/30 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-black/15" />
+        <div className="absolute inset-0 bg-gradient-to-r from-black/35 to-transparent" />
 
         {/* Decorative floating orbs */}
-        <div className="absolute top-20 right-20 w-64 h-64 rounded-full bg-accent/5 blur-3xl pointer-events-none animate-float" />
-        <div className="absolute bottom-20 left-10 w-48 h-48 rounded-full bg-accent/8 blur-2xl pointer-events-none"
+        <div className="absolute top-12 right-16 w-56 h-56 rounded-full bg-accent/5 blur-3xl pointer-events-none animate-float" />
+        <div className="absolute bottom-12 left-10 w-40 h-40 rounded-full bg-accent/8 blur-2xl pointer-events-none"
           style={{ animation: 'float 4.5s ease-in-out infinite', animationDelay: '1.2s' }} />
 
-        <div className="relative z-10 container mx-auto max-w-7xl px-4 lg:px-0 pb-16">
+        <div className="relative z-10 container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pb-7 sm:pb-9">
 
           {/* Breadcrumb */}
-          <nav className="animate-fade-in flex items-center gap-2 text-white/40 font-tertiary text-[10px] uppercase tracking-[2px] mb-6">
+          <nav className="animate-fade-in flex items-center gap-2 text-white/45 font-tertiary text-[10px] uppercase tracking-[2px] mb-3">
             <Link to="/" className="hover:text-accent transition-colors">Home</Link>
             <span className="text-white/20">/</span>
-            <span className="text-white/60">Rooms &amp; Suites</span>
+            <span className="text-white/70">Rooms &amp; Suites</span>
           </nav>
 
-          <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-8">
+          <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5">
 
             {/* Title block */}
             <div>
-              <p className="animate-slide-left-3d font-tertiary uppercase tracking-[7px] text-accent text-[11px] mb-3">
+              <p className="animate-slide-left-3d font-tertiary uppercase tracking-[6px] text-accent text-[10px] mb-1.5">
                 Bloom Addis Hotel · Addis Ababa
               </p>
-              <h1 className="animate-fade-up-3d font-primary leading-none text-white mb-5"
-                style={{ fontSize: 'clamp(2.8rem, 7vw, 5rem)' }}>
-                Rooms &amp;<br className="hidden sm:block" /> Suites
+              <h1 className="animate-fade-up-3d font-primary leading-none text-white mb-2.5"
+                style={{ fontSize: 'clamp(2.1rem, 4.8vw, 3.5rem)' }}>
+                Rooms &amp; Suites
               </h1>
-              <p className="animate-reveal-up font-tertiary text-white/50 text-sm max-w-md leading-relaxed tracking-wide"
+              <p className="animate-reveal-up font-tertiary text-white/60 text-xs sm:text-sm max-w-md leading-relaxed tracking-wide"
                 style={{ animationDelay: '0.15s' }}>
                 Discover our thoughtfully designed rooms — each a blend of modern luxury and authentic Ethiopian warmth.
               </p>
             </div>
 
             {/* Stats row */}
-            <div className="animate-slide-right-3d flex items-stretch gap-0 shrink-0">
+            <div className="animate-slide-right-3d inline-flex items-stretch shrink-0 rounded-xl overflow-hidden border border-white/10 self-start lg:self-auto">
               {[
-                { value: rooms.length, label: 'Room Types',  gold: true  },
-                { value: availCount,   label: 'Available',   gold: false },
+                { value: rooms.length, label: 'Room Types',    gold: true  },
+                { value: availCount,   label: 'Available',     gold: false },
                 { value: '4★',         label: 'Star Category', gold: false },
               ].map(({ value, label, gold }, i) => (
                 <div key={label}
-                  className={`px-7 py-5 text-center border-r border-white/10 last:border-0
-                    ${i === 0 ? 'bg-accent/15 backdrop-blur-sm' : ''}`}>
-                  <p className={`font-primary text-4xl leading-none mb-1 ${gold ? 'text-accent' : 'text-white'}`}>
+                  className={`px-5 py-3 text-center border-r border-white/10 last:border-0
+                    ${i === 0 ? 'bg-accent/15 backdrop-blur-sm' : 'bg-black/20 backdrop-blur-sm'}`}>
+                  <p className={`font-primary text-2xl sm:text-3xl leading-none mb-1 ${gold ? 'text-accent' : 'text-white'}`}>
                     {value}
                   </p>
-                  <p className="font-tertiary uppercase tracking-[2px] text-[8px] text-white/35">{label}</p>
+                  <p className="font-tertiary uppercase tracking-[2px] text-[8px] text-white/45">{label}</p>
                 </div>
               ))}
-            </div>
-          </div>
-
-          {/* Animated scroll cue */}
-          <div className="absolute bottom-6 left-1/2 -translate-x-1/2 hidden sm:flex flex-col items-center gap-2 pointer-events-none">
-            <div className="w-px h-10 overflow-hidden bg-white/10">
-              <div className="w-full h-1/2 bg-accent/70"
-                style={{ animation: 'scrollLine 1.8s ease-in-out infinite' }} />
             </div>
           </div>
         </div>
       </div>
 
       {/* ── Booking form ──────────────────────────────────────────────────── */}
-      <div className="bg-[#0f0c09] relative z-20">
-        <div className="container mx-auto max-w-7xl px-4 lg:px-0">
+      <div className="bg-[#0f0c09] py-2.5 sm:py-3 relative z-20">
+        <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <BookForm />
         </div>
       </div>
 
       {/* ── Main content ──────────────────────────────────────────────────── */}
-      <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-14 sm:pt-20 pb-20">
+      <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-7 sm:pt-9 pb-14">
 
         {/* Section header with 3D entrance */}
-        <div className="text-center mb-14" style={{ perspective: '800px' }}>
-          <div className="animate-fade-in flex items-center justify-center gap-4 mb-4">
-            <div className="h-px w-20 bg-gradient-to-r from-transparent via-accent/50 to-accent/50" />
-            <FaConciergeBell className="text-accent text-sm" />
-            <div className="h-px w-20 bg-gradient-to-l from-transparent via-accent/50 to-accent/50" />
+        <div className="text-center mb-7 sm:mb-8" style={{ perspective: '800px' }}>
+          <div className="animate-fade-in flex items-center justify-center gap-3 mb-2">
+            <div className="h-px w-16 bg-gradient-to-r from-transparent via-accent/50 to-accent/50" />
+            <FaConciergeBell className="text-accent text-xs" />
+            <div className="h-px w-16 bg-gradient-to-l from-transparent via-accent/50 to-accent/50" />
           </div>
 
-          <p className="animate-reveal-up font-tertiary uppercase tracking-[6px] text-[10px] text-accent mb-2">
+          <p className="animate-reveal-up font-tertiary uppercase tracking-[5px] text-[10px] text-accent mb-1">
             Bloom Addis Hotel
           </p>
-          <h2 className="animate-fade-up-3d font-primary text-gray-900 leading-none mb-5"
-            style={{ fontSize: 'clamp(2.2rem, 5vw, 3.6rem)', animationDelay: '0.05s' }}>
+          <h2 className="animate-fade-up-3d font-primary text-gray-900 leading-none mb-2.5"
+            style={{ fontSize: 'clamp(1.75rem, 3.5vw, 2.45rem)', animationDelay: '0.05s' }}>
             Rooms &amp; Suites
           </h2>
 
-          <div className="animate-scale-pop flex items-center justify-center gap-3 mb-5"
+          <div className="animate-scale-pop flex items-center justify-center gap-2.5 mb-2.5"
             style={{ animationDelay: '0.15s' }}>
-            <div className="h-px w-10 bg-accent/30" />
-            <div className="w-2 h-2 bg-accent rotate-45 shadow-[0_0_8px_2px_rgba(163,125,76,0.4)]" />
-            <div className="h-px w-10 bg-accent/30" />
+            <div className="h-px w-8 bg-accent/30" />
+            <div className="w-1.5 h-1.5 bg-accent rotate-45 shadow-[0_0_8px_2px_rgba(163,125,76,0.4)]" />
+            <div className="h-px w-8 bg-accent/30" />
           </div>
 
-          <p className="animate-reveal-up font-tertiary text-sm text-gray-400 max-w-lg mx-auto leading-relaxed tracking-wide"
+          <p className="animate-reveal-up font-tertiary text-xs sm:text-sm text-gray-400 max-w-lg mx-auto leading-relaxed tracking-wide"
             style={{ animationDelay: '0.2s' }}>
             Each room is a refined sanctuary — blending contemporary comfort with the warmth of Ethiopian hospitality.
           </p>
         </div>
 
         {/* ── Two-column layout: sidebar + grid ─────────────────────────── */}
-        <div className="flex flex-col lg:flex-row gap-8 items-start">
+        <div className="flex flex-col lg:flex-row gap-6 items-start">
 
           {/* LEFT — animated sticky sidebar */}
           <div className="w-full lg:w-[268px] shrink-0 lg:sticky lg:top-[84px] animate-slide-left-3d"
@@ -137,7 +129,7 @@ export default function RoomsPage() {
 
             {/* Result count bar */}
             {!loading && (
-              <div className="animate-fade-in flex items-center justify-between mb-7 pb-4 border-b border-gray-100">
+              <div className="animate-fade-in flex items-center justify-between mb-5 pb-3 border-b border-gray-100">
                 <p className="font-tertiary uppercase tracking-[2px] text-[10px] text-gray-400">
                   Showing{' '}
                   <span className="text-accent font-semibold text-sm">{displayRooms.length}</span>
@@ -208,8 +200,8 @@ export default function RoomsPage() {
 
         {/* ── Bottom CTA ──────────────────────────────────────────────────── */}
         {!loading && displayRooms.length > 0 && (
-          <div className="animate-reveal-up mt-20 relative overflow-hidden bg-[#0f0c09] px-8 py-12
-            flex flex-col sm:flex-row items-center justify-between gap-8"
+          <div className="animate-reveal-up mt-12 relative overflow-hidden bg-[#0f0c09] rounded-2xl px-6 sm:px-8 py-8
+            flex flex-col sm:flex-row items-center justify-between gap-6"
             style={{ animationDelay: '0.3s' }}>
 
             {/* Background glow orbs */}
