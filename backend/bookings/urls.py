@@ -17,6 +17,11 @@ from .folio_views import (
     FolioChargeDetailView,
     FolioClearView,
 )
+from .stripe_views import (
+    StripeCreateCheckoutSessionView,
+    StripeVerifySessionView,
+    StripeWebhookView,
+)
 from rooms.views import AdminAssignUnitView
 
 urlpatterns = [
@@ -25,6 +30,11 @@ urlpatterns = [
     path('my/',                         GuestBookingListView.as_view(),          name='my-bookings'),
     path('<int:pk>/cancel/',            GuestCancelBookingView.as_view(),        name='booking-cancel'),
     path('confirm/<str:code>/',         BookingByCodeView.as_view(),             name='booking-by-code'),
+
+    # Stripe international payment checkout
+    path('stripe/create-checkout-session/', StripeCreateCheckoutSessionView.as_view(), name='stripe-create-session'),
+    path('stripe/verify-session/',          StripeVerifySessionView.as_view(),         name='stripe-verify-session'),
+    path('stripe/webhook/',                 StripeWebhookView.as_view(),               name='stripe-webhook'),
 
     # Folio endpoints (guest + staff)
     path('<int:booking_id>/folio/',     FolioChargeListCreateView.as_view(),     name='folio-list-create'),

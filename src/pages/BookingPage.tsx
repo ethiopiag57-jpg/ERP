@@ -8,8 +8,9 @@ import {
   FaUser, FaBed, FaCalendarAlt, FaCreditCard,
   FaCopy, FaCircle, FaMoneyBillWave, FaLock, FaSpinner,
   FaExclamationTriangle, FaPhone, FaEnvelope,
-  FaConciergeBell,
+  FaConciergeBell, FaShieldAlt, FaGlobe,
 } from 'react-icons/fa';
+import { createStripeCheckoutSession, verifyStripeSession } from '../api';
 import type { Booking } from '../types';
 
 type PaymentMethod = 'pay_now' | 'pay_on_arrival';
@@ -285,13 +286,70 @@ export default function BookingPage() {
   const [phone,          setPhone]          = useState(currentGuest?.phone ?? '');
   const [showLoginGate,  setShowLoginGate]  = useState(false);
   const [requests,       setRequests]       = useState('');
-  const [cardNum,        setCardNum]        = useState('');
-  const [cardName,       setCardName]       = useState('');
-  const [expiry,         setExpiry]         = useState('');
-  const [cvv,            setCvv]            = useState('');
   const [errors,         setErrors]         = useState<Record<string, string>>({});
   const [paymentMethod,  setPaymentMethod]  = useState<PaymentMethod>('pay_now');
   const [submitting,     setSubmitting]     = useState(false);
+  const [verifyingStripe, setVerifyingStripe] = useState(false);
+  const [stripeNotice,   setStripeNotice]   = useState<string | null>(null);
+
+  // ── Handle Stripe Checkout return (?stripe_session_id=... or ?stripe_cancelled=1) ──
+  useEffect(() => {
+    const sessionId = searchParams.get('stripe_session_id');
+    const code = searchParams.get('booking_code') ?? undefined;
+    const cancelled = searchParams.get('stripe_cancelled');
+
+    if (cancelled === '1') {
+      setStripeNotice(
+        `Payment was cancelled${code ? ` (ref ${code})` : ''}. You can retry with Stripe or choose Pay on Arrival.`
+      );
+      setStep(2);
+      return;
+    }
+
+    if (!sessionId) return;
+    setVerifyingStripe(true);
+    setBookingError(null);
+    verifyStripeSession({ session_id: sessionId, confirmation_code: code })
+      .then(res => {
+        if (res.paid && res.booking) {
+          const ab = res.booking;
+          const mapped: Booking = {
+            id: String(ab.id),
+            confirmationCode: ab.confirmation_code,
+            roomId: ab.room ?? (room?.id ?? 1),
+            roomName: ab.room_name,
+            roomImage: room?.imageLg ?? '',
+            pricePerNight: parseFloat(ab.price_per_night),
+            checkIn: ab.check_in,
+            checkOut: ab.check_out,
+            nights: ab.nights,
+            totalPrice: parseFloat(ab.total_price),
+            adults: ab.adults,
+            kids: ab.kids,
+            guestId: currentGuest?.id ?? 'guest',
+            guestName: ab.guest_name,
+            guestEmail: ab.guest_email,
+            guestPhone: ab.guest_phone,
+            specialRequests: ab.special_requests ?? '',
+            paymentStatus: 'paid',
+            status: 'confirmed',
+            createdAt: ab.created_at,
+          };
+          setEmail(ab.guest_email || email);
+          setPaymentMethod('pay_now');
+          setCreatedBooking(mapped);
+          setStep(3);
+        } else {
+          setStripeNotice('Payment is still pending. Please retry or choose Pay on Arrival.');
+          setStep(2);
+        }
+      })
+      .catch(() => {
+        setStripeNotice('Could not verify your Stripe payment automatically. Please contact our front desk with your reference code.');
+        setStep(2);
+      })
+      .finally(() => setVerifyingStripe(false));
+  }, [searchParams]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── Reactively fill guest details when login state changes ────────────────
   useEffect(() => {
@@ -301,6 +359,19 @@ export default function BookingPage() {
       if (!phone.trim()) setPhone(currentGuest.phone ?? '');
     }
   }, [currentGuest]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // ── Verifying Stripe Checkout return ──────────────────────────────────────
+  if (verifyingStripe) return (
+    <div className="min-h-screen flex items-center justify-center pt-24 bg-[#faf7f2]">
+      <div className="bg-white border border-[#ede8e0] rounded-2xl shadow-lg px-8 py-10 text-center max-w-md mx-4">
+        <FaSpinner className="animate-spin text-accent text-3xl mx-auto mb-4" />
+        <h2 className="font-primary text-2xl text-gray-900 mb-2">Verifying Payment</h2>
+        <p className="text-sm text-gray-500">
+          Confirming your international card payment with Stripe. Please do not close this page…
+        </p>
+      </div>
+    </div>
+  );
 
   // ── Still loading rooms — show spinner, not "not found" ─────────────────
   if (roomsLoading && !room) return (
@@ -351,12 +422,7 @@ export default function BookingPage() {
       if (!phone.trim())          e.phone = 'Required';
     }
     if (step === 2) {
-      if (paymentMethod === 'pay_now') {
-        if (cardNum.replace(/\s/g,'').length < 12) e.cardNum  = 'Invalid card number';
-        if (!cardName.trim())  e.cardName = 'Required';
-        if (!expiry.match(/^\d{2}\/\d{2}$/))       e.expiry   = 'MM/YY format';
-        if (cvv.length < 3)    e.cvv      = 'Invalid CVV';
-      }
+      // Stripe Hosted Checkout collects card details securely on Stripe's PCI-DSS page
     }
     setErrors(e);
     return Object.keys(e).length === 0;
@@ -375,7 +441,9 @@ export default function BookingPage() {
     if (step === 2) {
       setSubmitting(true);
       setBookingError(null);
+      setStripeNotice(null);
       try {
+        // Always create booking as 'unpaid' first; Stripe webhook/verify marks it 'paid'
         const b = await createBooking({
           roomId: room.id, roomName: room.name, roomImage: room.imageLg,
           pricePerNight: room.price, checkIn, checkOut, nights, totalPrice: total,
@@ -385,14 +453,36 @@ export default function BookingPage() {
           guestEmail:      email,
           guestPhone:      phone,
           specialRequests: requests,
-          paymentStatus:   paymentMethod === 'pay_now' ? 'paid' : 'unpaid',
+          paymentStatus:   'unpaid',
         });
-        // If backend was unreachable, the code starts with ABH-LOCAL-
-        // Still show confirmation — guest has a reference number but flag it
         const isLocal = b.confirmationCode.startsWith('ABH-LOCAL-');
+
+        if (paymentMethod === 'pay_now' && !isLocal) {
+          try {
+            const session = await createStripeCheckoutSession({
+              booking_id: b.id,
+              confirmation_code: b.confirmationCode,
+              return_origin: window.location.origin,
+            });
+            if (session.checkout_url) {
+              window.location.href = session.checkout_url;
+              return;
+            }
+          } catch (stripeErr: unknown) {
+            const se = stripeErr as { status?: number; body?: { detail?: string; code?: string } };
+            const msg = se?.body?.detail ?? 'Online card checkout is currently unavailable.';
+            setCreatedBooking(b);
+            setStripeNotice(
+              `Your reservation (${b.confirmationCode}) was saved. ${msg}`
+            );
+            setBookingError(msg);
+            setSubmitting(false);
+            return;
+          }
+        }
+
         setCreatedBooking(b);
         setStep(s => s + 1);
-        // Set warning AFTER step change so it doesn't get cleared by setBookingError(null) in setStep path
         if (isLocal) {
           setTimeout(() => setBookingError('Note: Your booking was saved locally. Please contact us to confirm.'), 0);
         }
@@ -615,67 +705,50 @@ export default function BookingPage() {
         </div>
       </div>
 
-      {/* Card fields — only shown for Pay Now */}
+      {/* Stripe notice banner (cancelled / awaiting key) */}
+      {stripeNotice && (
+        <div className="bg-amber-50 border border-amber-200 border-l-4 border-l-amber-500 rounded-xl px-4 py-3.5 text-xs sm:text-sm text-amber-800">
+          <p className="font-semibold mb-0.5">Payment Notice</p>
+          <p>{stripeNotice}</p>
+        </div>
+      )}
+
+      {/* Stripe International Checkout info — shown for Pay Now */}
       {paymentMethod === 'pay_now' && (
-        <div className="space-y-4 pt-2">
-          <div className="flex items-center gap-2 text-xs text-gray-400 font-tertiary uppercase tracking-[2px]">
-            <FaLock className="text-[10px] text-accent" /> Secure Card Payment
-          </div>
-          <div>
-            <label className="block text-[10px] font-tertiary uppercase tracking-[2px] text-gray-500 mb-2">
-              Card Number *
-            </label>
-            <input
-              value={cardNum}
-              onChange={e => setCardNum(e.target.value)}
-              placeholder="1234 5678 9012 3456"
-              maxLength={19}
-              className={inputCls('cardNum')}
-            />
-            <Err field="cardNum" />
-          </div>
-          <div>
-            <label className="block text-[10px] font-tertiary uppercase tracking-[2px] text-gray-500 mb-2">
-              Cardholder Name *
-            </label>
-            <input
-              value={cardName}
-              onChange={e => setCardName(e.target.value)}
-              placeholder="Name on card"
-              className={inputCls('cardName')}
-            />
-            <Err field="cardName" />
-          </div>
-          <div className="grid grid-cols-2 gap-5">
-            <div>
-              <label className="block text-[10px] font-tertiary uppercase tracking-[2px] text-gray-500 mb-2">
-                Expiry *
-              </label>
-              <input
-                value={expiry}
-                onChange={e => setExpiry(e.target.value)}
-                placeholder="MM/YY"
-                maxLength={5}
-                className={inputCls('expiry')}
-              />
-              <Err field="expiry" />
+        <div className="rounded-2xl border border-[#e5dfd6] bg-[#faf7f2] p-5 sm:p-6 space-y-4">
+          <div className="flex items-center justify-between flex-wrap gap-2">
+            <div className="flex items-center gap-2 text-xs text-gray-700 font-tertiary uppercase tracking-[2px] font-semibold">
+              <FaLock className="text-[11px] text-accent" />
+              <span>Secure International Checkout</span>
             </div>
-            <div>
-              <label className="block text-[10px] font-tertiary uppercase tracking-[2px] text-gray-500 mb-2">
-                CVV *
-              </label>
-              <input
-                value={cvv}
-                onChange={e => setCvv(e.target.value)}
-                placeholder="123"
-                maxLength={4}
-                className={inputCls('cvv')}
-              />
-              <Err field="cvv" />
-            </div>
+            <span className="inline-flex items-center gap-1 text-[10px] font-tertiary uppercase tracking-[1.5px] text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
+              <FaShieldAlt className="text-[9px]" /> Powered by Stripe
+            </span>
           </div>
-          <p className="text-[11px] text-gray-400">
-            Demo mode — no real charges. Use any valid-looking numbers.
+
+          <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+            You will be redirected to Stripe&apos;s encrypted checkout page to pay{' '}
+            <strong className="text-gray-900">${total} USD</strong> safely with your international card or digital wallet.
+            Your booking is confirmed instantly once payment succeeds.
+          </p>
+
+          <div className="flex flex-wrap items-center gap-2 pt-1">
+            {['VISA', 'Mastercard', 'AMEX', 'Apple Pay', 'Google Pay'].map(brand => (
+              <span
+                key={brand}
+                className="px-3 py-1 bg-white border border-gray-200 rounded-lg text-[10px] font-bold tracking-wider text-gray-700 shadow-sm"
+              >
+                {brand}
+              </span>
+            ))}
+            <span className="inline-flex items-center gap-1 text-[10px] text-gray-400 ml-1">
+              <FaGlobe className="text-accent text-[10px]" /> Global Cards Accepted
+            </span>
+          </div>
+
+          <p className="text-[11px] text-gray-400 flex items-center gap-1.5">
+            <FaLock className="text-[9px] text-accent shrink-0" />
+            PCI-DSS Level 1 encrypted · 3D Secure supported · Card details never touch our server.
           </p>
         </div>
       )}
@@ -820,7 +893,7 @@ export default function BookingPage() {
                     ) : (
                       <>{step === 2
                         ? paymentMethod === 'pay_now'
-                          ? 'Confirm & Pay Now'
+                          ? 'Pay Securely with Stripe'
                           : 'Confirm Reservation'
                         : 'Continue'} <FaArrowRight className="text-xs" /></>
                     )}

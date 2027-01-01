@@ -3461,3 +3461,37 @@ export function patchFolder(id: number, data: { name?: string; color?: string; p
 export function deleteFolder(id: number): Promise<void> {
   return request<void>(`/hr/document-folders/${id}/`, { method: 'DELETE' });
 }
+
+// ── Stripe International Payments ────────────────────────────────────────────
+
+export interface StripeCheckoutResponse {
+  checkout_url: string;
+  session_id: string;
+}
+
+export interface StripeVerifyResponse {
+  paid: boolean;
+  payment_status: string;
+  booking: ApiBooking;
+}
+
+export function createStripeCheckoutSession(payload: {
+  booking_id: number | string;
+  confirmation_code: string;
+  return_origin?: string;
+}): Promise<StripeCheckoutResponse> {
+  return request<StripeCheckoutResponse>('/bookings/stripe/create-checkout-session/', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export function verifyStripeSession(payload: {
+  session_id: string;
+  confirmation_code?: string;
+}): Promise<StripeVerifyResponse> {
+  return request<StripeVerifyResponse>('/bookings/stripe/verify-session/', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
