@@ -1,6 +1,6 @@
 /**
  * GuestRegister — Create account with Google (one click) or manual form.
- * Google Client ID: 799279710302-sa1gv8pjvopj3ir3ki43pkg31lk72nt3.apps.googleusercontent.com
+ * Google Client ID: 115805151517-gj2nsd80q340pd3tc84m7qakt20u0der.apps.googleusercontent.com
  */
 import { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';

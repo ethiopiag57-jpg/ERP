@@ -8,8 +8,13 @@ import { GoogleOAuthProvider } from '@react-oauth/google';
 import './style/fonts.css';
 import './style/index.css';
 
+const DEFAULT_GOOGLE_CLIENT_ID =
+  '115805151517-gj2nsd80q340pd3tc84m7qakt20u0der.apps.googleusercontent.com';
+const envGoogleClientId = (import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined)?.trim();
 const GOOGLE_CLIENT_ID =
-  (import.meta.env.VITE_GOOGLE_CLIENT_ID as string) || 'GOOGLE_NOT_CONFIGURED';
+  envGoogleClientId && envGoogleClientId.endsWith('.apps.googleusercontent.com')
+    ? envGoogleClientId
+    : DEFAULT_GOOGLE_CLIENT_ID;
 
 // On the public digital menu page (/restaurant/table/...) we skip loading the
 // Google OAuth script entirely. It's not needed there and on mobile/LAN devices
