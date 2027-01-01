@@ -179,6 +179,36 @@ export default function ReservationsPage() {
   const [printRes, setPrintRes] = useState<Reservation | null>(null);
   const [printLayout, setPrintLayout] = useState<'single' | 'tent'>('tent');
 
+  // Dynamic hotel branding/contact info (falls back to Bloom Addis defaults)
+  const [hotelInfo, setHotelInfo] = useState({
+    name: 'Bloom Addis Hotel',
+    tagline: '4-Star Luxury · Addis Ababa',
+    address: 'Bole Road, Near Friendship Square, Addis Ababa, Ethiopia',
+    phone: '+251 11 551 7777',
+    email: 'info@addisbloomhotel.com',
+    website: 'www.addisbloomhotel.com',
+    logo: '/logo.jpg',
+  });
+
+  useEffect(() => {
+    fetch(`${BASE}/config/hotel-settings/`)
+      .then(r => (r.ok ? r.json() : null))
+      .then(d => {
+        if (!d) return;
+        const addrParts = [d.address, d.city, d.country].filter(Boolean);
+        setHotelInfo(prev => ({
+          name: d.hotel_name || prev.name,
+          tagline: d.tagline || prev.tagline,
+          address: addrParts.length > 0 ? addrParts.join(', ') : prev.address,
+          phone: d.phone || prev.phone,
+          email: d.email || prev.email,
+          website: d.website || prev.website,
+          logo: d.logo_image_url || d.logo_url || prev.logo,
+        }));
+      })
+      .catch(() => { /* keep defaults silently */ });
+  }, []);
+
   const [form, setForm] = useState({
     tables: [] as number[],
     reservation_date: '',
@@ -320,19 +350,34 @@ export default function ReservationsPage() {
     const tableText = r.table_numbers.length > 0 ? `Table ${r.table_numbers.join(', ')}` : 'Reserved Table';
     const dateText = formatDateNice(r.reservation_date);
     const timeText = formatTimeNice(r.reservation_time);
-    const outletText = r.outlet_name || 'Bloom Addis Restaurant';
+    const outletText = r.outlet_name || 'Restaurant & Lounge';
+    const absoluteLogo = /^https?:\/\//i.test(hotelInfo.logo)
+      ? hotelInfo.logo
+      : `${window.location.origin}${hotelInfo.logo.startsWith('/') ? '' : '/'}${hotelInfo.logo}`;
+    const safeName = r.guest_name.replace(/</g, '&lt;');
+    const safeHotel = hotelInfo.name.replace(/</g, '&lt;');
+    const safeTagline = hotelInfo.tagline.replace(/</g, '&lt;');
+    const safeAddr = hotelInfo.address.replace(/</g, '&lt;');
+    const safePhone = hotelInfo.phone.replace(/</g, '&lt;');
+    const safeEmail = hotelInfo.email.replace(/</g, '&lt;');
+    const safeWeb = hotelInfo.website.replace(/</g, '&lt;');
 
     const cardHtml = (flipped = false) => `
       <div class="card ${flipped ? 'flipped' : ''}">
         <div class="inner-border">
-          <div class="stars">★ ★ ★ ★</div>
-          <div class="hotel">BLOOM ADDIS HOTEL · ADDIS ABABA</div>
-          <div class="outlet">${outletText}</div>
+          <div class="brand-row">
+            <img src="${absoluteLogo}" alt="${safeHotel}" class="brand-logo" />
+            <div class="brand-text">
+              <div class="stars">★ ★ ★ ★</div>
+              <div class="hotel">${safeHotel}</div>
+              <div class="outlet">${outletText} · ${safeTagline}</div>
+            </div>
+          </div>
           <div class="tag" style="background:${meta.accentHex};">${meta.printLabel}</div>
           <div class="reserved-word">RESERVED</div>
           <div class="rule"></div>
           <div class="for-label">RESERVED FOR</div>
-          <div class="guest-name">${r.guest_name.replace(/</g, '&lt;')}</div>
+          <div class="guest-name">${safeName}</div>
           <div class="meta-grid">
             <div><span class="m-lbl">TABLE</span><span class="m-val">${tableText}</span></div>
             <div><span class="m-lbl">DATE</span><span class="m-val">${dateText}</span></div>
@@ -340,7 +385,11 @@ export default function ReservationsPage() {
             <div><span class="m-lbl">GUESTS</span><span class="m-val">${r.party_size} Guest${r.party_size !== 1 ? 's' : ''}</span></div>
           </div>
           ${parsed.notes ? `<div class="note">${parsed.notes.replace(/</g, '&lt;')}</div>` : ''}
-          <div class="footer">We look forward to welcoming you · Bole Road, Addis Ababa</div>
+          <div class="footer">
+            <div class="footer-welcome">We look forward to welcoming you</div>
+            <div class="footer-info">${safeAddr}</div>
+            <div class="footer-contact">${safePhone} &nbsp;·&nbsp; ${safeEmail}${safeWeb ? ` &nbsp;·&nbsp; ${safeWeb}` : ''}</div>
+          </div>
         </div>
       </div>
     `;
@@ -391,27 +440,38 @@ export default function ReservationsPage() {
             background: #fff; padding: 0 8px; font-family: Arial, sans-serif;
             font-size: 9px; letter-spacing: 2px; color: #9ca3af; position: relative; top: -7px;
           }
-          .stars { color: #a37d4c; font-size: 13px; letter-spacing: 5px; margin-bottom: 3px; }
-          .hotel { font-family: Arial, sans-serif; font-size: 10px; letter-spacing: 3px; color: #5c4b32; font-weight: 700; }
-          .outlet { font-family: Arial, sans-serif; font-size: 9px; letter-spacing: 2px; color: #9ca3af; margin-top: 2px; text-transform: uppercase; }
-          .tag {
-            display: inline-block; margin: 5mm 0 3mm;
-            padding: 4px 14px; border-radius: 999px; color: #fff;
-            font-family: Arial, sans-serif; font-size: 10px; font-weight: 700; letter-spacing: 2.5px;
+          .brand-row {
+            display: flex; align-items: center; justify-content: center; gap: 10px;
           }
-          .reserved-word { font-size: 38px; letter-spacing: 8px; color: #0f0c09; line-height: 1.05; }
-          .rule { width: 55px; height: 2px; background: #a37d4c; margin: 4mm auto; }
-          .for-label { font-family: Arial, sans-serif; font-size: 9px; letter-spacing: 3px; color: #a37d4c; font-weight: 700; }
-          .guest-name { font-size: 30px; color: #1a140d; margin: 2mm 0 5mm; font-weight: 400; }
+          .brand-logo {
+            width: 44px; height: 44px; border-radius: 50%; object-fit: cover;
+            border: 2px solid #a37d4c; background: #fff; flex-shrink: 0;
+          }
+          .brand-text { text-align: left; }
+          .stars { color: #a37d4c; font-size: 10px; letter-spacing: 3px; line-height: 1; margin-bottom: 2px; }
+          .hotel { font-family: Arial, sans-serif; font-size: 12px; letter-spacing: 2.5px; color: #1a140d; font-weight: 700; text-transform: uppercase; }
+          .outlet { font-family: Arial, sans-serif; font-size: 8.5px; letter-spacing: 1.5px; color: #8c7a60; margin-top: 2px; text-transform: uppercase; }
+          .tag {
+            display: inline-block; margin: 4mm 0 2.5mm;
+            padding: 3.5px 14px; border-radius: 999px; color: #fff;
+            font-family: Arial, sans-serif; font-size: 9.5px; font-weight: 700; letter-spacing: 2.5px;
+          }
+          .reserved-word { font-size: 36px; letter-spacing: 8px; color: #0f0c09; line-height: 1.05; }
+          .rule { width: 55px; height: 2px; background: #a37d4c; margin: 3mm auto; }
+          .for-label { font-family: Arial, sans-serif; font-size: 8.5px; letter-spacing: 3px; color: #a37d4c; font-weight: 700; }
+          .guest-name { font-size: 28px; color: #1a140d; margin: 1.5mm 0 4mm; font-weight: 400; }
           .meta-grid {
             display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
             width: 100%; border-top: 1px solid #e7dcc8; border-bottom: 1px solid #e7dcc8;
-            padding: 3.5mm 0; margin-bottom: 3mm;
+            padding: 3mm 0; margin-bottom: 2mm;
           }
           .m-lbl { display: block; font-family: Arial, sans-serif; font-size: 8px; letter-spacing: 2px; color: #9ca3af; margin-bottom: 2px; }
-          .m-val { display: block; font-family: Arial, sans-serif; font-size: 12px; font-weight: 700; color: #1f1a14; }
-          .note { font-style: italic; font-size: 12px; color: #6b5b45; margin-top: 2mm; }
-          .footer { font-family: Arial, sans-serif; font-size: 9px; letter-spacing: 1.5px; color: #9ca3af; margin-top: auto; padding-top: 3mm; }
+          .m-val { display: block; font-family: Arial, sans-serif; font-size: 11.5px; font-weight: 700; color: #1f1a14; }
+          .note { font-style: italic; font-size: 11.5px; color: #6b5b45; margin-top: 1.5mm; }
+          .footer { margin-top: auto; padding-top: 2.5mm; font-family: Arial, sans-serif; line-height: 1.45; }
+          .footer-welcome { font-size: 9px; letter-spacing: 1.5px; color: #a37d4c; font-weight: 700; text-transform: uppercase; margin-bottom: 1.5px; }
+          .footer-info { font-size: 8.5px; color: #5c4b32; }
+          .footer-contact { font-size: 8.5px; color: #78716c; margin-top: 1px; }
           @media print {
             body { min-height: auto; }
             .card { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -903,12 +963,24 @@ export default function ReservationsPage() {
               <div className="p-5">
                 <div className="border-[3px] border-[#a37d4c] bg-[#fdfbf7] p-3">
                   <div className="border border-[#d4b88c] px-5 py-6 text-center">
-                    <p className="text-[#a37d4c] text-xs tracking-[5px]">★ ★ ★ ★</p>
-                    <p className="font-tertiary uppercase tracking-[3px] text-[10px] text-[#5c4b32] font-bold mt-1">
-                      Bloom Addis Hotel · Addis Ababa
-                    </p>
+                    <div className="flex items-center justify-center gap-3 mb-2">
+                      <img
+                        src={hotelInfo.logo}
+                        alt={hotelInfo.name}
+                        className="w-12 h-12 rounded-full object-cover border-2 border-[#a37d4c] bg-white shrink-0 shadow-sm"
+                      />
+                      <div className="text-left">
+                        <p className="text-[#a37d4c] text-[10px] tracking-[3px] leading-none mb-1">★ ★ ★ ★</p>
+                        <p className="font-tertiary uppercase tracking-[2.5px] text-xs text-[#1a140d] font-bold leading-tight">
+                          {hotelInfo.name}
+                        </p>
+                        <p className="font-tertiary uppercase tracking-[1.5px] text-[9px] text-[#8c7a60] mt-0.5">
+                          {printRes.outlet_name || 'Restaurant & Lounge'} · {hotelInfo.tagline}
+                        </p>
+                      </div>
+                    </div>
                     <div
-                      className="inline-block mt-3 mb-2 px-4 py-1 rounded-full text-white text-[10px] font-tertiary uppercase tracking-[2.5px] font-bold"
+                      className="inline-block mt-2.5 mb-2 px-4 py-1 rounded-full text-white text-[10px] font-tertiary uppercase tracking-[2.5px] font-bold"
                       style={{ backgroundColor: tagMeta.accentHex }}
                     >
                       {tagMeta.printLabel}
@@ -944,9 +1016,15 @@ export default function ReservationsPage() {
                     {parsed.notes && (
                       <p className="text-xs italic text-[#6b5b45] mt-3">{parsed.notes}</p>
                     )}
-                    <p className="text-[9px] font-tertiary tracking-[1.5px] text-gray-400 mt-4">
-                      We look forward to welcoming you · Bole Road, Addis Ababa
-                    </p>
+                    <div className="mt-4 pt-3 border-t border-[#e7dcc8]/70 space-y-0.5">
+                      <p className="text-[9px] font-tertiary uppercase tracking-[2px] text-[#a37d4c] font-bold">
+                        We look forward to welcoming you
+                      </p>
+                      <p className="text-[10px] text-[#5c4b32]">{hotelInfo.address}</p>
+                      <p className="text-[10px] text-gray-500">
+                        {hotelInfo.phone} · {hotelInfo.email}{hotelInfo.website ? ` · ${hotelInfo.website}` : ''}
+                      </p>
+                    </div>
                   </div>
                 </div>
               </div>
