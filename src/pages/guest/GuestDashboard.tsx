@@ -1,4 +1,4 @@
-﻿import { useEffect } from 'react';
+import { useEffect } from 'react';
 import { Link, useNavigate, Routes, Route, NavLink, Navigate, useLocation } from 'react-router-dom';
 import { useBooking } from '../../context/BookingContext';
 import { useRoomContext } from '../../context/RoomContext';
